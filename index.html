@@ -86,6 +86,55 @@
       animation: impactFlash 2.4s ease-in-out infinite;
     }
 
+    /* Upgraded Battle & Pull Animations */
+    @keyframes battleEntryLeft {
+      0% { transform: translateX(-65px) scale(0.84) rotate(-6deg); opacity: 0; filter: brightness(1.7); }
+      65% { transform: translateX(10px) scale(1.04) rotate(2deg); opacity: 1; filter: brightness(1.2); }
+      100% { transform: translateX(0) scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+    }
+    @keyframes battleEntryRight {
+      0% { transform: translateX(65px) scale(0.84) rotate(6deg); opacity: 0; filter: brightness(1.7); }
+      65% { transform: translateX(-10px) scale(1.04) rotate(-2deg); opacity: 1; filter: brightness(1.2); }
+      100% { transform: translateX(0) scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+    }
+    @keyframes battleLungeRight {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(28px) scale(1.06) rotate(2deg); filter: brightness(1.35); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes battleLungeLeft {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(-28px) scale(1.06) rotate(-2deg); filter: brightness(1.35); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes battleHitFlash {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      25% { transform: translateX(-10px); filter: brightness(2.2) saturate(1.5); }
+      50% { transform: translateX(10px); filter: brightness(1.7); }
+      75% { transform: translateX(-5px); }
+    }
+    @keyframes superRareBannerPop {
+      0% { transform: scale(0.7) translateY(20px); opacity: 0; }
+      18% { transform: scale(1.08) translateY(0); opacity: 1; }
+      82% { transform: scale(1) translateY(0); opacity: 1; }
+      100% { transform: scale(0.95) translateY(-14px); opacity: 0; }
+    }
+    @keyframes superRareCardPulse {
+      0%, 100% { box-shadow: 0 0 0 3px #fde047, 0 0 34px rgba(250, 204, 21, 0.85), 0 0 60px rgba(236, 72, 153, 0.65); }
+      50% { box-shadow: 0 0 0 4px #38bdf8, 0 0 48px rgba(56, 189, 248, 0.9), 0 0 75px rgba(250, 204, 21, 0.8); }
+    }
+    .anim-entry-left { animation: battleEntryLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-entry-right { animation: battleEntryRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-lunge-right { animation: battleLungeRight 0.42s ease-out; }
+    .anim-lunge-left { animation: battleLungeLeft 0.42s ease-out; }
+    .anim-hit-flash { animation: battleHitFlash 0.42s ease-out; }
+    .super-rare-banner { animation: superRareBannerPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .super-rare-glow { animation: superRareCardPulse 1.4s ease-in-out infinite; border-radius: 16px; }
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.86), rgba(30, 27, 75, 0.52));
+      box-shadow: 0 24px 52px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
     .booster-pack {
       position: relative;
       width: 230px;
@@ -234,8 +283,23 @@
     <p id="loading-status-text" class="mt-1.5 text-xs font-semibold tracking-wider text-indigo-200 uppercase sm:text-sm">
       Loading Jorgemon Arena • Pack Simulator • Foil Studio
     </p>
-    <div class="mt-5 h-2.5 w-64 overflow-hidden rounded-full border border-slate-800 bg-slate-900 sm:w-80">
-      <div id="loading-bar" class="h-full w-1/4 rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-indigo-400 transition-all duration-300"></div>
+    <div class="mt-5 h-3 w-64 overflow-hidden rounded-full border border-slate-800 bg-slate-900 shadow-inner sm:w-80">
+      <div id="loading-bar" class="h-full w-1/4 rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-indigo-400 transition-all duration-500"></div>
+    </div>
+    <div class="mt-5 max-w-md rounded-2xl border border-amber-400/30 bg-slate-900/80 px-5 py-3 text-center shadow-lg">
+      <span class="text-[10px] font-black tracking-widest text-amber-300 uppercase">💡 Trainer Tip</span>
+      <p id="loading-tip-text" class="mt-1 text-xs font-semibold leading-relaxed text-slate-200 sm:text-sm">
+        Attacks cost 0 Shards! Attach Fire, Water, or Ice Shards to power up your Jorgemon’s AP.
+      </p>
+    </div>
+  </div>
+
+  <!-- Super Rare Pull Celebration Overlay -->
+  <div id="super-rare-overlay" class="pointer-events-none fixed inset-0 z-[105] hidden items-center justify-center bg-slate-950/55 backdrop-blur-[2px]">
+    <div class="super-rare-banner rounded-3xl border-2 border-amber-300/80 bg-gradient-to-r from-fuchsia-950/95 via-indigo-950/95 to-amber-950/95 px-8 py-6 text-center shadow-2xl">
+      <div id="sr-badge" class="text-xs font-black tracking-[0.25em] text-amber-300 uppercase">✦ ULTRA RARE PULL ✦</div>
+      <div id="sr-title" class="font-display mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">JORGEMON</div>
+      <div id="sr-sub" class="mt-1 text-xs font-bold text-pink-200">Collector Foil Unlocked!</div>
     </div>
   </div>
 
@@ -1257,6 +1321,16 @@
     let tutorialStep = 1;
     let titleBattleIndex = 0;
 
+    const LOADING_TIPS = [
+      'Attacks cost 0 Shards! Attach Element Shards to power up your Jorgemon’s AP.',
+      'Matching a Shard to your Jorgemon’s type grants +20 AP instead of +10 AP!',
+      'Hitting a rival’s Weakness deals a massive +30 bonus AP on every attack.',
+      'Stage 2 & Stage 3 Evolutions drop most often in Evolution, Guaranteed, and Legendary packs.',
+      'Running low on Trainer Cash? Win battles or sell duplicate cards inside your Binder!',
+      'Play a Stage 2 or Stage 3 card from your hand onto a matching Jorgemon to trigger an evolution!',
+      'Pulling a Shiny or Prismatic Legendary triggers a special foil celebration & sells for big Cash.',
+    ];
+
     const TITLE_CLASH_PAIRS = [
       { leftId: '003', rightId: '006', moveLeft: 'Caldera Surge (135 AP)', moveRight: 'Hydro Crush (130 AP)', note: 'Ignisceros vs. Abyssalord — Fire & Water clash atop the cliffs!' },
       { leftId: '024', rightId: '048', moveLeft: 'Event Horizon (145 AP)', moveRight: 'Royal Decree (140 AP)', note: 'Astragon vs. Sovereigndrake — Dragon vs. Dragon (+30 Weakness AP)!' },
@@ -2024,7 +2098,18 @@
         revealedIndex += 1;
         playFlipSound(rarity);
         const rect = card3dEl.getBoundingClientRect();
-        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, (RARITY_META[rarity] || RARITY_META.Common).border, 14);
+        const isSuper = rarity === 'Ultra Rare' || rarity === 'Shiny' || rarity === 'Prismatic Legendary';
+        spawnSparkles(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+          (RARITY_META[rarity] || RARITY_META.Common).border,
+          isSuper ? 32 : 14
+        );
+        if (isSuper) {
+          const found = ROSTER.find(c => c.id === cardId);
+          card3dEl.classList.add('super-rare-glow');
+          triggerSuperRareCelebration(found ? found.name : 'Jorgemon', rarity);
+        }
         if (revealedIndex >= currentPackCards.length) {
           const revealAllBtn = document.getElementById('reveal-all-btn');
           if (revealAllBtn) revealAllBtn.classList.add('hidden');
@@ -2034,6 +2119,28 @@
 
       const found = ROSTER.find(c => c.id === cardId);
       if (found) openInspectModal({ ...found, rarity });
+    }
+
+    function triggerSuperRareCelebration(cardName, rarity) {
+      const overlay = document.getElementById('super-rare-overlay');
+      const badge = document.getElementById('sr-badge');
+      const title = document.getElementById('sr-title');
+      const sub = document.getElementById('sr-sub');
+      if (!overlay) return;
+
+      if (badge) badge.textContent = rarity === 'Prismatic Legendary' ? '👑 PRISMATIC LEGENDARY 👑' : rarity === 'Shiny' ? '✨ SHINY PULL ✨' : '✦ ULTRA RARE PULL ✦';
+      if (title) title.textContent = cardName.toUpperCase();
+      if (sub) sub.textContent = `${rarity} added to your Binder!`;
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      spawnSparkles(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 40);
+      spawnSparkles(window.innerWidth / 2, window.innerHeight / 2, '#f472b6', 28);
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }, 2350);
     }
 
     function buyOrEquipSleeve(sleeveId) {
@@ -2417,6 +2524,18 @@
       };
 
       renderBattleUI();
+      const pSlot = document.getElementById('player-active-slot');
+      const rSlot = document.getElementById('rival-active-slot');
+      if (pSlot) {
+        pSlot.classList.remove('anim-entry-left');
+        void pSlot.offsetWidth;
+        pSlot.classList.add('anim-entry-left');
+      }
+      if (rSlot) {
+        rSlot.classList.remove('anim-entry-right');
+        void rSlot.offsetWidth;
+        rSlot.classList.add('anim-entry-right');
+      }
       if (showMsg) showToast('Started a fresh Jorgemon Battle!');
     }
 
@@ -2465,6 +2584,21 @@
       rAct.hp = Math.max(0, rAct.hp - total);
       playFlipSound('Rare Hollow');
 
+      const pSlot = document.getElementById('player-active-slot');
+      const rSlot = document.getElementById('rival-active-slot');
+      if (pSlot) {
+        pSlot.classList.remove('anim-lunge-right');
+        void pSlot.offsetWidth;
+        pSlot.classList.add('anim-lunge-right');
+      }
+      if (rSlot) {
+        const rect = rSlot.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width * 0.45, rect.top + rect.height * 0.5, weaknessHit ? '#f43f5e' : '#fde047', weaknessHit ? 28 : 16);
+        rSlot.classList.remove('anim-hit-flash');
+        void rSlot.offsetWidth;
+        rSlot.classList.add('anim-hit-flash');
+      }
+
       addBattleLog(
         `🔥 ${pAct.name} used ${move.name} (0 Shards) for ${total} AP` +
         (shardBonus ? ` [+${shardBonus} Shard AP]` : '') +
@@ -2509,6 +2643,18 @@
         const rWeak = pMeta.weakness === rAct.type;
         const dmg = (rMove.ap || 35) + (rWeak ? 25 : 0);
         pAct.hp = Math.max(0, pAct.hp - dmg);
+        const rSlot = document.getElementById('rival-active-slot');
+        const pSlot = document.getElementById('player-active-slot');
+        if (rSlot) {
+          rSlot.classList.remove('anim-lunge-left');
+          void rSlot.offsetWidth;
+          rSlot.classList.add('anim-lunge-left');
+        }
+        if (pSlot) {
+          pSlot.classList.remove('anim-hit-flash');
+          void pSlot.offsetWidth;
+          pSlot.classList.add('anim-hit-flash');
+        }
         addBattleLog(`🤖 Rival ${rAct.name} used ${rMove.name} for ${dmg} AP${rWeak ? ' [Weakness!]' : ''}.`);
 
         if (pAct.hp <= 0) {
@@ -2956,15 +3102,21 @@
       const screen = document.getElementById('loading-screen');
       const bar = document.getElementById('loading-bar');
       const statusEl = document.getElementById('loading-status-text');
+      const tipEl = document.getElementById('loading-tip-text');
       if (!screen || !bar) return;
 
       if (statusEl) statusEl.textContent = labelText;
-      bar.style.width = '18%';
+      if (tipEl) tipEl.textContent = pick(LOADING_TIPS);
+      bar.style.width = '12%';
       screen.classList.remove('fade-out');
 
-      setTimeout(() => { bar.style.width = '68%'; }, 120);
-      setTimeout(() => { bar.style.width = '100%'; }, 280);
-      setTimeout(() => { screen.classList.add('fade-out'); }, 450);
+      setTimeout(() => { bar.style.width = '42%'; }, 380);
+      setTimeout(() => {
+        bar.style.width = '76%';
+        if (tipEl) tipEl.textContent = pick(LOADING_TIPS);
+      }, 950);
+      setTimeout(() => { bar.style.width = '100%'; }, 1450);
+      setTimeout(() => { screen.classList.add('fade-out'); }, 1850);
     }
 
     // ==================== NAVIGATION, MODALS & SETTINGS ====================
