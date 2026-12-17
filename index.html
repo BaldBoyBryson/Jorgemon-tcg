@@ -86,7 +86,6 @@
       animation: impactFlash 2.4s ease-in-out infinite;
     }
 
-    /* Upgraded Battle & Pull Animations */
     @keyframes battleEntryLeft {
       0% { transform: translateX(-65px) scale(0.84) rotate(-6deg); opacity: 0; filter: brightness(1.7); }
       65% { transform: translateX(10px) scale(1.04) rotate(2deg); opacity: 1; filter: brightness(1.2); }
@@ -130,10 +129,20 @@
     .anim-hit-flash { animation: battleHitFlash 0.42s ease-out; }
     .super-rare-banner { animation: superRareBannerPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .super-rare-glow { animation: superRareCardPulse 1.4s ease-in-out infinite; border-radius: 16px; }
-    .glass-panel {
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.86), rgba(30, 27, 75, 0.52));
-      box-shadow: 0 24px 52px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    @keyframes chestBounceIdle {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-10px) scale(1.04) rotate(-1.5deg); }
     }
+    @keyframes chestCrackOpen {
+      0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+      25% { transform: scale(1.08) rotate(-5deg); filter: brightness(1.3); }
+      50% { transform: scale(1.12) rotate(5deg); filter: brightness(1.65); }
+      75% { transform: scale(1.18) rotate(-2deg); filter: brightness(2); }
+      100% { transform: scale(1.25) rotate(0deg); opacity: 0; filter: brightness(2.4); }
+    }
+    .chest-idle { animation: chestBounceIdle 2s ease-in-out infinite; }
+    .chest-opening { animation: chestCrackOpen 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     .booster-pack {
       position: relative;
@@ -586,6 +595,9 @@
             <button id="buy-open-btn" type="button" onclick="openPack()" class="rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-6 py-3 font-display text-sm font-extrabold text-white shadow-lg shadow-indigo-500/30 transition hover:scale-105 hover:brightness-110 active:scale-95">
               Buy &amp; Open Base Pack ($50)
             </button>
+            <span id="free-base-packs-badge" class="hidden rounded-xl border border-emerald-400/50 bg-emerald-950/60 px-3.5 py-2.5 text-xs font-extrabold text-emerald-300 shadow-lg">
+              🎁 0 Free Base Packs
+            </span>
             <button id="reveal-all-btn" type="button" onclick="revealAllCards()" class="hidden rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm font-bold text-amber-300 transition hover:bg-amber-400/20">
               Reveal All Cards
             </button>
@@ -988,6 +1000,56 @@
     </div>
   </div>
 
+  <!-- Trainer Chest Cutscene Modal -->
+  <div id="chest-cutscene-modal" class="fixed inset-0 z-[108] hidden items-center justify-center bg-slate-950/92 p-4 backdrop-blur-md">
+    <div class="w-full max-w-xl rounded-3xl border-2 border-amber-400/60 bg-gradient-to-b from-indigo-950/95 via-slate-900/95 to-slate-950/95 p-6 text-center shadow-2xl sm:p-8">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3.5 py-1 text-[11px] font-black tracking-widest text-amber-300 uppercase ring-1 ring-amber-400/50">
+        🏆 First Trainer Chest
+      </span>
+      <h2 id="chest-title" class="font-display mt-3 text-2xl font-black text-white sm:text-3xl">
+        Tutorial Complete!
+      </h2>
+      <p id="chest-subtitle" class="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+        Professor Pip awarded you your first <strong>Trainer Chest</strong>! You earn chests by defeating powerful trainers across Jorgia. Tap the chest to crack it open!
+      </p>
+
+      <div id="chest-stage-closed" class="mt-7 flex flex-col items-center">
+        <button id="chest-box-btn" type="button" onclick="openTutorialChest()" class="chest-idle group relative flex h-40 w-44 items-center justify-center rounded-3xl border-4 border-amber-300/80 bg-gradient-to-br from-amber-500 via-orange-600 to-amber-900 shadow-[0_0_45px_rgba(251,191,36,0.45)] transition focus:outline-none">
+          <div class="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 bg-amber-200/80 shadow"></div>
+          <div class="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-amber-100 bg-slate-950 font-display text-2xl font-black text-amber-300 shadow-lg">
+            🔒
+          </div>
+        </button>
+        <button type="button" onclick="openTutorialChest()" class="mt-6 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 px-8 py-3.5 font-display text-sm font-black text-slate-950 shadow-xl transition hover:scale-105 active:scale-95">
+          ✨ Open Trainer Chest
+        </button>
+      </div>
+
+      <div id="chest-stage-opened" class="hidden mt-6 space-y-5">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="pop-reveal rounded-2xl border border-emerald-400/50 bg-emerald-950/45 p-4">
+            <div class="text-3xl">💰</div>
+            <div class="font-display mt-1.5 text-xl font-black text-emerald-300">+$400</div>
+            <div class="text-[11px] font-bold text-slate-300">Trainer Cash</div>
+          </div>
+          <div class="pop-reveal rounded-2xl border border-indigo-400/50 bg-indigo-950/45 p-4" style="animation-delay:0.1s">
+            <div class="text-3xl">📦</div>
+            <div class="font-display mt-1.5 text-xl font-black text-indigo-200">5 Packs</div>
+            <div class="text-[11px] font-bold text-slate-300">Free Base Packs</div>
+          </div>
+          <div class="pop-reveal rounded-2xl border border-pink-400/50 bg-fuchsia-950/45 p-4" style="animation-delay:0.2s">
+            <div class="text-3xl">🛡️</div>
+            <div class="font-display mt-1.5 text-xl font-black text-pink-200">3 Sleeves</div>
+            <div class="text-[11px] font-bold text-slate-300">Gold, Crimson &amp; Aurora</div>
+          </div>
+        </div>
+        <button type="button" onclick="claimChestAndContinue()" class="w-full rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 py-3.5 font-display text-sm font-black text-white shadow-xl transition hover:scale-[1.02] active:scale-95">
+          Claim Rewards &amp; Play!
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[110] -translate-x-1/2 translate-y-16 rounded-full border border-indigo-400/40 bg-slate-900/95 px-5 py-2.5 text-xs font-bold text-white opacity-0 shadow-2xl backdrop-blur-md transition-all duration-300 sm:text-sm"></div>
 
@@ -996,118 +1058,14 @@
     const STARTER_IDS = ['001', '004', '007'];
 
     const TYPE_META = {
-      Fire: {
-        icon: '🔥',
-        pipBg: '#ef4444',
-        badge: 'bg-red-500/20 text-red-200 ring-red-400/50',
-        cardBg: 'linear-gradient(165deg, #7f1d1d 0%, #450a0a 52%, #1c1917 100%)',
-        artSkyTop: '#ffedd5',
-        artSkyBot: '#ea580c',
-        artGround: '#7c2d12',
-        bodyMain: '#f97316',
-        bodyAccent: '#fde047',
-        weakness: 'Water',
-        resistance: 'Ground',
-        territory: 'Embercrag Caldera',
-      },
-      Water: {
-        icon: '💧',
-        pipBg: '#0ea5e9',
-        badge: 'bg-sky-500/20 text-sky-200 ring-sky-400/50',
-        cardBg: 'linear-gradient(165deg, #0c4a6e 0%, #082f49 52%, #090d16 100%)',
-        artSkyTop: '#e0f2fe',
-        artSkyBot: '#0284c7',
-        artGround: '#0369a1',
-        bodyMain: '#38bdf8',
-        bodyAccent: '#bae6fd',
-        weakness: 'Electric',
-        resistance: 'Fire',
-        territory: 'Coralshoal Bay',
-      },
-      Ground: {
-        icon: '🪨',
-        pipBg: '#d97706',
-        badge: 'bg-amber-600/25 text-amber-200 ring-amber-400/50',
-        cardBg: 'linear-gradient(165deg, #78350f 0%, #451a03 52%, #1c1917 100%)',
-        artSkyTop: '#fef3c7',
-        artSkyBot: '#d97706',
-        artGround: '#78350f',
-        bodyMain: '#d97706',
-        bodyAccent: '#fde68a',
-        weakness: 'Water',
-        resistance: 'Electric',
-        territory: 'Dune Mesa Basin',
-      },
-      Poison: {
-        icon: '☠️',
-        pipBg: '#a855f7',
-        badge: 'bg-purple-500/20 text-purple-200 ring-purple-400/50',
-        cardBg: 'linear-gradient(165deg, #581c87 0%, #3b0764 52%, #0f172a 100%)',
-        artSkyTop: '#f3e8ff',
-        artSkyBot: '#9333ea',
-        artGround: '#4c1d95',
-        bodyMain: '#c084fc',
-        bodyAccent: '#86efac',
-        weakness: 'Ground',
-        resistance: 'Poison',
-        territory: 'Miasma Fen',
-      },
-      Normal: {
-        icon: '⭐',
-        pipBg: '#94a3b8',
-        badge: 'bg-slate-400/20 text-slate-200 ring-slate-300/40',
-        cardBg: 'linear-gradient(165deg, #475569 0%, #1e293b 52%, #0f172a 100%)',
-        artSkyTop: '#f8fafc',
-        artSkyBot: '#94a3b8',
-        artGround: '#475569',
-        bodyMain: '#cbd5e1',
-        bodyAccent: '#fef08a',
-        weakness: 'Ground',
-        resistance: 'Flying',
-        territory: 'Sungrass Meadows',
-      },
-      Flying: {
-        icon: '🌪️',
-        pipBg: '#2dd4bf',
-        badge: 'bg-teal-500/20 text-teal-200 ring-teal-400/50',
-        cardBg: 'linear-gradient(165deg, #115e59 0%, #134e4a 52%, #0f172a 100%)',
-        artSkyTop: '#f0fdfa',
-        artSkyBot: '#14b8a6',
-        artGround: '#0f766e',
-        bodyMain: '#5eead4',
-        bodyAccent: '#f8fafc',
-        weakness: 'Electric',
-        resistance: 'Ground',
-        territory: 'Cloudspire Peaks',
-      },
-      Electric: {
-        icon: '⚡',
-        pipBg: '#eab308',
-        badge: 'bg-yellow-400/20 text-yellow-200 ring-yellow-300/50',
-        cardBg: 'linear-gradient(165deg, #854d0e 0%, #713f12 52%, #0f172a 100%)',
-        artSkyTop: '#fef9c3',
-        artSkyBot: '#eab308',
-        artGround: '#854d0e',
-        bodyMain: '#facc15',
-        bodyAccent: '#38bdf8',
-        weakness: 'Ground',
-        resistance: 'Flying',
-        territory: 'Voltgrid Gorge',
-      },
-      Dragon: {
-        icon: '🐉',
-        pipBg: '#6366f1',
-        badge: 'bg-indigo-500/25 text-indigo-200 ring-indigo-400/50',
-        cardBg: 'linear-gradient(165deg, #3730a3 0%, #312e81 52%, #090d16 100%)',
-        artSkyTop: '#eef2ff',
-        artSkyBot: '#6366f1',
-        artGround: '#312e81',
-        bodyMain: '#818cf8',
-        bodyAccent: '#f472b6',
-        weakness: 'Dragon',
-        resistance: 'Fire',
-        territory: 'Prism Spire',
-      },
+      Fire: { icon: '🔥', pipBg: '#ef4444', badge: 'bg-red-500/20 text-red-200 ring-red-400/50', cardBg: 'linear-gradient(165deg, #7f1d1d 0%, #450a0a 52%, #1c1917 100%)', artSkyTop: '#ffedd5', artSkyBot: '#ea580c', artGround: '#7c2d12', bodyMain: '#f97316', bodyAccent: '#fde047', weakness: 'Water', resistance: 'Ground', territory: 'Embercrag Caldera' },
+      Water: { icon: '💧', pipBg: '#0ea5e9', badge: 'bg-sky-500/20 text-sky-200 ring-sky-400/50', cardBg: 'linear-gradient(165deg, #0c4a6e 0%, #082f49 52%, #090d16 100%)', artSkyTop: '#e0f2fe', artSkyBot: '#0284c7', artGround: '#0369a1', bodyMain: '#38bdf8', bodyAccent: '#bae6fd', weakness: 'Electric', resistance: 'Fire', territory: 'Coralshoal Bay' },
+      Ground: { icon: '🪨', pipBg: '#d97706', badge: 'bg-amber-600/25 text-amber-200 ring-amber-400/50', cardBg: 'linear-gradient(165deg, #78350f 0%, #451a03 52%, #1c1917 100%)', artSkyTop: '#fef3c7', artSkyBot: '#d97706', artGround: '#78350f', bodyMain: '#d97706', bodyAccent: '#fde68a', weakness: 'Water', resistance: 'Electric', territory: 'Dune Mesa Basin' },
+      Poison: { icon: '☠️', pipBg: '#a855f7', badge: 'bg-purple-500/20 text-purple-200 ring-purple-400/50', cardBg: 'linear-gradient(165deg, #581c87 0%, #3b0764 52%, #0f172a 100%)', artSkyTop: '#f3e8ff', artSkyBot: '#9333ea', artGround: '#4c1d95', bodyMain: '#c084fc', bodyAccent: '#86efac', weakness: 'Ground', resistance: 'Poison', territory: 'Miasma Fen' },
+      Normal: { icon: '⭐', pipBg: '#94a3b8', badge: 'bg-slate-400/20 text-slate-200 ring-slate-300/40', cardBg: 'linear-gradient(165deg, #475569 0%, #1e293b 52%, #0f172a 100%)', artSkyTop: '#f8fafc', artSkyBot: '#94a3b8', artGround: '#475569', bodyMain: '#cbd5e1', bodyAccent: '#fef08a', weakness: 'Ground', resistance: 'Flying', territory: 'Sungrass Meadows' },
+      Flying: { icon: '🌪️', pipBg: '#2dd4bf', badge: 'bg-teal-500/20 text-teal-200 ring-teal-400/50', cardBg: 'linear-gradient(165deg, #115e59 0%, #134e4a 52%, #0f172a 100%)', artSkyTop: '#f0fdfa', artSkyBot: '#14b8a6', artGround: '#0f766e', bodyMain: '#5eead4', bodyAccent: '#f8fafc', weakness: 'Electric', resistance: 'Ground', territory: 'Cloudspire Peaks' },
+      Electric: { icon: '⚡', pipBg: '#eab308', badge: 'bg-yellow-400/20 text-yellow-200 ring-yellow-300/50', cardBg: 'linear-gradient(165deg, #854d0e 0%, #713f12 52%, #0f172a 100%)', artSkyTop: '#fef9c3', artSkyBot: '#eab308', artGround: '#854d0e', bodyMain: '#facc15', bodyAccent: '#38bdf8', weakness: 'Ground', resistance: 'Flying', territory: 'Voltgrid Gorge' },
+      Dragon: { icon: '🐉', pipBg: '#6366f1', badge: 'bg-indigo-500/25 text-indigo-200 ring-indigo-400/50', cardBg: 'linear-gradient(165deg, #3730a3 0%, #312e81 52%, #090d16 100%)', artSkyTop: '#eef2ff', artSkyBot: '#6366f1', artGround: '#312e81', bodyMain: '#818cf8', bodyAccent: '#f472b6', weakness: 'Dragon', resistance: 'Fire', territory: 'Prism Spire' },
     };
 
     const ROSTER = [
@@ -1294,10 +1252,13 @@
 
     let activeSaveSlot = 1;
     let starterModalTargetTab = 'battle';
+    let pendingChestTargetTab = 'battle';
 
     let appState = {
       packsOpened: 0,
       money: STARTING_MONEY,
+      freeBasePacks: 0,
+      tutorialChestClaimed: false,
       starterId: null,
       collection: {},
       ownedSleeves: ['silver'],
@@ -1313,8 +1274,6 @@
 
     let selectedPackTier = 'base';
     let currentPackCards = [];
-    let revealedIndex = 0;
-    let inspectedCardObj = null;
     let soundEnabled = true;
     let tutorialPackRipped = false;
     let tutorialFeaturedCard = null;
@@ -1431,10 +1390,8 @@
       const eyeColor = isStage3 ? '#fef08a' : '#0f172a';
       const pupilColor = isStage3 ? '#0f172a' : '#ffffff';
 
-      // Distinct anatomical silhouettes per family
       let silhouette = '';
       if (variant === 0) {
-        // Quadruped Beast / Hound / Lion
         silhouette = `
           <ellipse cx="148" cy="149" rx="${isStage3 ? 54 : isStage2 ? 46 : 36}" ry="9" fill="#020617" opacity="0.35" />
           ${isStage2 || isStage3 ? `<path d="M 118 104 Q 108 82 128 84 Q 134 94 128 106 Z" fill="${accentColor}" stroke="#0f172a" stroke-width="2.6" />` : ''}
@@ -1453,7 +1410,6 @@
           <circle cx="190.5" cy="91.5" r="1.8" fill="${pupilColor}" />
         `;
       } else if (variant === 1) {
-        // Bipedal / Guardian / Titan
         silhouette = `
           <ellipse cx="150" cy="152" rx="${isStage3 ? 52 : isStage2 ? 42 : 34}" ry="9" fill="#020617" opacity="0.35" />
           ${isStage3 ? `<path d="M 118 96 Q 62 48 66 118 Q 92 132 120 116 Z" fill="${accentColor}" stroke="#0f172a" stroke-width="3" />
@@ -1472,7 +1428,6 @@
           <circle cx="158.2" cy="70.8" r="1.6" fill="${pupilColor}" />
         `;
       } else if (variant === 2) {
-        // Winged / Sky / Avian
         const wingSpan = isStage3 ? 62 : isStage2 ? 48 : 34;
         silhouette = `
           <ellipse cx="150" cy="154" rx="38" ry="7" fill="#020617" opacity="0.28" />
@@ -1489,7 +1444,6 @@
           <circle cx="157.2" cy="68.8" r="1.5" fill="${pupilColor}" />
         `;
       } else {
-        // Serpent / Dragon / Aquatic
         silhouette = `
           <ellipse cx="150" cy="151" rx="${isStage3 ? 52 : 42}" ry="8" fill="#020617" opacity="0.32" />
           ${isStage2 || isStage3 ? `<path d="M 140 88 Q 168 58 186 78 Q 166 94 148 96 Z" fill="${accentColor}" stroke="#0f172a" stroke-width="2.6" />` : ''}
@@ -1505,7 +1459,6 @@
         `;
       }
 
-      // Elemental ambient particles scaled by evolution stage
       const particleCount = isStage3 ? 10 : isStage2 ? 6 : 3;
       const particles = Array.from({ length: particleCount }, (_, i) => {
         const px = 28 + ((i * 53 + numId * 17) % 244);
@@ -1514,7 +1467,6 @@
         return `<circle cx="${px}" cy="${py}" r="${pr}" fill="${i % 2 === 0 ? accentColor : '#ffffff'}" opacity="${isStage3 ? 0.8 : 0.55}" />`;
       }).join('');
 
-      // Noticeable Evolution Aura / Crown rings
       const evoAura = isStage3
         ? `<circle cx="150" cy="108" r="74" fill="none" stroke="${accentColor}" stroke-width="3" stroke-dasharray="10 6" opacity="0.88" />
            <circle cx="150" cy="108" r="61" fill="none" stroke="#fde047" stroke-width="1.8" opacity="0.7" />`
@@ -1618,6 +1570,51 @@
       `;
     }
 
+    function handleCardClick(e, card3dEl, cardId, rarity) {
+      if (!card3dEl) return;
+      if (!card3dEl.classList.contains('is-flipped')) {
+        card3dEl.classList.add('is-flipped');
+        playFlipSound(rarity);
+        const rect = card3dEl.getBoundingClientRect();
+        if (rarity === 'Ultra Rare' || rarity === 'Shiny' || rarity === 'Prismatic Legendary') {
+          spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, rarity === 'Shiny' ? '#e879f9' : '#fde047', 28);
+          card3dEl.parentElement?.classList.add('super-rare-glow');
+          const c = ROSTER.find(item => item.id === cardId);
+          triggerSuperRareCelebration(c ? c.name : 'JORGEMON', rarity);
+        }
+        return;
+      }
+      const base = ROSTER.find(item => item.id === cardId);
+      if (base) openInspectModal({ ...base, rarity: rarity || 'Common' });
+    }
+
+    function triggerSuperRareCelebration(name, rarity) {
+      const overlay = document.getElementById('super-rare-overlay');
+      const badge = document.getElementById('sr-badge');
+      const title = document.getElementById('sr-title');
+      const sub = document.getElementById('sr-sub');
+      if (!overlay) return;
+      if (badge) badge.textContent = `✦ ${rarity.toUpperCase()} PULL ✦`;
+      if (title) title.textContent = name.toUpperCase();
+      if (sub) sub.textContent = 'Collector Foil Unlocked!';
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }, 2200);
+    }
+
+    function revealAllCards() {
+      const grid = document.getElementById('cards-grid');
+      if (!grid) return;
+      grid.querySelectorAll('.card-3d:not(.is-flipped)').forEach((el, idx) => {
+        setTimeout(() => el.click(), idx * 140);
+      });
+      const revBtn = document.getElementById('reveal-all-btn');
+      if (revBtn) revBtn.classList.add('hidden');
+    }
+
     function tiltCard(e, sceneEl) {
       if (!appState.tiltEnabled) return;
       const card3d = sceneEl.querySelector('.card-3d');
@@ -1631,11 +1628,7 @@
     function resetTilt(sceneEl) {
       const card3d = sceneEl.querySelector('.card-3d');
       if (!card3d) return;
-      if (card3d.classList.contains('is-flipped')) {
-        card3d.style.transform = 'rotateY(180deg)';
-      } else {
-        card3d.style.transform = '';
-      }
+      card3d.style.transform = card3d.classList.contains('is-flipped') ? 'rotateY(180deg)' : '';
     }
 
     function spawnSparkles(x, y, color = '#fde047', count = 18) {
@@ -1672,9 +1665,7 @@
     }
 
     // ==================== 3 SAVE FILES & STARTER SELECTION ====================
-    function getSlotKey(slot) {
-      return `${SLOT_STORAGE_PREFIX}${slot}`;
-    }
+    function getSlotKey(slot) { return `${SLOT_STORAGE_PREFIX}${slot}`; }
 
     function readRawSlot(slot) {
       try {
@@ -1689,13 +1680,13 @@
       const seed = {};
       ['001', '004', '007', '013', '019', '022'].forEach(id => {
         const c = ROSTER.find(item => item.id === id);
-        if (c) {
-          seed[`${c.id}_Common`] = { card: { ...c, rarity: 'Common' }, count: 1 };
-        }
+        if (c) seed[`${c.id}_Common`] = { card: { ...c, rarity: 'Common' }, count: 1 };
       });
       return {
         packsOpened: 0,
         money: STARTING_MONEY,
+        freeBasePacks: 0,
+        tutorialChestClaimed: false,
         starterId: null,
         collection: seed,
         ownedSleeves: ['silver'],
@@ -1721,9 +1712,7 @@
 
     function loadSaveSlot(slot, showMsg = true) {
       activeSaveSlot = Math.max(1, Math.min(3, Number(slot) || 1));
-      try {
-        localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSaveSlot));
-      } catch (e) {}
+      try { localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSaveSlot)); } catch (e) {}
 
       const base = buildDefaultStateForSlot(activeSaveSlot);
       const parsed = readRawSlot(activeSaveSlot);
@@ -1732,6 +1721,8 @@
         appState = {
           packsOpened: Number(parsed.packsOpened) || 0,
           money: typeof parsed.money === 'number' && !Number.isNaN(parsed.money) ? parsed.money : STARTING_MONEY,
+          freeBasePacks: Number(parsed.freeBasePacks) || 0,
+          tutorialChestClaimed: Boolean(parsed.tutorialChestClaimed),
           starterId: parsed.starterId || null,
           collection: parsed.collection && typeof parsed.collection === 'object' && Object.keys(parsed.collection).length > 0
             ? parsed.collection
@@ -1768,9 +1759,7 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(getSlotKey(activeSaveSlot), JSON.stringify(appState));
-      } catch (e) {}
+      try { localStorage.setItem(getSlotKey(activeSaveSlot), JSON.stringify(appState)); } catch (e) {}
       renderSaveSlotsUI();
     }
 
@@ -1866,9 +1855,7 @@
             </div>
             <button type="button" onclick="selectStarterCreature('${card.id}', ${fromModal})"
               class="mt-3 w-full rounded-xl py-2 text-xs font-extrabold transition ${
-                isSelected
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-indigo-600 text-white hover:bg-indigo-500'
+                isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-600 text-white hover:bg-indigo-500'
               }">
               ${isSelected ? '✓ Selected Starter' : `Choose ${card.name}`}
             </button>
@@ -1887,9 +1874,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
-      if (afterLoad) {
-        showToast(`File ${activeSaveSlot} loaded! Choose your starter Jorgemon.`);
-      }
+      if (afterLoad) showToast(`File ${activeSaveSlot} loaded! Choose your starter Jorgemon.`);
     }
 
     function closeStarterPickerModal() {
@@ -1996,35 +1981,24 @@
       const sub = document.getElementById('pack-sub-label');
       const cta = document.getElementById('pack-cta-label');
       const buyBtn = document.getElementById('buy-open-btn');
-      if (pill) pill.textContent = `${tier.name.toUpperCase()} • $${tier.price}`;
+      const freeBadge = document.getElementById('free-base-packs-badge');
+      const freeCount = Number(appState.freeBasePacks) || 0;
+      const isFreeBase = tier.id === 'base' && freeCount > 0;
+      if (pill) pill.textContent = isFreeBase ? `BASE PACK • FREE (${freeCount} LEFT)` : `${tier.name.toUpperCase()} • $${tier.price}`;
       if (sub) sub.textContent = `SERIES 1 • ${tier.cardsCount} CARDS`;
-      if (cta) cta.textContent = `TAP TO BUY & RIP ($${tier.price})`;
-      if (buyBtn) buyBtn.textContent = `Buy & Open ${tier.name} ($${tier.price})`;
-    }
-
-    function generateCardsForTier(tierId) {
-      const tier = PACK_TIERS[tierId] || PACK_TIERS.base;
-      const stageEntries = Object.entries(tier.stageWeights).map(([stage, weight]) => ({ stage, weight }));
-      const pulled = [];
-
-      for (let i = 0; i < tier.cardsCount; i++) {
-        let rarity = weightedPick(tier.weights).rarity;
-        if (tier.id === 'guaranteed' && i === tier.cardsCount - 1 && (rarity === 'Common' || rarity === 'Uncommon')) {
-          rarity = 'Rare Hollow';
-        }
-        const chosenStage = weightedPick(stageEntries).stage;
-        let pool = ROSTER.filter(c => c.stage === chosenStage);
-        if (!pool.length) pool = ROSTER;
-        const baseCard = pick(pool);
-        pulled.push({ ...baseCard, rarity });
+      if (cta) cta.textContent = isFreeBase ? `TAP TO RIP FREE (${freeCount} LEFT)` : `TAP TO BUY & RIP ($${tier.price})`;
+      if (buyBtn) buyBtn.textContent = isFreeBase ? `Open Free Base Pack (${freeCount} left)` : `Buy & Open ${tier.name} ($${tier.price})`;
+      if (freeBadge) {
+        freeBadge.classList.toggle('hidden', freeCount <= 0);
+        freeBadge.textContent = `🎁 ${freeCount} Free Base Pack${freeCount === 1 ? '' : 's'}`;
       }
-      return pulled;
     }
 
     function openPack() {
       const tier = PACK_TIERS[selectedPackTier] || PACK_TIERS.base;
       const balance = Number(appState.money) || 0;
-      if (balance < tier.price) {
+      const usingFreePack = tier.id === 'base' && (Number(appState.freeBasePacks) || 0) > 0;
+      if (!usingFreePack && balance < tier.price) {
         showToast(`Need $${tier.price} for ${tier.name}! Sell duplicates in Binder or win a Battle.`, 'error');
         return;
       }
@@ -2032,26 +2006,38 @@
       const packEl = document.getElementById('booster-pack');
       if (packEl && packEl.classList.contains('pack-ripped')) return;
 
-      appState.money = balance - tier.price;
+      if (usingFreePack) {
+        appState.freeBasePacks = Math.max(0, (Number(appState.freeBasePacks) || 0) - 1);
+      } else {
+        appState.money = balance - tier.price;
+      }
       appState.packsOpened += 1;
 
-      const rect = packEl ? packEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 240, width: 120 };
+      const rect = packEl ? packEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 200, width: 100 };
       spawnSparkles(rect.left + rect.width / 2, rect.top + 30, '#fde047', 24);
       playTearSound();
       if (packEl) packEl.classList.add('pack-ripped');
 
-      currentPackCards = generateCardsForTier(tier.id);
-      revealedIndex = 0;
-
-      currentPackCards.forEach(card => {
-        const key = `${card.id}_${card.rarity}`;
-        if (!appState.collection[key]) {
-          appState.collection[key] = { card, count: 1 };
-        } else {
-          appState.collection[key].count += 1;
+      const stageEntries = Object.entries(tier.stageWeights).map(([stage, weight]) => ({ stage, weight }));
+      const pulled = [];
+      for (let i = 0; i < tier.cardsCount; i++) {
+        const pickedStage = weightedPick(stageEntries).stage;
+        const pool = ROSTER.filter(c => c.stage === pickedStage);
+        const creature = pick(pool.length ? pool : ROSTER);
+        let rarity = weightedPick(tier.weights).rarity;
+        if (tier.id === 'guaranteed' && i === tier.cardsCount - 1 && (rarity === 'Common' || rarity === 'Uncommon')) {
+          rarity = 'Rare Hollow';
         }
+        pulled.push({ ...creature, rarity });
+      }
+
+      pulled.forEach(card => {
+        const key = `${card.id}_${card.rarity}`;
+        if (!appState.collection[key]) appState.collection[key] = { card, count: 1 };
+        else appState.collection[key].count += 1;
       });
 
+      currentPackCards = pulled;
       saveState();
       updateHeaderStats();
       renderPackShopUI();
@@ -2061,86 +2047,13 @@
       setTimeout(() => {
         if (packEl) packEl.classList.remove('pack-ripped');
         const resultsArea = document.getElementById('pack-results-area');
-        const grid = document.getElementById('cards-grid');
-        const revealAllBtn = document.getElementById('reveal-all-btn');
+        const cardsGrid = document.getElementById('cards-grid');
+        const revBtn = document.getElementById('reveal-all-btn');
         if (resultsArea) resultsArea.classList.remove('hidden');
-        if (revealAllBtn) revealAllBtn.classList.remove('hidden');
-        if (grid) {
-          grid.innerHTML = currentPackCards.map(c => createCardHTML(c, true)).join('');
-          resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 380);
-    }
-
-    function revealAllCards() {
-      const scenes = document.querySelectorAll('#cards-grid .card-scene');
-      scenes.forEach((scene, idx) => {
-        const card3d = scene.querySelector('.card-3d');
-        if (card3d && !card3d.classList.contains('is-flipped')) {
-          setTimeout(() => {
-            card3d.classList.add('is-flipped');
-            card3d.style.transform = 'rotateY(180deg)';
-            const c = currentPackCards[idx];
-            if (c) playFlipSound(c.rarity);
-          }, idx * 90);
-        }
-      });
-      revealedIndex = currentPackCards.length;
-      const revealAllBtn = document.getElementById('reveal-all-btn');
-      if (revealAllBtn) revealAllBtn.classList.add('hidden');
-    }
-
-    function handleCardClick(e, card3dEl, cardId, rarity) {
-      e.stopPropagation();
-      if (!card3dEl.classList.contains('is-flipped')) {
-        card3dEl.classList.add('is-flipped');
-        card3dEl.style.transform = 'rotateY(180deg)';
-        revealedIndex += 1;
-        playFlipSound(rarity);
-        const rect = card3dEl.getBoundingClientRect();
-        const isSuper = rarity === 'Ultra Rare' || rarity === 'Shiny' || rarity === 'Prismatic Legendary';
-        spawnSparkles(
-          rect.left + rect.width / 2,
-          rect.top + rect.height / 2,
-          (RARITY_META[rarity] || RARITY_META.Common).border,
-          isSuper ? 32 : 14
-        );
-        if (isSuper) {
-          const found = ROSTER.find(c => c.id === cardId);
-          card3dEl.classList.add('super-rare-glow');
-          triggerSuperRareCelebration(found ? found.name : 'Jorgemon', rarity);
-        }
-        if (revealedIndex >= currentPackCards.length) {
-          const revealAllBtn = document.getElementById('reveal-all-btn');
-          if (revealAllBtn) revealAllBtn.classList.add('hidden');
-        }
-        return;
-      }
-
-      const found = ROSTER.find(c => c.id === cardId);
-      if (found) openInspectModal({ ...found, rarity });
-    }
-
-    function triggerSuperRareCelebration(cardName, rarity) {
-      const overlay = document.getElementById('super-rare-overlay');
-      const badge = document.getElementById('sr-badge');
-      const title = document.getElementById('sr-title');
-      const sub = document.getElementById('sr-sub');
-      if (!overlay) return;
-
-      if (badge) badge.textContent = rarity === 'Prismatic Legendary' ? '👑 PRISMATIC LEGENDARY 👑' : rarity === 'Shiny' ? '✨ SHINY PULL ✨' : '✦ ULTRA RARE PULL ✦';
-      if (title) title.textContent = cardName.toUpperCase();
-      if (sub) sub.textContent = `${rarity} added to your Binder!`;
-
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
-      spawnSparkles(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 40);
-      spawnSparkles(window.innerWidth / 2, window.innerHeight / 2, '#f472b6', 28);
-
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-      }, 2350);
+        if (revBtn) revBtn.classList.remove('hidden');
+        if (cardsGrid) cardsGrid.innerHTML = pulled.map(c => createCardHTML(c, true)).join('');
+        showToast(`Opened ${tier.name}! Click cards to flip and reveal.`);
+      }, 420);
     }
 
     function buyOrEquipSleeve(sleeveId) {
@@ -2152,13 +2065,12 @@
         applyCosmeticsToDOM();
         updateHeaderStats();
         renderShopTab();
-        playFlipSound('Rare Hollow');
         showToast(`Equipped ${item.name} sleeve!`);
         return;
       }
       const balance = Number(appState.money) || 0;
       if (balance < item.price) {
-        showToast(`Need $${item.price} for ${item.name} sleeve!`, 'error');
+        showToast(`Need $${item.price} for ${item.name}!`, 'error');
         return;
       }
       appState.money = balance - item.price;
@@ -2167,9 +2079,11 @@
       saveState();
       applyCosmeticsToDOM();
       updateHeaderStats();
+      renderPackShopUI();
       renderShopTab();
-      playFlipSound('Ultra Rare');
-      showToast(`Unlocked & equipped ${item.name} sleeve!`);
+      renderBackgroundsShop();
+      playFlipSound('Rare Hollow');
+      showToast(`Unlocked & equipped ${item.name}!`);
     }
 
     function buyOrEquipPlaymat(matId) {
@@ -2195,28 +2109,28 @@
       saveState();
       applyCosmeticsToDOM();
       updateHeaderStats();
+      renderPackShopUI();
       renderShopTab();
+      renderBackgroundsShop();
+      playFlipSound('Rare Hollow');
       showToast(`Unlocked & equipped ${item.name}!`);
     }
 
     function buyCatalyst() {
-      const price = 75;
+      const price = 150;
       const balance = Number(appState.money) || 0;
       if (balance < price) {
         showToast(`Need $${price} for a Surge Catalyst!`, 'error');
         return;
       }
       appState.money = balance - price;
-      appState.catalysts = (appState.catalysts || 0) + 1;
-      SHARD_TYPES.forEach(st => {
-        battleState.shardInventory[st] = (battleState.shardInventory[st] || 0) + 1;
-      });
+      appState.catalysts = (Number(appState.catalysts) || 0) + 1;
       saveState();
       updateHeaderStats();
       renderShopTab();
-      renderBattleUI();
+      renderPackShopUI();
       playFlipSound('Ultra Rare');
-      showToast('Bought Surge Catalyst (+1 of every Shard in Battle)!');
+      showToast('Purchased 1 Surge Catalyst!');
     }
 
     function renderShopTab() {
@@ -2226,20 +2140,20 @@
         packsGrid.innerHTML = Object.values(PACK_TIERS).map(t => {
           const canAfford = balance >= t.price;
           return `
-            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold ${t.accentText}">${t.badge}</span>
-                  <span class="font-display text-lg font-black text-emerald-300">$${t.price}</span>
+                  <span class="font-display text-base font-black text-emerald-300">$${t.price}</span>
                 </div>
-                <div class="font-display mt-2 text-base font-black text-white">${t.name}</div>
+                <div class="font-display mt-2 text-lg font-black text-white">${t.name}</div>
                 <p class="mt-1 text-xs text-slate-400">${t.desc}</p>
               </div>
-              <button type="button" onclick="selectPackTier('${t.id}'); switchTab('open'); openPack();"
+              <button type="button" onclick="selectPackTier('${t.id}'); switchTab('open')"
                 class="mt-4 w-full rounded-xl py-2 text-xs font-extrabold transition ${
-                  canAfford ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                  canAfford ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
                 }">
-                ${canAfford ? `Buy & Rip ($${t.price})` : `Need $${t.price - balance}`}
+                Go to ${t.name} →
               </button>
             </div>
           `;
@@ -2253,14 +2167,14 @@
           const equipped = appState.equippedSleeve === s.id;
           const canAfford = balance >= s.price;
           return `
-            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
               <div>
-                <div class="flex items-center justify-between">
-                  <span class="h-5 w-5 rounded-full border border-white/30" style="background:${s.swatch}"></span>
-                  <span class="font-display text-sm font-black text-amber-300">${s.price === 0 ? 'FREE' : `$${s.price}`}</span>
+                <div class="h-10 w-full rounded-xl border border-white/15" style="background:${s.swatch}"></div>
+                <div class="mt-2.5 flex items-center justify-between">
+                  <span class="font-display text-sm font-black text-white">${s.name}</span>
+                  <span class="text-xs font-extrabold text-amber-300">${s.price === 0 ? 'FREE' : `$${s.price}`}</span>
                 </div>
-                <div class="font-display mt-2 text-sm font-black text-white">${s.name}</div>
-                <p class="mt-1 text-xs text-slate-400">${s.desc}</p>
+                <p class="mt-0.5 text-xs text-slate-400">${s.desc}</p>
               </div>
               <button type="button" onclick="buyOrEquipSleeve('${s.id}')"
                 class="mt-3 w-full rounded-xl py-2 text-xs font-extrabold transition ${
@@ -2273,23 +2187,26 @@
         }).join('');
       }
 
-      const matsGrid = document.getElementById('supply-playmats-grid');
-      if (matsGrid) {
-        matsGrid.innerHTML = PLAYMAT_ITEMS.map(m => {
+      const playmatsGrid = document.getElementById('supply-playmats-grid');
+      if (playmatsGrid) {
+        playmatsGrid.innerHTML = PLAYMAT_ITEMS.map(m => {
           const owned = appState.ownedPlaymats.includes(m.id);
           const equipped = appState.equippedPlaymat === m.id;
           const canAfford = balance >= m.price;
           return `
-            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5">
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5">
               <div>
-                <div class="font-display text-sm font-black text-white">${m.name}</div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-display text-sm font-black text-white">${m.name}</span>
+                  <span class="text-[11px] font-extrabold text-amber-300">${m.price === 0 ? 'FREE' : `$${m.price}`}</span>
+                </div>
                 <p class="mt-1 text-[11px] text-slate-400">${m.desc}</p>
               </div>
               <button type="button" onclick="buyOrEquipPlaymat('${m.id}')"
                 class="mt-3 w-full rounded-xl py-1.5 text-xs font-extrabold transition ${
                   equipped ? 'bg-emerald-500 text-slate-950' : owned ? 'bg-sky-600 text-white hover:bg-sky-500' : canAfford ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-slate-800 text-slate-500'
                 }">
-                ${equipped ? '✓ Active' : owned ? 'Equip' : canAfford ? `Buy ($${m.price})` : `$${m.price}`}
+                ${equipped ? '✓ Active' : owned ? 'Equip' : `Buy ($${m.price})`}
               </button>
             </div>
           `;
@@ -2299,13 +2216,14 @@
       const gearGrid = document.getElementById('supply-gear-grid');
       if (gearGrid) {
         gearGrid.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-slate-950/80 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
             <div>
-              <div class="font-display text-sm font-black text-amber-300">⚡ Surge Catalyst Pack ($75)</div>
-              <p class="mt-0.5 text-xs text-slate-400">Adds +1 Catalyst counter and +1 of every Element Shard to your Battle Shard dock.</p>
+              <div class="font-display text-base font-black text-white">⚡ Surge Catalyst</div>
+              <p class="mt-0.5 text-xs text-slate-400">Owned: <strong class="text-amber-300">${appState.catalysts || 0}</strong> • Boosts collector progress &amp; evolution readiness.</p>
             </div>
-            <button type="button" onclick="buyCatalyst()" class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950 transition hover:bg-amber-400">
-              Buy ($75)
+            <button type="button" onclick="buyCatalyst()"
+              class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950 transition hover:bg-amber-400">
+              Buy ($150)
             </button>
           </div>
         `;
@@ -2472,7 +2390,7 @@
       showToast(`Sold ${soldCount} duplicate card(s) for +$${earned}!`);
     }
 
-    // ==================== TURN-BASED BATTLE ARENA (FREE MOVES + SHARD POWER-UPS) ====================
+    // ==================== TURN-BASED BATTLE ARENA ====================
     function makeBattleInstance(card, instanceId) {
       return {
         uid: instanceId,
@@ -2505,7 +2423,6 @@
       const firstPick = ownedCards.find(c => c.id === starterBase.id) || playerPool[0];
       const benchCandidates = playerPool.filter(c => c !== firstPick).slice(0, 3);
       const handCandidates = ROSTER.filter(c => c.stage === 'Stage 1' || c.stage === 'Stage 2').sort(() => Math.random() - 0.5).slice(0, 4);
-
       const rivalCandidates = ROSTER.filter(c => c.stage === 'Stage 1' || c.stage === 'Stage 2').sort(() => Math.random() - 0.5).slice(0, 3);
 
       battleState = {
@@ -2563,7 +2480,7 @@
       let total = moveObj.ap || 30;
       let shardBonus = 0;
       (attacker.shards || []).forEach(s => {
-        shardBonus += (s === attacker.type || s === 'Ice' && attacker.type === 'Water') ? 20 : 10;
+        shardBonus += (s === attacker.type || (s === 'Ice' && attacker.type === 'Water')) ? 20 : 10;
       });
       total += shardBonus;
 
@@ -2602,8 +2519,7 @@
       addBattleLog(
         `🔥 ${pAct.name} used ${move.name} (0 Shards) for ${total} AP` +
         (shardBonus ? ` [+${shardBonus} Shard AP]` : '') +
-        (weaknessHit ? ` [WEAKNESS +30 AP!]` : '') +
-        `!`
+        (weaknessHit ? ` [WEAKNESS +30 AP!]` : '') + `!`
       );
 
       if (rAct.hp <= 0) {
@@ -2683,7 +2599,6 @@
       if (idx === -1) return;
       const card = battleState.playerHand[idx];
 
-      // Check evolution onto active or bench
       if (battleState.playerActive && battleState.playerActive.evolvesTo === card.id) {
         const prev = battleState.playerActive;
         const evolved = makeBattleInstance(card, prev.uid);
@@ -2883,7 +2798,7 @@
       }
     }
 
-    // ==================== TUTORIAL & TITLE SCREEN ====================
+    // ==================== TUTORIAL & CHEST CUTSCENE ====================
     function renderTutorialUI() {
       const stepNum = document.getElementById('tut-step-num');
       const stepTag = document.getElementById('tut-step-tag');
@@ -2970,13 +2885,6 @@
       playFlipSound('Rare Hollow');
     }
 
-    function completeTutorialAndPlay(targetTab = 'battle') {
-      appState.tutorialCompleted = true;
-      saveState();
-      switchTab(targetTab);
-      showToast('Tutorial completed! Good luck in the arena.');
-    }
-
     function goToTutorialStep(step) {
       tutorialStep = Math.max(1, Math.min(4, Number(step) || 1));
       renderTutorialUI();
@@ -2998,22 +2906,20 @@
       const starterPool = ROSTER.filter(c => c.stage === 'Stage 1');
       const chosenStarter = ROSTER.find(c => c.id === appState.starterId) || ROSTER[0];
       const pulled = [
-        { ...chosenStarter, rarity: 'Common' },
+        { ...ROSTER[0], rarity: 'Common' },
         { ...ROSTER[3], rarity: 'Common' },
-        { ...ROSTER[6], rarity: 'Common' },
-        { ...pick(starterPool), rarity: 'Rare Hollow' },
+        { ...pick(starterPool), rarity: 'Common' },
+        { ...chosenStarter, rarity: 'Rare Hollow' },
       ];
 
       tutorialFeaturedCard = pulled[3];
       tutorialPackRipped = true;
       appState.packsOpened += 1;
+
       pulled.forEach(card => {
         const key = `${card.id}_${card.rarity}`;
-        if (!appState.collection[key]) {
-          appState.collection[key] = { card, count: 1 };
-        } else {
-          appState.collection[key].count += 1;
-        }
+        if (!appState.collection[key]) appState.collection[key] = { card, count: 1 };
+        else appState.collection[key].count += 1;
       });
 
       saveState();
@@ -3029,6 +2935,85 @@
       }, 420);
     }
 
+    function completeTutorialAndPlay(targetTab = 'battle') {
+      appState.tutorialCompleted = true;
+      saveState();
+      if (!appState.tutorialChestClaimed) {
+        pendingChestTargetTab = targetTab;
+        openChestCutsceneModal();
+        return;
+      }
+      switchTab(targetTab);
+      showToast('Tutorial completed! Good luck in the arena.');
+    }
+
+    function openChestCutsceneModal() {
+      const modal = document.getElementById('chest-cutscene-modal');
+      const closedStage = document.getElementById('chest-stage-closed');
+      const openedStage = document.getElementById('chest-stage-opened');
+      const chestBtn = document.getElementById('chest-box-btn');
+      const titleEl = document.getElementById('chest-title');
+      const subEl = document.getElementById('chest-subtitle');
+      if (!modal) return;
+      if (closedStage) closedStage.classList.remove('hidden');
+      if (openedStage) openedStage.classList.add('hidden');
+      if (chestBtn) {
+        chestBtn.classList.remove('chest-opening');
+        chestBtn.classList.add('chest-idle');
+      }
+      if (titleEl) titleEl.textContent = 'Tutorial Complete!';
+      if (subEl) subEl.innerHTML = 'Professor Pip awarded you your first <strong>Trainer Chest</strong>! You earn chests by defeating powerful trainers across Jorgia. Tap the chest to crack it open!';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openTutorialChest() {
+      const chestBtn = document.getElementById('chest-box-btn');
+      if (!chestBtn || chestBtn.classList.contains('chest-opening')) return;
+      chestBtn.classList.remove('chest-idle');
+      chestBtn.classList.add('chest-opening');
+      playFlipSound('Prismatic Legendary');
+      const rect = chestBtn.getBoundingClientRect();
+      spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, '#fde047', 36);
+      spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, '#f472b6', 24);
+
+      if (!appState.tutorialChestClaimed) {
+        appState.tutorialChestClaimed = true;
+        appState.money = (Number(appState.money) || 0) + 400;
+        appState.freeBasePacks = (Number(appState.freeBasePacks) || 0) + 5;
+        ['gold', 'crimson', 'aurora'].forEach(sleeveId => {
+          if (!appState.ownedSleeves.includes(sleeveId)) appState.ownedSleeves.push(sleeveId);
+        });
+        saveState();
+        updateHeaderStats();
+        renderPackShopUI();
+        renderShopTab();
+        renderBackgroundsShop();
+      }
+
+      setTimeout(() => {
+        const closedStage = document.getElementById('chest-stage-closed');
+        const openedStage = document.getElementById('chest-stage-opened');
+        const titleEl = document.getElementById('chest-title');
+        const subEl = document.getElementById('chest-subtitle');
+        if (closedStage) closedStage.classList.add('hidden');
+        if (openedStage) openedStage.classList.remove('hidden');
+        if (titleEl) titleEl.textContent = 'Chest Unlocked! 🎉';
+        if (subEl) subEl.textContent = 'All rewards have been added to your active save file!';
+      }, 650);
+    }
+
+    function claimChestAndContinue() {
+      const modal = document.getElementById('chest-cutscene-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      switchTab(pendingChestTargetTab || 'battle');
+      showToast('Claimed $400, 5 Free Base Packs & 3 Sleeves!');
+    }
+
+    // ==================== TITLE SCREEN & NAVIGATION ====================
     function renderTitleBattle() {
       const leftBox = document.getElementById('title-fighter-left');
       const rightBox = document.getElementById('title-fighter-right');
@@ -3119,7 +3104,6 @@
       setTimeout(() => { screen.classList.add('fade-out'); }, 1850);
     }
 
-    // ==================== NAVIGATION, MODALS & SETTINGS ====================
     function switchTab(tab) {
       ['battle', 'open', 'shop', 'binder', 'tutorial', 'menu'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
@@ -3153,7 +3137,6 @@
     }
 
     function openInspectModal(card) {
-      inspectedCardObj = card;
       const modal = document.getElementById('inspect-modal');
       const content = document.getElementById('inspect-content');
       if (!modal || !content) return;
@@ -3238,9 +3221,7 @@
       syncSettingsCheckboxes();
     }
 
-    function toggleSound() {
-      setSoundEnabled(!soundEnabled);
-    }
+    function toggleSound() { setSoundEnabled(!soundEnabled); }
 
     function setTiltEnabled(enabled) {
       appState.tiltEnabled = Boolean(enabled);
