@@ -86,32 +86,6 @@
       animation: impactFlash 2.4s ease-in-out infinite;
     }
 
-    @keyframes battleEntryLeft {
-      0% { transform: translateX(-65px) scale(0.84) rotate(-6deg); opacity: 0; filter: brightness(1.7); }
-      65% { transform: translateX(10px) scale(1.04) rotate(2deg); opacity: 1; filter: brightness(1.2); }
-      100% { transform: translateX(0) scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
-    }
-    @keyframes battleEntryRight {
-      0% { transform: translateX(65px) scale(0.84) rotate(6deg); opacity: 0; filter: brightness(1.7); }
-      65% { transform: translateX(-10px) scale(1.04) rotate(-2deg); opacity: 1; filter: brightness(1.2); }
-      100% { transform: translateX(0) scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
-    }
-    @keyframes battleLungeRight {
-      0% { transform: translateX(0) scale(1); }
-      35% { transform: translateX(28px) scale(1.06) rotate(2deg); filter: brightness(1.35); }
-      100% { transform: translateX(0) scale(1); }
-    }
-    @keyframes battleLungeLeft {
-      0% { transform: translateX(0) scale(1); }
-      35% { transform: translateX(-28px) scale(1.06) rotate(-2deg); filter: brightness(1.35); }
-      100% { transform: translateX(0) scale(1); }
-    }
-    @keyframes battleHitFlash {
-      0%, 100% { transform: translateX(0); filter: brightness(1); }
-      25% { transform: translateX(-10px); filter: brightness(2.2) saturate(1.5); }
-      50% { transform: translateX(10px); filter: brightness(1.7); }
-      75% { transform: translateX(-5px); }
-    }
     @keyframes superRareBannerPop {
       0% { transform: scale(0.7) translateY(20px); opacity: 0; }
       18% { transform: scale(1.08) translateY(0); opacity: 1; }
@@ -122,11 +96,6 @@
       0%, 100% { box-shadow: 0 0 0 3px #fde047, 0 0 34px rgba(250, 204, 21, 0.85), 0 0 60px rgba(236, 72, 153, 0.65); }
       50% { box-shadow: 0 0 0 4px #38bdf8, 0 0 48px rgba(56, 189, 248, 0.9), 0 0 75px rgba(250, 204, 21, 0.8); }
     }
-    .anim-entry-left { animation: battleEntryLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .anim-entry-right { animation: battleEntryRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .anim-lunge-right { animation: battleLungeRight 0.42s ease-out; }
-    .anim-lunge-left { animation: battleLungeLeft 0.42s ease-out; }
-    .anim-hit-flash { animation: battleHitFlash 0.42s ease-out; }
     .super-rare-banner { animation: superRareBannerPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .super-rare-glow { animation: superRareCardPulse 1.4s ease-in-out infinite; border-radius: 16px; }
 
@@ -348,7 +317,7 @@
 
         <div class="grid grid-cols-3 gap-3 pt-1 text-center">
           <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-2.5">
-            <div class="font-display text-sm font-black text-amber-300">8 Types</div>
+            <div class="font-display text-sm font-black text-amber-300">9 Types</div>
             <div class="text-[11px] text-slate-400">Weakness +30 AP</div>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-2.5">
@@ -417,7 +386,7 @@
           Tower <span id="tower-floor-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-amber-300">1/80</span>
         </button>
         <button id="tab-team" type="button" onclick="switchTab('team')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
-          Team <span id="team-count-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-sky-300">0/4</span>
+          Team <span id="team-count-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-sky-300">3/4</span>
         </button>
         <button id="tab-open" type="button" onclick="switchTab('open')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
           Open Packs
@@ -538,7 +507,7 @@
               <span class="text-[11px] font-extrabold tracking-wider text-amber-300 uppercase">⚡ Element Shards (Attach for +20 Matching / +10 Surge AP)</span>
               <span class="text-[10px] text-slate-400">Moves cost 0 Shards</span>
             </div>
-            <div id="battle-shard-dock" class="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9"></div>
+            <div id="battle-shard-dock" class="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-10"></div>
           </div>
         </div>
 
@@ -645,7 +614,6 @@
           </div>
         </div>
 
-        <!-- Current Squad Slots (1 Active + 3 Bench) -->
         <div class="mt-5">
           <div class="mb-2.5 flex items-center justify-between">
             <h3 class="font-display text-sm font-black text-amber-300 uppercase">Active Squad (<span id="team-squad-count">0</span>/4)</h3>
@@ -654,7 +622,6 @@
           <div id="team-active-squad-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
         </div>
 
-        <!-- Available Collection Pool -->
         <div class="mt-7">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-display text-sm font-black text-emerald-300 uppercase">Your Available Jorgemon</h3>
@@ -670,7 +637,7 @@
       <div id="arena-playmat-box" class="flex flex-col items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/40 p-6 text-center shadow-xl backdrop-blur-sm transition sm:p-10">
         <div class="mb-4 flex flex-wrap items-center justify-center gap-2">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-300 ring-1 ring-indigo-500/30">
-            ✨ Series 1 • 48 Jorgemon • 4 Pack Tiers
+            ✨ Series 1 • 100 Jorgemon • 4 Pack Tiers
           </span>
           <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-emerald-300 ring-1 ring-emerald-500/35">
             Balance: $<span id="shop-balance-badge">250</span>
@@ -748,9 +715,7 @@
     <section id="view-shop" class="hidden space-y-8">
       <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
         <div class="flex items-center gap-4">
-          <div id="jorge-merchant-avatar" class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-amber-400/60 bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 shadow-lg">
-            ${generateJorgeSVG()}
-          </div>
+          <div id="jorge-merchant-avatar" class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-amber-400/60 bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 shadow-lg"></div>
           <div>
             <span class="text-xs font-extrabold tracking-wider text-amber-300 uppercase">🛒 Jorgemon Supply Depot • Shopkeeper: Jorge (George)</span>
             <h2 id="shop-merchant-heading" class="font-display text-2xl font-black text-white sm:text-3xl">Jorge’s Packs, Jorgeballs, Sleeves &amp; Playmats</h2>
@@ -838,7 +803,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="rounded-full bg-amber-400/15 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-amber-300 uppercase ring-1 ring-amber-400/40">
-                  Professor Pip • Step <span id="tut-step-num">2</span> of 3
+                  Professor Pip • Step <span id="tut-step-num">1</span> of 3
                 </span>
                 <span id="tut-step-tag" class="text-xs font-bold text-sky-300">Ripping Packs</span>
               </div>
@@ -868,25 +833,6 @@
         </div>
 
         <div id="tut-step-2" class="mt-6 flex flex-col items-center justify-center gap-5 py-4 text-center">
-        <div id="tut-step-1" class="mt-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-display text-lg font-extrabold text-white">Pick Your Starter Jorgemon</h3>
-              <p class="text-xs text-slate-400">Your chosen starter is added as a Rare Hollow in your Binder and leads your battle deck.</p>
-            </div>
-            <span id="tut-starter-selected-label" class="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-extrabold text-emerald-300">
-              Starter: Cindermutt
-            </span>
-          </div>
-          <div id="tut-starter-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-3"></div>
-          <div class="flex justify-end">
-            <button type="button" onclick="goToTutorialStep(2)" class="rounded-xl bg-gradient-to-r from-amber-500 to-indigo-600 px-6 py-3 font-display text-sm font-extrabold text-white shadow-lg transition hover:scale-105">
-              Next: Rip Free Starter Pack →
-            </button>
-          </div>
-        </div>
-
-        <div id="tut-step-2" class="hidden mt-6 flex flex-col items-center justify-center gap-5 py-4 text-center">
           <div id="tut-booster-pack" onclick="ripTutorialPack()" class="booster-pack flex flex-col justify-between overflow-hidden border border-amber-400/70 bg-gradient-to-b from-amber-900 via-indigo-900 to-slate-950">
             <div class="relative z-10 px-4 pt-6 text-center">
               <div class="mx-auto inline-block rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-emerald-300 uppercase ring-1 ring-emerald-400/50">
@@ -932,7 +878,7 @@
               <div class="rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-4">
                 <p id="tut-sleeve-status" class="text-xs font-bold text-emerald-300">✓ Card sleeved!</p>
                 <button type="button" onclick="goToTutorialStep(4)" class="mt-3 w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 px-6 py-3 font-display text-sm font-extrabold text-white shadow-lg transition hover:scale-[1.02] active:scale-95">
-                  Continue to Step 4: Battle &amp; AP →
+                  Continue to Step 3: Battle &amp; AP →
                 </button>
               </div>
             </div>
@@ -956,7 +902,7 @@
             <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
               <div class="font-display text-sm font-black text-emerald-300">💰 Win Matches &amp; Sell Dupes</div>
               <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
-                Earn Cash by knocking out rival Jorgemon or selling extra cards in your <strong>Binder</strong>!
+                Earn Cash by knocking out rival Jorgemon or selling extra cards in your <strong>Jorgedex Binder</strong>!
               </p>
             </div>
           </div>
@@ -1001,29 +947,6 @@
             <button type="button" onclick="switchTab('shop')" class="rounded-2xl border border-slate-700 bg-slate-800/90 px-4 py-3.5 text-sm font-extrabold text-white transition hover:bg-slate-700">
               🛒 Shop
             </button>
-          </div>
-        </div>
-
-        <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
-            <div class="text-[11px] font-bold tracking-wider text-emerald-300 uppercase">Trainer Cash</div>
-            <div id="menu-money" class="font-display mt-1 text-2xl font-black text-white">$250</div>
-            <div class="mt-0.5 text-[11px] text-slate-400">Win battles or sell cards</div>
-          </div>
-          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
-            <div class="text-[11px] font-bold tracking-wider text-amber-300 uppercase">Jorgedex Dex</div>
-            <div id="menu-dex" class="font-display mt-1 text-2xl font-black text-white">0 / 48</div>
-            <div class="mt-0.5 text-[11px] text-slate-400">Stages 1, 2 &amp; 3 Apexes</div>
-          </div>
-          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
-            <div class="text-[11px] font-bold tracking-wider text-sky-300 uppercase">Equipped Sleeve</div>
-            <div id="menu-sleeve" class="font-display mt-1 truncate text-lg font-black text-white">Classic Silver</div>
-            <div class="mt-0.5 text-[11px] text-slate-400">Customize in Shop</div>
-          </div>
-          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
-            <div class="text-[11px] font-bold tracking-wider text-purple-300 uppercase">Background &amp; Boosts</div>
-            <div id="menu-playmat" class="font-display mt-1 truncate text-lg font-black text-white">Midnight Studio</div>
-            <div id="menu-catalysts" class="mt-0.5 text-[11px] text-slate-400">Surge Catalysts: 0</div>
           </div>
         </div>
       </div>
@@ -1079,28 +1002,6 @@
       </div>
     </section>
   </main>
-
-  <!-- Starter Selection Modal -->
-  <div id="starter-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md">
-    <div class="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl sm:p-8">
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
-        <div>
-          <span class="rounded-full bg-amber-400/15 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-amber-300 uppercase ring-1 ring-amber-400/40">
-            ✦ Partner Selection • <span id="starter-modal-slot-label">File 1</span>
-          </span>
-          <h2 class="font-display mt-1.5 text-2xl font-black text-white sm:text-3xl">Choose Your Starter Jorgemon</h2>
-          <p class="mt-1 text-xs text-slate-400 sm:text-sm">
-            Pick your starting Jorgemon to add to your Binder and lead your battle squad!
-          </p>
-        </div>
-        <button type="button" onclick="closeStarterPickerModal()" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-300 hover:bg-slate-700">
-          Close
-        </button>
-      </div>
-
-      <div id="starter-modal-grid" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3"></div>
-    </div>
-  </div>
 
   <!-- Card Inspection Modal -->
   <div id="inspect-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm" onclick="if(event.target===this) closeInspectModal()">
@@ -1287,7 +1188,7 @@
 
       { id: '067', name: 'Cloverkit', type: 'Normal', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '068', hp: 74, moves: [{ name: 'Meadow Pounce', ap: 26, effect: 'Grassland leap' }, { name: 'Tail Whack', ap: 42, effect: 'Quick flick' }], ability: 'Lucky Clover: Cheerful spirit.' },
       { id: '068', name: 'Prairiemane', type: 'Normal', stage: 'Stage 2', evolvesFrom: '067', evolvesTo: '069', hp: 116, moves: [{ name: 'Gallop Slam', ap: 64, effect: 'Fast charge' }, { name: 'Roar Pulse', ap: 82, effect: 'Loud call' }], ability: 'Swift Step: Covers wide plains.' },
-      { id: '069', name: 'Vanguardlion', type: 'Normal', stage: 'Stage 3', evolvesFrom: '068', evolvesTo: null, hp: 176, moves: [{ name: 'Valor Claw', ap: 108, effect: 'Bold swipe' }, { name: ' Sovereign Roar', ap: 138, effect: 'Commanding blast' }], ability: 'Noble Guard: Leads with courage.' },
+      { id: '069', name: 'Vanguardlion', type: 'Normal', stage: 'Stage 3', evolvesFrom: '068', evolvesTo: null, hp: 176, moves: [{ name: 'Valor Claw', ap: 108, effect: 'Bold swipe' }, { name: 'Sovereign Roar', ap: 138, effect: 'Commanding blast' }], ability: 'Noble Guard: Leads with courage.' },
 
       { id: '070', name: 'Zephyrpup', type: 'Flying', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '071', hp: 72, moves: [{ name: 'Draft Nip', ap: 26, effect: 'Breezy snap' }, { name: 'Sky Hop', ap: 42, effect: 'Airy leap' }], ability: 'Cloud Step: Light on its paws.' },
       { id: '071', name: 'Cirrusgriff', type: 'Flying', stage: 'Stage 2', evolvesFrom: '070', evolvesTo: '072', hp: 116, moves: [{ name: 'Talon Gust', ap: 64, effect: 'Wind slash' }, { name: 'Cloud Dive', ap: 84, effect: 'High dive' }], ability: 'High Wind: Soars smoothly.' },
@@ -1614,7 +1515,6 @@
     let selectedPackTier = 'base';
     let currentPackCards = [];
     let soundEnabled = true;
-    let tutorialPackRipped = false;
     let tutorialFeaturedCard = null;
     let tutorialStep = 2;
     let titleBattleIndex = 0;
@@ -1624,9 +1524,9 @@
       'Matching a Shard to your Jorgemon’s type grants +20 AP instead of +10 AP!',
       'Hitting a rival’s Weakness deals a massive +30 bonus AP on every attack.',
       'Stage 2 & Stage 3 Evolutions drop most often in Evolution, Guaranteed, and Legendary packs.',
-      'Running low on Trainer Cash? Win battles or sell duplicate cards inside your Binder!',
+      'Running low on Trainer Cash? Win battles or sell duplicate cards inside your Jorgedex Binder!',
       'Play a Stage 2 or Stage 3 card from your hand onto a matching Jorgemon to trigger an evolution!',
-      'Pulling a Shiny or Prismatic Legendary triggers a special foil celebration & sells for big Cash.',
+      'Every 10th floor in the Battle Tower has a Tower Trainer and awards a Trainer Badge!',
     ];
 
     const TITLE_CLASH_PAIRS = [
@@ -1639,6 +1539,7 @@
     let battleState = {
       matchNumber: 1,
       isDoubleBattle: false,
+      towerContext: null,
       turn: 1,
       playerActive: null,
       playerPartner: null,
@@ -1654,8 +1555,23 @@
       log: [],
     };
 
-    let storyLog = ['Story Mode ready! Pick a starter, train up to Lv. 100, and evolve at Lv. 16 & Lv. 36.'];
     let towerLog = ['Welcome to the 80-Floor Battle Tower! Every 10th floor features a Tower Trainer and awards a Trainer Badge.'];
+
+    function ensureTowerState() {
+      if (!appState || typeof appState !== 'object') appState = buildDefaultStateForSlot(activeSaveSlot);
+      const rawFloor = Number(appState.towerFloor);
+      appState.towerFloor = Number.isFinite(rawFloor) ? Math.max(1, Math.min(80, Math.round(rawFloor))) : 1;
+      if (!Array.isArray(appState.towerBadges)) appState.towerBadges = [];
+      appState.towerBadges = Array.from(new Set(
+        appState.towerBadges
+          .map(Number)
+          .filter(f => Number.isInteger(f) && f >= 10 && f <= 80 && f % 10 === 0)
+      )).sort((a, b) => a - b);
+      if (!Array.isArray(towerLog) || towerLog.length === 0) {
+        towerLog = ['Welcome to the 80-Floor Battle Tower! Every 10th floor features a Tower Trainer and awards a Trainer Badge.'];
+      }
+    }
+
     // ==================== MULTIPLAYER ROOM SYNC ====================
     let mpChannel = null;
     let mpRoomCode = null;
@@ -1725,59 +1641,6 @@
       connectToMpRoom(input ? input.value : '', 'P2');
     }
 
-    function setCreatureLevel(creatureId, newLevel) {
-      if (!appState.creatureLevels || typeof appState.creatureLevels !== 'object') {
-        appState.creatureLevels = {};
-      }
-      const clamped = Math.max(1, Math.min(100, Math.round(Number(newLevel) || 1)));
-      appState.creatureLevels[creatureId] = clamped;
-      return checkLevelEvolution(creatureId);
-    }
-
-    function checkLevelEvolution(creatureId) {
-      const lv = getCreatureLevel(creatureId);
-      const card = ROSTER.find(c => c.id === creatureId);
-      if (!card || !card.evolvesTo) return null;
-
-      const requiredLv = card.stage === 'Stage 1' ? 16 : card.stage === 'Stage 2' ? 36 : 999;
-      if (lv >= requiredLv) {
-        const evoCard = ROSTER.find(c => c.id === card.evolvesTo);
-        if (evoCard) {
-          const evoLv = Math.max(lv, requiredLv);
-          appState.creatureLevels[evoCard.id] = evoLv;
-          const key = `${evoCard.id}_Rare Hollow`;
-          if (!appState.collection[key]) {
-            appState.collection[key] = { card: { ...evoCard, rarity: 'Rare Hollow' }, count: 1 };
-          }
-          if (!appState.battleTeam.includes(evoCard.id) && appState.battleTeam.length < 4) {
-            appState.battleTeam = appState.battleTeam.map(id => id === card.id ? evoCard.id : id);
-          }
-          return { from: card, to: evoCard, level: evoLv };
-        }
-      }
-      return null;
-    }
-
-    function grantXPToSquad(xpAmount) {
-      const ids = Array.from(new Set([
-        ...(appState.battleTeam || []),
-        ...(appState.starterId ? [appState.starterId] : []),
-      ])).filter(Boolean);
-      const targetIds = ids.length ? ids : ['001'];
-      const levelsGained = Math.max(1, Math.floor(xpAmount / 50));
-      const evolutions = [];
-
-      targetIds.forEach(id => {
-        const prevLv = getCreatureLevel(id);
-        if (prevLv < 100) {
-          const evo = setCreatureLevel(id, prevLv + levelsGained);
-          if (evo) evolutions.push(evo);
-        }
-      });
-
-      return { targetIds, levelsGained, evolutions };
-    }
-
     let audioCtx = null;
     function getAudioCtx() {
       if (!soundEnabled) return null;
@@ -1823,7 +1686,6 @@
       }
     }
 
-    // ==================== HELPERS & ART ====================
     function pick(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
     }
@@ -1858,7 +1720,6 @@
 
       let silhouette = '';
       if (archetype === 0) {
-        // Hound / Wolf / Fox Quadruped
         silhouette = `
           <ellipse cx="148" cy="151" rx="${isStage3 ? 56 : isStage2 ? 46 : 36}" ry="9" fill="#020617" opacity="0.38" />
           <path d="M 96 116 Q 64 ${isStage3 ? 64 : 82} ${isStage3 ? 72 : 84} ${isStage3 ? 48 : 62}" fill="none" stroke="url(#${uid}_accent)" stroke-width="${isStage3 ? 10 : isStage2 ? 8 : 6}" stroke-linecap="round" />
@@ -1875,7 +1736,6 @@
           <circle cx="188.5" cy="89.5" r="1.8" fill="${pupilColor}" />
         `;
       } else if (archetype === 1) {
-        // Finned / Aquatic / Shell Creature
         silhouette = `
           <ellipse cx="150" cy="152" rx="${isStage3 ? 54 : 40}" ry="8.5" fill="#020617" opacity="0.35" />
           <path d="M 96 122 Q 66 96 74 128 Q 66 154 98 136 Z" fill="url(#${uid}_accent)" stroke="#0f172a" stroke-width="2.8" />
@@ -1887,7 +1747,6 @@
           <circle cx="190.5" cy="103.5" r="1.7" fill="${pupilColor}" />
         `;
       } else if (archetype === 2) {
-        // Armored Beast / Colossus / Rhino-Bull
         silhouette = `
           <ellipse cx="150" cy="153" rx="${isStage3 ? 58 : 45}" ry="9.5" fill="#020617" opacity="0.4" />
           <rect x="104" y="138" width="16" height="24" rx="5" fill="url(#${uid}_body)" stroke="#0f172a" stroke-width="2.8" />
@@ -1900,7 +1759,6 @@
           <circle cx="185.5" cy="94.5" r="1.7" fill="${pupilColor}" />
         `;
       } else if (archetype === 3) {
-        // Winged Bird / Hawk / Seraph
         const span = isStage3 ? 66 : isStage2 ? 50 : 36;
         silhouette = `
           <ellipse cx="150" cy="155" rx="36" ry="7" fill="#020617" opacity="0.3" />
@@ -1914,7 +1772,6 @@
           <circle cx="156.5" cy="68.5" r="1.6" fill="${pupilColor}" />
         `;
       } else if (archetype === 4) {
-        // Serpent / Wyrm / Dragon
         silhouette = `
           <ellipse cx="150" cy="154" rx="54" ry="8" fill="#020617" opacity="0.35" />
           <path d="M 74 144 Q 104 114 134 138 T 188 114 T 218 76" fill="none" stroke="url(#${uid}_body)" stroke-width="${isStage3 ? 22 : isStage2 ? 18 : 14}" stroke-linecap="round" />
@@ -1926,7 +1783,6 @@
           <circle cx="224.5" cy="67.5" r="1.6" fill="${pupilColor}" />
         `;
       } else if (archetype === 5) {
-        // Feline / Lynx / Lion
         silhouette = `
           <ellipse cx="150" cy="152" rx="${isStage3 ? 52 : 42}" ry="8.5" fill="#020617" opacity="0.36" />
           ${isStage2 || isStage3 ? `<circle cx="150" cy="96" r="${isStage3 ? 44 : 35}" fill="url(#${uid}_accent)" stroke="#0f172a" stroke-width="2.8" opacity="0.9" />` : ''}
@@ -1941,7 +1797,6 @@
           <circle cx="158.2" cy="80.8" r="1.6" fill="${pupilColor}" />
         `;
       } else if (archetype === 6) {
-        // Spore / Crystal / Hydra Entity
         silhouette = `
           <ellipse cx="150" cy="154" rx="46" ry="8" fill="#020617" opacity="0.36" />
           <path d="M 122 146 Q 112 104 150 96 Q 188 104 178 146 Z" fill="url(#${uid}_body)" stroke="#0f172a" stroke-width="3.2" />
@@ -1954,7 +1809,6 @@
           <circle cx="157.2" cy="72.8" r="1.6" fill="${pupilColor}" />
         `;
       } else if (archetype === 7) {
-        // Horned Charger / Drake-Bull
         silhouette = `
           <ellipse cx="150" cy="153" rx="48" ry="9" fill="#020617" opacity="0.38" />
           <ellipse cx="148" cy="122" rx="${isStage3 ? 48 : 41}" ry="26" fill="url(#${uid}_body)" stroke="#0f172a" stroke-width="3.2" />
@@ -1965,7 +1819,6 @@
           <circle cx="183.5" cy="88.5" r="1.6" fill="${pupilColor}" />
         `;
       } else if (archetype === 8) {
-        // Solar / Starlight Guardian with Halo Ring
         silhouette = `
           <ellipse cx="150" cy="153" rx="44" ry="8" fill="#020617" opacity="0.34" />
           <circle cx="150" cy="88" r="${isStage3 ? 42 : 34}" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="8 5" opacity="0.85" />
@@ -1977,7 +1830,6 @@
           <circle cx="157.2" cy="74.8" r="1.6" fill="${pupilColor}" />
         `;
       } else {
-        // Crest Titan / Strider
         silhouette = `
           <ellipse cx="150" cy="153" rx="46" ry="8.5" fill="#020617" opacity="0.36" />
           <line x1="128" y1="136" x2="120" y2="162" stroke="url(#${uid}_accent)" stroke-width="6" stroke-linecap="round" />
@@ -2230,7 +2082,7 @@
       }, 2500);
     }
 
-    // ==================== 3 SAVE FILES & STARTER SELECTION ====================
+    // ==================== 3 SAVE FILES ====================
     function getSlotKey(slot) { return `${SLOT_STORAGE_PREFIX}${slot}`; }
 
     function readRawSlot(slot) {
@@ -2256,6 +2108,8 @@
         battleTeam: ['001', '004', '007'],
         jorgeballs: 3,
         storyChapter: 1,
+        towerFloor: 1,
+        towerBadges: [],
         creatureLevels: {},
         collection: seed,
         ownedSleeves: ['silver'],
@@ -2296,7 +2150,7 @@
           jorgeballs: typeof parsed.jorgeballs === 'number' ? parsed.jorgeballs : 3,
           storyChapter: Number(parsed.storyChapter) || 1,
           towerFloor: Math.max(1, Math.min(80, Number(parsed.towerFloor) || 1)),
-          towerBadges: Array.isArray(parsed.towerBadges) ? parsed.towerBadges.map(Number).filter(n => n >= 10 && n <= 80) : [],
+          towerBadges: Array.isArray(parsed.towerBadges) ? parsed.towerBadges.map(Number).filter(n => n >= 10 && n <= 80 && n % 10 === 0) : [],
           creatureLevels: parsed.creatureLevels && typeof parsed.creatureLevels === 'object' ? parsed.creatureLevels : {},
           collection: parsed.collection && typeof parsed.collection === 'object' && Object.keys(parsed.collection).length > 0
             ? parsed.collection
@@ -2316,6 +2170,7 @@
         saveState();
       }
 
+      ensureTowerState();
       updateHeaderStats();
       applyCosmeticsToDOM();
       renderSaveSlotsUI();
@@ -2335,6 +2190,7 @@
     }
 
     function saveState() {
+      ensureTowerState();
       try { localStorage.setItem(getSlotKey(activeSaveSlot), JSON.stringify(appState)); } catch (e) {}
       renderSaveSlotsUI();
     }
@@ -2395,6 +2251,7 @@
     }
 
     function updateHeaderStats() {
+      ensureTowerState();
       const balance = Number(appState.money) || 0;
       const freeCount = Number(appState.freeBasePacks) || 0;
       const moneyEl = document.getElementById('stat-money');
@@ -2416,7 +2273,7 @@
       const towerBadge = document.getElementById('tower-floor-badge');
       if (badge) badge.textContent = `${uniqueIds}/${ROSTER.length}`;
       if (totalEl) totalEl.textContent = String(totalCopies);
-      if (towerBadge) towerBadge.textContent = `${Math.min(80, Number(appState.towerFloor) || 1)}/80`;
+      if (towerBadge) towerBadge.textContent = `${appState.towerFloor}/80`;
       if (teamBadge) {
         const validTeamCount = (appState.battleTeam || []).filter(id => ROSTER.some(c => c.id === id)).length;
         teamBadge.textContent = `${validTeamCount}/4`;
@@ -3016,9 +2873,6 @@
         });
 
       const chosen = [];
-      if (appState.starterId && owned.some(c => c.id === appState.starterId)) {
-        chosen.push(appState.starterId);
-      }
       owned.forEach(c => {
         if (chosen.length < 4 && !chosen.includes(c.id)) {
           chosen.push(c.id);
@@ -3126,7 +2980,7 @@
       }).join('');
     }
 
-    // ==================== TURN-BASED BATTLE ARENA ====================
+    // ==================== TURN-BASED BATTLE ARENA & TOWER ====================
     function makeBattleInstance(card, instanceId) {
       return {
         uid: instanceId,
@@ -3144,37 +2998,268 @@
       };
     }
 
-    function addBattleLog(text) {
-      battleState.log.unshift(text);
-      if (battleState.log.length > 24) battleState.log.pop();
-    }
-
     function computeAttackDamage(attacker, defender, move) {
-      const baseAp = Number(move?.ap) || 35;
-      const shards = Array.isArray(attacker?.shards) ? attacker.shards : [];
-      const shardBonus = shards.reduce((sum, sType) => sum + (sType === attacker.type ? 20 : 10), 0);
+      const baseAp = Number(move?.ap) || 30;
+      const shardBoost = (attacker?.shards || []).reduce((sum, s) => sum + (s === attacker.type ? 20 : 10), 0);
       const defMeta = TYPE_META[defender?.type] || TYPE_META.Normal;
-      const weaknessHit = Boolean(defender && defMeta.weakness === attacker?.type);
+      const weaknessHit = Boolean(attacker && defMeta && defMeta.weakness === attacker.type);
       const weaknessBonus = weaknessHit ? 30 : 0;
-      return { total: baseAp + shardBonus + weaknessBonus, shardBonus, weaknessHit };
+      return {
+        baseAp,
+        shardBoost,
+        weaknessBonus,
+        weaknessHit,
+        total: Math.max(5, baseAp + shardBoost + weaknessBonus),
+      };
     }
 
     function attachShardToActive(shardType) {
       if (battleState.matchOver || !battleState.playerActive) return;
       const count = battleState.shardInventory[shardType] || 0;
       if (count <= 0) {
-        showToast(`No ${shardType} Shards left right now!`, 'error');
+        showToast(`No ${shardType} Shards left!`, 'error');
         return;
       }
       battleState.shardInventory[shardType] = count - 1;
-      battleState.playerActive.shards.push(shardType);
+      battleState.playerActive.shards = [...(battleState.playerActive.shards || []), shardType];
       const boost = battleState.playerActive.type === shardType ? '+20 AP' : '+10 AP';
-      addBattleLog(`⚡ Attached ${shardType} Shard to ${battleState.playerActive.name} (${boost} power-up)!`);
+      addBattleLog(`⚡ Attached ${shardType} Shard to ${battleState.playerActive.name} (${boost})!`);
       playFlipSound('Uncommon');
+      renderBattleUI();
+      broadcastBattleUpdate(`Attached ${shardType} Shard to ${battleState.playerActive.name}`);
+    }
+
+    function toggleBattleFormat() {
+      battleState.isDoubleBattle = !battleState.isDoubleBattle;
+      startNewBattle(true);
+    }
+
+    function throwJorgeballInBattle() {
+      if (battleState.matchOver) return;
+      const balls = Number(appState.jorgeballs) || 0;
+      if (balls <= 0) {
+        showToast('Out of Jorgeballs! Buy more in Jorge’s Shop.', 'error');
+        return;
+      }
+      const target = battleState.rivalActive;
+      if (!target) return;
+
+      appState.jorgeballs = balls - 1;
+      const hpRatio = target.hp / Math.max(1, target.maxHp);
+      const catchChance = Math.min(0.95, Math.max(0.2, (1 - hpRatio * 0.65) * 0.85));
+      const caught = Math.random() < catchChance;
+
+      if (caught) {
+        const base = ROSTER.find(c => c.id === target.id) || ROSTER[0];
+        const rarity = target.stage === 'Stage 3' ? 'Ultra Rare' : target.stage === 'Stage 2' ? 'Rare Hollow' : 'Uncommon';
+        const key = `${base.id}_${rarity}`;
+        if (!appState.collection[key]) appState.collection[key] = { card: { ...base, rarity }, count: 1 };
+        else appState.collection[key].count += 1;
+
+        addBattleLog(`🔴 Caught ${base.name} (${rarity}) with a Jorgeball! Added to your Jorgedex.`);
+        playFlipSound('Ultra Rare');
+        showToast(`Gotcha! Caught ${base.name}!`);
+
+        if (battleState.rivalBench.length > 0) {
+          battleState.rivalActive = battleState.rivalBench.shift();
+          addBattleLog(`🔥 Rival sent out ${battleState.rivalActive.name}!`);
+        } else {
+          battleState.rivalActive = null;
+          checkBattleVictoryAndRewards();
+        }
+      } else {
+        addBattleLog(`🔴 Jorgeball shook three times... ${target.name} broke free!`);
+        playFlipSound('Common');
+        showToast(`${target.name} broke free! Weaken it more to boost catch odds.`, 'error');
+        runRivalTurn();
+      }
+
+      saveState();
+      updateHeaderStats();
+      renderBinder();
+      renderTeamBuilder();
       renderBattleUI();
     }
 
-    function startNewBattle(showMsg = true) {
+    function addBattleLog(text) {
+      battleState.log.unshift(text);
+      if (battleState.log.length > 24) battleState.log.pop();
+    }
+
+    function checkBattleVictoryAndRewards() {
+      if (battleState.matchOver) return;
+      const rivalDown = (!battleState.rivalActive || battleState.rivalActive.hp <= 0) && battleState.rivalBench.length === 0;
+      const playerDown = (!battleState.playerActive || battleState.playerActive.hp <= 0) && battleState.playerBench.length === 0;
+
+      if (rivalDown) {
+        battleState.matchOver = true;
+        const tCtx = battleState.towerContext;
+        if (tCtx) {
+          ensureTowerState();
+          const rewardCash = Number(tCtx.cashReward) || 50;
+          appState.money = (Number(appState.money) || 0) + rewardCash;
+          let badgeMsg = '';
+
+          if (tCtx.isTrainerFloor && tCtx.badgeInfo) {
+            if (!appState.towerBadges.includes(tCtx.floor)) {
+              appState.towerBadges.push(tCtx.floor);
+              appState.towerBadges.sort((a, b) => a - b);
+              badgeMsg = ` Earned the ${tCtx.badgeInfo.icon} ${tCtx.badgeInfo.badgeName}!`;
+              playFlipSound('Prismatic Legendary');
+            } else {
+              playFlipSound('Ultra Rare');
+            }
+          } else {
+            playFlipSound('Rare Hollow');
+          }
+
+          if (appState.towerFloor <= tCtx.floor && appState.towerFloor < 80) {
+            appState.towerFloor = tCtx.floor + 1;
+          }
+
+          const logSummary = `🗼 Won Battle Tower Floor ${tCtx.floor} vs ${tCtx.trainerName}! +$${rewardCash}.${badgeMsg}`;
+          addBattleLog(logSummary);
+          towerLog.unshift(logSummary);
+          if (towerLog.length > 24) towerLog.pop();
+
+          saveState();
+          updateHeaderStats();
+          renderBattleTower();
+          showToast(`Tower Floor ${tCtx.floor} Cleared! +$${rewardCash}${badgeMsg}`);
+          battleState.towerContext = null;
+        } else {
+          appState.money = (Number(appState.money) || 0) + 120;
+          addBattleLog('🏆 You won the match and earned +$120 Trainer Cash!');
+          saveState();
+          updateHeaderStats();
+          playFlipSound('Ultra Rare');
+          showToast('Victory! Earned +$120 Trainer Cash!');
+        }
+      } else if (playerDown) {
+        battleState.matchOver = true;
+        const tCtx = battleState.towerContext;
+        if (tCtx) {
+          ensureTowerState();
+          const failMsg = `💫 Defeated on Battle Tower Floor ${tCtx.floor} by ${tCtx.trainerName}. Try again or upgrade your Team!`;
+          addBattleLog(failMsg);
+          towerLog.unshift(failMsg);
+          if (towerLog.length > 24) towerLog.pop();
+          saveState();
+          renderBattleTower();
+          battleState.towerContext = null;
+        } else {
+          addBattleLog('💫 All your active and bench Jorgemon fainted! Start a New Match to battle again.');
+        }
+        playFlipSound('Uncommon');
+        showToast('Your squad was knocked out!', 'error');
+      }
+    }
+
+    function runRivalTurn() {
+      if (battleState.matchOver) return;
+      const rAtt = battleState.rivalActive;
+      const pDef = battleState.playerActive;
+      if (!rAtt || rAtt.hp <= 0 || !pDef || pDef.hp <= 0) {
+        checkBattleVictoryAndRewards();
+        return;
+      }
+
+      const move = pick(rAtt.moves && rAtt.moves.length ? rAtt.moves : [{ name: 'Tackle', ap: 35 }]);
+      const dmgInfo = computeAttackDamage(rAtt, pDef, move);
+      pDef.hp = Math.max(0, pDef.hp - dmgInfo.total);
+      addBattleLog(`💥 Rival ${rAtt.name} used ${move.name} for ${dmgInfo.total} damage!`);
+
+      if (pDef.hp <= 0) {
+        addBattleLog(`☠️ Your ${pDef.name} fainted!`);
+        if (battleState.playerBench.length > 0) {
+          const nextP = battleState.playerBench.shift();
+          battleState.playerActive = nextP;
+          addBattleLog(`🛡️ ${nextP.name} stepped up as your Active Jorgemon!`);
+        } else {
+          battleState.playerActive = null;
+        }
+      }
+
+      battleState.turn += 1;
+      battleState.hasRetreatedThisTurn = false;
+      checkBattleVictoryAndRewards();
+    }
+
+    function performPlayerMove(moveIndex = 0) {
+      if (battleState.matchOver) return;
+      const pAtt = battleState.playerActive;
+      const rDef = battleState.rivalActive;
+      if (!pAtt || !rDef) return;
+
+      const moves = pAtt.moves && pAtt.moves.length ? pAtt.moves : [{ name: 'Strike', ap: 40 }];
+      const move = moves[moveIndex] || moves[0];
+      const dmgInfo = computeAttackDamage(pAtt, rDef, move);
+
+      rDef.hp = Math.max(0, rDef.hp - dmgInfo.total);
+      const wkNote = dmgInfo.weaknessHit ? ' (WEAKNESS +30 AP!)' : '';
+      addBattleLog(`⚔️ ${pAtt.name} used ${move.name} for ${dmgInfo.total} AP${wkNote}!`);
+      playFlipSound(dmgInfo.weaknessHit ? 'Ultra Rare' : 'Uncommon');
+
+      if (rDef.hp <= 0) {
+        addBattleLog(`💥 Rival ${rDef.name} was knocked out!`);
+        battleState.rivalPrizes = Math.max(0, (battleState.rivalPrizes || 3) - 1);
+        if (battleState.rivalBench.length > 0) {
+          const nextR = battleState.rivalBench.shift();
+          battleState.rivalActive = nextR;
+          addBattleLog(`🔥 Rival sent out ${nextR.name}!`);
+        } else {
+          battleState.rivalActive = null;
+        }
+        checkBattleVictoryAndRewards();
+        renderBattleUI();
+        broadcastBattleUpdate(`${pAtt.name} used ${move.name} for ${dmgInfo.total} AP`);
+        return;
+      }
+
+      runRivalTurn();
+      renderBattleUI();
+      broadcastBattleUpdate(`${pAtt.name} used ${move.name} for ${dmgInfo.total} AP`);
+    }
+
+    function endPlayerTurn() {
+      if (battleState.matchOver) return;
+      addBattleLog(`⏭️ Ended Turn ${battleState.turn}.`);
+      runRivalTurn();
+      renderBattleUI();
+      broadcastBattleUpdate(`Ended Turn ${battleState.turn}`);
+    }
+
+    function playHandCard(handUid) {
+      if (battleState.matchOver) return;
+      const idx = battleState.playerHand.findIndex(h => h.uid === handUid);
+      if (idx === -1) return;
+      const card = battleState.playerHand[idx];
+
+      if ((card.stage === 'Stage 2' || card.stage === 'Stage 3') && battleState.playerActive && battleState.playerActive.evolvesTo === card.id) {
+        const prev = battleState.playerActive;
+        const evolved = makeBattleInstance(card, prev.uid);
+        evolved.shards = [...(prev.shards || [])];
+        evolved.hp = Math.min(evolved.maxHp, prev.hp + 35);
+        battleState.playerActive = evolved;
+        battleState.playerHand.splice(idx, 1);
+        addBattleLog(`🧬 Evolved ${prev.name} into ${card.name}!`);
+        playFlipSound('Ultra Rare');
+        renderBattleUI();
+        return;
+      }
+
+      if (battleState.playerBench.length < 3) {
+        battleState.playerHand.splice(idx, 1);
+        battleState.playerBench.push(makeBattleInstance(card, `p_b_${Date.now()}_${idx}`));
+        addBattleLog(`🛡️ Played ${card.name} to your Bench!`);
+        playFlipSound('Uncommon');
+        renderBattleUI();
+      } else {
+        showToast('Your Bench is full (max 3)!', 'error');
+      }
+    }
+
+    function startNewBattle(showMsg = true, towerFloorOverride = null) {
       const ownedCards = Object.values(appState.collection)
         .filter(e => e && e.count > 0)
         .flatMap(e => Array.from({ length: Math.min(e.count, 2) }, () => e.card));
@@ -3195,14 +3280,30 @@
         ? [...configuredTeam, ...fallbackPool.slice(0, 2)].slice(0, 6)
         : [starterBase, ...fallbackPool.filter(c => c.id !== starterBase.id), ...stage1Pool].slice(0, 6);
 
-      const rivalPool = ROSTER.filter(c => c.stage !== 'Stage 3');
-      const rivalSquad = [pick(rivalPool), pick(rivalPool), pick(rivalPool)];
+      const towerOpp = towerFloorOverride ? getTowerFloorOpponent(towerFloorOverride) : null;
+      let rivalSquad = [];
 
+      if (towerOpp) {
+        const scaledBoss = {
+          ...towerOpp.creature,
+          hp: towerOpp.scaledHp,
+          moves: (towerOpp.creature.moves || [{ name: 'Tower Strike', ap: 45, effect: 'Floor blow' }]).map((m, i) => ({
+            ...m,
+            ap: i === 0 ? Math.max(25, Math.round(towerOpp.scaledAp * 0.75)) : towerOpp.scaledAp,
+          })),
+        };
+        rivalSquad = [scaledBoss];
+      } else {
+        const rivalPool = ROSTER.filter(c => c.stage !== 'Stage 3');
+        rivalSquad = [pick(rivalPool), pick(rivalPool), pick(rivalPool)];
+      }
+
+      battleState.towerContext = towerOpp;
       battleState.matchNumber = (battleState.matchNumber || 0) + 1;
       battleState.turn = 1;
       battleState.matchOver = false;
       battleState.hasRetreatedThisTurn = false;
-      battleState.rivalPrizes = 3;
+      battleState.rivalPrizes = towerOpp ? 1 : 3;
       battleState.playerActive = makeBattleInstance(playerSquad[0], 'p_act');
       battleState.playerPartner = battleState.isDoubleBattle ? makeBattleInstance(playerSquad[1] || playerSquad[0], 'p_part') : null;
       battleState.playerBench = playerSquad.slice(battleState.isDoubleBattle ? 2 : 1, 4).map((c, i) => makeBattleInstance(c, `p_b_${i}`));
@@ -3211,222 +3312,15 @@
       battleState.rivalPartner = battleState.isDoubleBattle ? makeBattleInstance(rivalSquad[1] || rivalSquad[0], 'r_part') : null;
       battleState.rivalBench = rivalSquad.slice(battleState.isDoubleBattle ? 2 : 1).map((c, i) => makeBattleInstance(c, `r_b_${i}`));
       battleState.shardInventory = { Fire: 2, Water: 2, Ice: 2, Ground: 1, Poison: 1, Normal: 2, Flying: 1, Electric: 2, Dragon: 1, Solar: 2 };
-      battleState.log = [`Match #${battleState.matchNumber} started! Attack moves cost 0 Shards—attach Shards to boost AP!`];
+      battleState.log = towerOpp
+        ? [`🗼 Battle Tower Floor ${towerOpp.floor} vs ${towerOpp.trainerName} (${towerOpp.creature.name} • ${towerOpp.scaledHp} HP) started!`]
+        : [`Match #${battleState.matchNumber} started! Attack moves cost 0 Shards—attach Shards to boost AP!`];
 
       renderBattleUI();
-      if (showMsg) showToast('Started a fresh Jorgemon battle!');
-    }
-
-    function toggleBattleFormat() {
-      battleState.isDoubleBattle = !battleState.isDoubleBattle;
-      startNewBattle(false);
-      playFlipSound('Rare Hollow');
-      showToast(battleState.isDoubleBattle ? 'Switched to 2v2 Double Battle!' : 'Switched to 1v1 Single Battle!');
-    }
-
-    function throwJorgeballInBattle() {
-      if (battleState.matchOver || !battleState.rivalActive) return;
-      const balls = Number(appState.jorgeballs) || 0;
-      if (balls <= 0) {
-        showToast('No Jorgeballs left! Buy more from Jorge in the Shop.', 'error');
-        return;
-      }
-      appState.jorgeballs = balls - 1;
-      const target = battleState.rivalActive;
-      const hpRatio = target.hp / Math.max(1, target.maxHp);
-      const catchChance = Math.min(0.95, Math.max(0.25, 0.85 - hpRatio * 0.45));
-      const caught = Math.random() < catchChance;
-
-      if (caught) {
-        const key = `${target.id}_Rare Hollow`;
-        if (!appState.collection[key]) {
-          appState.collection[key] = { card: { ...target, rarity: 'Rare Hollow' }, count: 1 };
-        } else {
-          appState.collection[key].count += 1;
-        }
-        if (!appState.battleTeam.includes(target.id) && appState.battleTeam.length < 4) {
-          appState.battleTeam.push(target.id);
-        }
-        saveState();
-        updateHeaderStats();
-        renderBinder();
-        renderTeamBuilder();
-        playFlipSound('Ultra Rare');
-        addBattleLog(`🔴 Threw a Jorgeball and CAUGHT ${target.name} (Lv. ${getCreatureLevel(target.id)})! Added to Binder!`);
-        showToast(`Caught ${target.name} with a Jorgeball!`);
-
-        if (battleState.rivalBench.length > 0) {
-          battleState.rivalActive = battleState.rivalBench.shift();
-        } else {
-          battleState.matchOver = true;
-          appState.money = (Number(appState.money) || 0) + 50;
-          saveState();
-          updateHeaderStats();
-        }
-      } else {
-        playFlipSound('Uncommon');
-        addBattleLog(`🔴 Threw a Jorgeball at ${target.name}, but it broke free!`);
-        showToast(`${target.name} broke free from the Jorgeball!`);
-        endPlayerTurn();
-        return;
-      }
-
-      saveState();
-      renderBattleUI();
-    }
-    function renderStoryMode() {
-      const chNumEl = document.getElementById('story-chapter-num');
-      const chTitleEl = document.getElementById('story-chapter-title');
-      const chDescEl = document.getElementById('story-chapter-desc');
-      const rosterGrid = document.getElementById('story-roster-grid');
-      const chaptersList = document.getElementById('story-chapters-list');
-      const logList = document.getElementById('story-log-list');
-      if (!rosterGrid) return;
-
-      const currentCh = STORY_CHAPTERS.find(c => c.chapter === appState.storyChapter) || STORY_CHAPTERS[0];
-      if (chNumEl) chNumEl.textContent = String(currentCh.chapter);
-      if (chTitleEl) chTitleEl.textContent = currentCh.title;
-      if (chDescEl) chDescEl.textContent = `${currentCh.desc} (Rival: ${currentCh.rivalName} • Lv. ${currentCh.rivalLevel} • Reward: +$${currentCh.rewardCash})`;
-
-      const squadIds = Array.from(new Set([
-        ...(appState.starterId ? [appState.starterId] : []),
-        ...(appState.battleTeam || []),
-      ])).filter(Boolean);
-      const displayIds = squadIds.length ? squadIds : ['001', '004', '007'];
-
-      rosterGrid.innerHTML = displayIds.map(id => {
-        const card = ROSTER.find(c => c.id === id) || ROSTER[0];
-        const lv = getCreatureLevel(card.id);
-        const meta = TYPE_META[card.type] || TYPE_META.Normal;
-        const nextEvo = card.evolvesTo ? ROSTER.find(e => e.id === card.evolvesTo) : null;
-        const evoLv = card.stage === 'Stage 1' ? 16 : card.stage === 'Stage 2' ? 36 : null;
-
-        return `
-          <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-3.5">
-            <div class="flex items-center justify-between gap-1">
-              <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${meta.badge}">${meta.icon} ${card.type}</span>
-              <span class="font-display text-xs font-black text-amber-300">Lv. ${lv}/100</span>
-            </div>
-            <div class="mt-2 h-24 w-full overflow-hidden rounded-xl border border-white/10">
-              ${generateCreatureSVG({ ...card, rarity: 'Rare Hollow' })}
-            </div>
-            <div class="font-display mt-2 text-sm font-black text-white">${card.name}</div>
-            <div class="text-[10px] text-slate-400">
-              ${card.stage} • ${nextEvo && evoLv ? `Evolves @ Lv.${evoLv} → ${nextEvo.name}` : 'Max Stage'}
-            </div>
-            <button type="button" onclick="selectStarterCreature('${card.id}', false); renderStoryMode();"
-              class="mt-2.5 w-full rounded-lg border border-emerald-500/40 bg-emerald-950/40 py-1 text-[10px] font-extrabold text-emerald-200 hover:bg-emerald-900/60">
-              ${appState.starterId === card.id ? '★ Active Starter' : 'Set as Starter'}
-            </button>
-          </div>
-        `;
-      }).join('');
-
-      if (chaptersList) {
-        chaptersList.innerHTML = STORY_CHAPTERS.map(ch => {
-          const active = ch.chapter === appState.storyChapter;
-          return `
-            <button type="button" onclick="appState.storyChapter = ${ch.chapter}; saveState(); renderStoryMode();"
-              class="w-full rounded-xl border p-2.5 text-left transition ${
-                active ? 'border-amber-400 bg-amber-950/35' : 'border-slate-800 bg-slate-900/75 hover:border-slate-600'
-              }">
-              <div class="flex items-center justify-between text-xs font-black text-white">
-                <span>Ch. ${ch.chapter}: ${ch.title}</span>
-                <span class="text-emerald-300">+$${ch.rewardCash}</span>
-              </div>
-              <div class="mt-0.5 text-[10px] text-slate-400">Rival: ${ch.rivalName} (Lv. ${ch.rivalLevel})</div>
-            </button>
-          `;
-        }).join('');
-      }
-
-      if (logList) {
-        logList.innerHTML = storyLog.map(item => `<div class="rounded-lg bg-slate-900/80 px-2.5 py-1.5">${item}</div>`).join('');
-      }
-    }
-
-    function trainStorySquad() {
-      if (!appState.starterId) {
-        openStarterPickerModal(false, 'story');
-        return;
-      }
-      const res = grantXPToSquad(150);
-      saveState();
-      updateHeaderStats();
-      renderTeamBuilder();
-      renderBinder();
-      storyLog.unshift(`🏋️ Trained squad (+${res.levelsGained} Lv., max Lv. 100)!`);
-      if (res.evolutions.length) {
-        res.evolutions.forEach(ev => {
-          storyLog.unshift(`🧬 LEVEL EVOLUTION! ${ev.from.name} evolved into ${ev.to.name} at Lv. ${ev.level}!`);
-          showToast(`🧬 ${ev.from.name} evolved into ${ev.to.name}!`);
-        });
-      } else {
-        playFlipSound('Uncommon');
-        showToast(`Squad gained +${res.levelsGained} Levels!`);
-      }
-      if (storyLog.length > 20) storyLog.pop();
-      renderStoryMode();
-    }
-
-    function fightStoryTrainer() {
-      if (!appState.starterId) {
-        openStarterPickerModal(false, 'story');
-        return;
-      }
-      const ch = STORY_CHAPTERS.find(c => c.chapter === appState.storyChapter) || STORY_CHAPTERS[0];
-      const rival = ROSTER.find(c => c.id === ch.rivalId) || ROSTER[3];
-      const starter = ROSTER.find(c => c.id === appState.starterId) || ROSTER[0];
-
-      const playerLv = getCreatureLevel(starter.id);
-      const playerPower = starter.hp + playerLv * 6 + Math.max(...(starter.moves || [{ ap: 40 }]).map(m => m.ap));
-      const rivalPower = rival.hp + ch.rivalLevel * 4 + Math.max(...(rival.moves || [{ ap: 40 }]).map(m => m.ap));
-      const won = playerPower >= rivalPower * 0.72 || playerLv >= ch.rivalLevel;
-
-      const xpGain = won ? 250 : 100;
-      const res = grantXPToSquad(xpGain);
-
-      if (won) {
-        appState.money = (Number(appState.money) || 0) + ch.rewardCash;
-        if (appState.storyChapter < STORY_CHAPTERS.length) {
-          appState.storyChapter += 1;
-        }
-        storyLog.unshift(`⚔️ Won Ch. ${ch.chapter} vs ${ch.rivalName} (${rival.name} Lv.${ch.rivalLevel})! +$${ch.rewardCash} & +${res.levelsGained} Lv.!`);
-        showToast(`Won Ch. ${ch.chapter} (+$${ch.rewardCash}, +${res.levelsGained} Lv.)!`);
-      } else {
-        storyLog.unshift(`💫 ${ch.rivalName}'s ${rival.name} (Lv.${ch.rivalLevel}) edged out ${starter.name} (Lv.${playerLv}), but you still gained +${res.levelsGained} Lv.! Train up and retry!`);
-        showToast(`Tough fight! Gained +${res.levelsGained} Lv.—train or use Choose Starter and retry!`, 'error');
-      }
-
-      res.evolutions.forEach(ev => {
-        storyLog.unshift(`🧬 LEVEL EVOLUTION! ${ev.from.name} evolved into ${ev.to.name} at Lv. ${ev.level}!`);
-        showToast(`🧬 ${ev.from.name} evolved into ${ev.to.name}!`);
-      });
-
-      saveState();
-      updateHeaderStats();
-      renderTeamBuilder();
-      renderBinder();
-      if (storyLog.length > 20) storyLog.pop();
-      renderStoryMode();
-    }
-
-    // ==================== 80-FLOOR BATTLE TOWER ====================
-    function ensureTowerState() {
-      if (!appState || typeof appState !== 'object') return;
-      const rawFloor = Number(appState.towerFloor);
-      appState.towerFloor = Number.isFinite(rawFloor) ? Math.max(1, Math.min(80, Math.round(rawFloor))) : 1;
-      if (!Array.isArray(appState.towerBadges)) {
-        appState.towerBadges = [];
-      } else {
-        appState.towerBadges = Array.from(new Set(
-          appState.towerBadges
-            .map(Number)
-            .filter(n => Number.isInteger(n) && n >= 10 && n <= 80 && n % 10 === 0)
-        )).sort((a, b) => a - b);
-      }
-      if (!Array.isArray(towerLog) || towerLog.length === 0) {
-        towerLog = ['Welcome to the 80-Floor Battle Tower! Every 10th floor features a Tower Trainer and awards a Trainer Badge.'];
+      if (showMsg) {
+        showToast(towerOpp
+          ? `Tower Floor ${towerOpp.floor}: Battle ${towerOpp.trainerName}!`
+          : 'Started a fresh Jorgemon battle!');
       }
     }
 
@@ -3454,69 +3348,16 @@
       };
     }
 
-    function getPlayerSquadPower() {
-      const rawTeam = Array.isArray(appState.battleTeam) ? appState.battleTeam : [];
-      const validIds = rawTeam.filter(id => ROSTER.some(c => c.id === id));
-      const ids = validIds.length ? validIds : ['001', '004', '007'];
-
-      return ids.reduce((sum, id) => {
-        const c = ROSTER.find(item => item.id === id) || ROSTER[0];
-        const lv = typeof getCreatureLevel === 'function' ? getCreatureLevel(c.id) : 1;
-        const topAp = Math.max(30, ...((c.moves || []).map(m => Number(m.ap) || 40)));
-        return sum + (Number(c.hp) || 80) + topAp * 1.6 + lv * 6;
-      }, 0);
-    }
-
     function challengeTowerFloor() {
       try {
         ensureTowerState();
         const floor = appState.towerFloor;
         const opp = getTowerFloorOpponent(floor);
-        const playerPower = getPlayerSquadPower();
-        const enemyPower = opp.scaledHp + opp.scaledAp * 1.85 + (opp.isTrainerFloor ? 35 : 0);
-        const won = playerPower >= enemyPower * 0.58;
-
-        if (won) {
-          appState.money = (Number(appState.money) || 0) + opp.cashReward;
-          let earnedBadgeText = '';
-
-          if (opp.isTrainerFloor && opp.badgeInfo) {
-            if (!appState.towerBadges.includes(opp.floor)) {
-              appState.towerBadges.push(opp.floor);
-              appState.towerBadges.sort((a, b) => a - b);
-              earnedBadgeText = ` Earned the ${opp.badgeInfo.icon} ${opp.badgeInfo.badgeName}!`;
-              playFlipSound('Prismatic Legendary');
-            } else {
-              playFlipSound('Ultra Rare');
-            }
-          } else {
-            playFlipSound('Rare Hollow');
-          }
-
-          if (appState.towerFloor < 80) {
-            appState.towerFloor += 1;
-          }
-
-          towerLog.unshift(`🗼 Cleared Floor ${floor} vs ${opp.trainerName} (${opp.creature.name})! +$${opp.cashReward}.${earnedBadgeText}`);
-          if (towerLog.length > 24) towerLog.pop();
-
-          saveState();
-          updateHeaderStats();
-          renderBattleTower();
-          showToast(`Floor ${floor} cleared! +$${opp.cashReward}${earnedBadgeText}`);
-        } else {
-          appState.money = (Number(appState.money) || 0) + 15;
-          towerLog.unshift(`💫 Defeated on Floor ${floor} by ${opp.trainerName}'s ${opp.creature.name}. Add stronger Jorgemon in Team or open packs & retry! (+$15)`);
-          if (towerLog.length > 24) towerLog.pop();
-
-          saveState();
-          updateHeaderStats();
-          renderBattleTower();
-          playFlipSound('Uncommon');
-          showToast(`Defeated on Floor ${floor} — upgrade your Team and retry!`, 'error');
-        }
+        startNewBattle(true, floor);
+        switchTab('battle');
+        playFlipSound(opp.isTrainerFloor ? 'Ultra Rare' : 'Rare Hollow');
       } catch (err) {
-        showToast('Could not run floor battle — please try again.', 'error');
+        showToast('Could not start tower battle — please try again.', 'error');
       }
     }
 
@@ -3554,9 +3395,7 @@
       if (badgesCountEl) badgesCountEl.textContent = String(badgesOwned.length);
 
       if (titleEl) {
-        titleEl.textContent = opp.isTrainerFloor
-          ? `Floor ${floor} of 80 — 👑 Trainer Battle: ${opp.trainerName}`
-          : `Floor ${floor} of 80 — ${opp.trainerName}`;
+        titleEl.textContent = `Floor ${floor} of 80 — ${opp.isTrainerFloor ? `Boss Trainer ${opp.trainerName}` : 'Challenger Floor'}`;
       }
       if (subEl) {
         subEl.innerHTML = opp.isTrainerFloor && opp.badgeInfo
@@ -3710,7 +3549,11 @@
       const fmtBtn = document.getElementById('btn-battle-format-toggle');
       const ballCntEl = document.getElementById('battle-jorgeball-count');
 
-      if (titleEl) titleEl.textContent = `Arena Match #${battleState.matchNumber} • Turn ${battleState.turn} (${battleState.isDoubleBattle ? '2v2 Double' : '1v1 Single'})`;
+      if (titleEl) {
+        titleEl.textContent = battleState.towerContext
+          ? `🗼 Tower Floor ${battleState.towerContext.floor} (${battleState.towerContext.trainerName}) • Turn ${battleState.turn}`
+          : `Arena Match #${battleState.matchNumber} • Turn ${battleState.turn} (${battleState.isDoubleBattle ? '2v2 Double' : '1v1 Single'})`;
+      }
       if (prizesEl) prizesEl.textContent = String(battleState.rivalPrizes);
       if (rBenchSum) rBenchSum.textContent = `Rival Bench: ${battleState.rivalBench.length} ready`;
       if (fmtBtn) fmtBtn.textContent = battleState.isDoubleBattle ? '⚔️ Format: 2v2 Double' : '⚔️ Format: 1v1 Single';
@@ -3916,7 +3759,6 @@
       ];
 
       tutorialFeaturedCard = pulled[3];
-      tutorialPackRipped = true;
       appState.packsOpened += 1;
 
       pulled.forEach(card => {
@@ -4063,7 +3905,6 @@
     }
 
     function openTitleScreen() {
-      closeStarterPickerModal();
       const titleEl = document.getElementById('title-screen');
       if (titleEl) {
         titleEl.classList.remove('hidden');
