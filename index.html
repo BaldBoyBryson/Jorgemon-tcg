@@ -1080,6 +1080,32 @@
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[110] -translate-x-1/2 translate-y-16 rounded-full border border-indigo-400/40 bg-slate-900/95 px-5 py-2.5 text-xs font-bold text-white opacity-0 shadow-2xl backdrop-blur-md transition-all duration-300 sm:text-sm"></div>
 
+  <!-- Tower Entrance Cutscene Overlay -->
+  <div id="tower-cutscene-modal" class="fixed inset-0 z-[109] hidden items-center justify-center bg-slate-950/92 p-4 backdrop-blur-md">
+    <div class="w-full max-w-lg rounded-3xl border-2 border-amber-400/70 bg-gradient-to-b from-amber-950/90 via-slate-900/95 to-slate-950/95 p-6 text-center shadow-2xl sm:p-8">
+      <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-amber-300/70 bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 text-4xl shadow-xl">
+        🗼
+      </div>
+      <span class="mt-4 inline-block rounded-full bg-amber-400/20 px-3 py-0.5 text-[10px] font-black tracking-widest text-amber-300 uppercase ring-1 ring-amber-400/50">
+        ENTERING BATTLE TOWER
+      </span>
+      <h2 id="tower-cutscene-title" class="font-display mt-2 text-2xl font-black text-white sm:text-3xl">
+        Ascend to Floor 1
+      </h2>
+      <p id="tower-cutscene-sub" class="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+        The heavy tower gates rumble open! Prepare for a live battle on every floor up to Floor 80.
+      </p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <button id="tower-cutscene-enter-btn" type="button" onclick="enterTowerBattleNow()" class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 px-7 py-3 font-display text-sm font-black text-white shadow-lg transition hover:scale-105 active:scale-95">
+          ⚔️ Enter Floor Battle
+        </button>
+        <button type="button" onclick="closeTowerCutsceneModal()" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-xs font-bold text-slate-300 hover:bg-slate-700">
+          Tower Hub
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SHARD_TYPES = ['Fire', 'Water', 'Ice', 'Ground', 'Poison', 'Normal', 'Flying', 'Electric', 'Dragon', 'Solar'];
 
@@ -3113,8 +3139,9 @@
             playFlipSound('Rare Hollow');
           }
 
+          const nextFloor = Math.min(80, tCtx.floor + 1);
           if (appState.towerFloor <= tCtx.floor && appState.towerFloor < 80) {
-            appState.towerFloor = tCtx.floor + 1;
+            appState.towerFloor = nextFloor;
           }
 
           const logSummary = `🗼 Won Battle Tower Floor ${tCtx.floor} vs ${tCtx.trainerName}! +$${rewardCash}.${badgeMsg}`;
@@ -3122,11 +3149,26 @@
           towerLog.unshift(logSummary);
           if (towerLog.length > 24) towerLog.pop();
 
-          saveState();
-          updateHeaderStats();
-          renderBattleTower();
-          showToast(`Tower Floor ${tCtx.floor} Cleared! +$${rewardCash}${badgeMsg}`);
-          battleState.towerContext = null;
+          if (tCtx.floor < 80) {
+            addBattleLog(`⬆️ Advancing to Tower Floor ${nextFloor}... starting next floor battle!`);
+            saveState();
+            updateHeaderStats();
+            renderBattleTower();
+            showToast(`Floor ${tCtx.floor} Cleared! +$${rewardCash}${badgeMsg} — Next: Floor ${nextFloor}!`);
+            battleState.towerContext = null;
+            setTimeout(() => {
+              if (battleState.matchOver && !battleState.towerContext) {
+                startNewBattle(false, nextFloor);
+              }
+            }, 900);
+          } else {
+            addBattleLog('👑 You conquered all 80 floors of the Jorgia Battle Tower!');
+            saveState();
+            updateHeaderStats();
+            renderBattleTower();
+            showToast(`Tower Champion! Floor 80 Cleared! +$${rewardCash}${badgeMsg}`);
+            battleState.towerContext = null;
+          }
         } else {
           appState.money = (Number(appState.money) || 0) + 120;
           addBattleLog('🏆 You won the match and earned +$120 Trainer Cash!');
@@ -3348,14 +3390,60 @@
       };
     }
 
+    let pendingTowerCutsceneFloor = 1;
+
+    function openTowerCutscene(floorNum = null) {
+      ensureTowerState();
+      const targetFloor = Math.max(1, Math.min(80, Math.round(Number(floorNum ?? appState.towerFloor) || 1)));
+      pendingTowerCutsceneFloor = targetFloor;
+      const opp = getTowerFloorOpponent(targetFloor);
+
+      const modal = document.getElementById('tower-cutscene-modal');
+      const titleEl = document.getElementById('tower-cutscene-title');
+      const subEl = document.getElementById('tower-cutscene-sub');
+      const enterBtn = document.getElementById('tower-cutscene-enter-btn');
+
+      if (titleEl) titleEl.textContent = `Tower Floor ${targetFloor} — ${opp.trainerName}`;
+      if (subEl) {
+        subEl.innerHTML = opp.isTrainerFloor && opp.badgeInfo
+          ? `Boss Trainer Floor! Defeat <strong>${opp.trainerName}</strong> (${opp.creature.name}) to win the <strong>${opp.badgeInfo.icon} ${opp.badgeInfo.badgeName}</strong>!`
+          : `Stepping onto <strong>Floor ${targetFloor}</strong> against <strong>${opp.creature.name}</strong> (${opp.scaledHp} HP). Every floor is a live battle!`;
+      }
+      if (enterBtn) enterBtn.textContent = `⚔️ Fight Floor ${targetFloor}`;
+
+      playFlipSound(opp.isTrainerFloor ? 'Ultra Rare' : 'Rare Hollow');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        enterTowerBattleNow();
+      }
+    }
+
+    function closeTowerCutsceneModal() {
+      const modal = document.getElementById('tower-cutscene-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      renderBattleTower();
+    }
+
+    function enterTowerBattleNow() {
+      const floor = pendingTowerCutsceneFloor || appState.towerFloor || 1;
+      const modal = document.getElementById('tower-cutscene-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      startNewBattle(true, floor);
+      switchTab('battle');
+    }
+
     function challengeTowerFloor() {
       try {
         ensureTowerState();
-        const floor = appState.towerFloor;
-        const opp = getTowerFloorOpponent(floor);
-        startNewBattle(true, floor);
-        switchTab('battle');
-        playFlipSound(opp.isTrainerFloor ? 'Ultra Rare' : 'Rare Hollow');
+        openTowerCutscene(appState.towerFloor);
       } catch (err) {
         showToast('Could not start tower battle — please try again.', 'error');
       }
@@ -3962,7 +4050,10 @@
       });
 
       if (tab === 'battle') renderBattleUI();
-      if (tab === 'tower') renderBattleTower();
+      if (tab === 'tower') {
+        renderBattleTower();
+        openTowerCutscene(appState.towerFloor);
+      }
       if (tab === 'team') renderTeamBuilder();
       if (tab === 'open') {
         renderPackShopUI();
