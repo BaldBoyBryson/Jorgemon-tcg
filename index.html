@@ -424,7 +424,7 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="attachShardAction()" id="btn-attach-shard" class="rounded-xl border border-amber-400/45 bg-amber-950/50 px-3.5 py-2 text-xs font-extrabold text-amber-200 transition hover:bg-amber-900/60 disabled:opacity-40">
-              ✦ Attach Shard (<span id="shard-status-text">1/1 this turn</span>)
+              ✦ Power Up Shard (<span id="shard-status-text">1/1 this turn</span>)
             </button>
             <button type="button" onclick="drawHandCardAction()" id="btn-draw-card" class="rounded-xl border border-sky-400/45 bg-sky-950/50 px-3.5 py-2 text-xs font-extrabold text-sky-200 transition hover:bg-sky-900/60 disabled:opacity-40">
               🃏 Draw Card
@@ -456,7 +456,7 @@
               <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                 <span class="text-emerald-300 uppercase tracking-wider">Your Active Jorgemon</span>
                 <span id="player-shards-label" class="rounded-full bg-slate-900 px-2.5 py-0.5 text-amber-300 ring-1 ring-slate-700">
-                  Attached Shards: 0
+                  Power Shards: None
                 </span>
               </div>
               <div id="player-active-slot" class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 sm:flex-row"></div>
@@ -478,10 +478,10 @@
             <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-4">
               <div class="flex items-center justify-between">
                 <h3 class="font-display text-base font-extrabold text-white">⚔️ Active Attack Moves</h3>
-                <span class="text-[11px] font-semibold text-slate-400">Weakness = +30 AP</span>
+                <span class="text-[11px] font-semibold text-amber-300">Free Attacks • Shards = +AP</span>
               </div>
               <p class="mt-0.5 text-xs text-slate-400">
-                Attach Shards from your hand/pool to power up higher-cost moves.
+                All moves are free to use! Attach Fire, Water, Ice &amp; more Shards for bonus AP (+20 matching / +10 boost), plus +30 on Weakness.
               </p>
               <div id="battle-moves-list" class="mt-3 space-y-2"></div>
             </div>
@@ -763,9 +763,9 @@
         <div id="tut-step-3" class="hidden mt-6 space-y-5">
           <div class="grid gap-4 md:grid-cols-3">
             <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
-              <div class="font-display text-sm font-black text-amber-300">⚔️ Attach Shards &amp; Attack</div>
+              <div class="font-display text-sm font-black text-amber-300">⚔️ Free Moves &amp; Shard Power-Ups</div>
               <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
-                Attach 1 Element Shard per turn to power up moves, evolve Stage 1 → Stage 2 → Stage 3, and deal <strong>+30 AP</strong> when hitting Weakness!
+                Attacks don’t spend shards! Attach <strong>Fire, Water, Ice</strong> &amp; other Shards as power-ups to boost AP (+20 matching, +10 other), and hit Weakness for <strong>+30 AP</strong>!
               </p>
             </div>
             <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
@@ -950,9 +950,12 @@
   <div id="toast" class="pointer-events-none fixed right-5 bottom-5 z-[110] translate-y-16 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-3 text-xs font-bold text-white opacity-0 shadow-2xl transition-all duration-300 sm:text-sm"></div>
 
   <script>
+    const SHARD_TYPES = ['Fire', 'Water', 'Ice', 'Ground', 'Poison', 'Normal', 'Flying', 'Electric', 'Dragon'];
+
     const TYPE_META = {
       Fire:     { icon: '🔥', bg: 'from-orange-950 via-red-900 to-amber-950',    badge: 'bg-orange-500/20 text-orange-300 ring-orange-400/40',    pip: 'bg-orange-500 text-white',    weakness: 'Water',    resistance: 'Flying',   svgSky: '#7c2d12', svgGround: '#431407', svgAccent: '#fb923c' },
       Water:    { icon: '💧', bg: 'from-sky-950 via-blue-900 to-cyan-950',       badge: 'bg-sky-500/20 text-sky-300 ring-sky-400/40',             pip: 'bg-sky-500 text-white',       weakness: 'Electric', resistance: 'Fire',     svgSky: '#0c4a6e', svgGround: '#082f49', svgAccent: '#38bdf8' },
+      Ice:      { icon: '❄️', bg: 'from-cyan-950 via-sky-900 to-indigo-950',     badge: 'bg-cyan-400/20 text-cyan-200 ring-cyan-300/40',         pip: 'bg-cyan-400 text-slate-950',  weakness: 'Fire',     resistance: 'Water',    svgSky: '#164e63', svgGround: '#0f172a', svgAccent: '#67e8f9' },
       Ground:   { icon: '🪨', bg: 'from-amber-950 via-stone-800 to-yellow-950',  badge: 'bg-amber-500/20 text-amber-200 ring-amber-400/40',       pip: 'bg-amber-600 text-white',     weakness: 'Water',    resistance: 'Electric', svgSky: '#78350f', svgGround: '#292524', svgAccent: '#fbbf24' },
       Poison:   { icon: '☠️', bg: 'from-purple-950 via-fuchsia-950 to-slate-900',badge: 'bg-purple-500/20 text-purple-300 ring-purple-400/40',   pip: 'bg-purple-600 text-white',    weakness: 'Ground',   resistance: 'Poison',   svgSky: '#581c87', svgGround: '#1e1b4b', svgAccent: '#c084fc' },
       Normal:   { icon: '⭐', bg: 'from-slate-800 via-zinc-800 to-stone-900',    badge: 'bg-slate-400/20 text-slate-200 ring-slate-400/40',       pip: 'bg-slate-400 text-slate-950', weakness: 'Poison',   resistance: 'None',     svgSky: '#334155', svgGround: '#1e293b', svgAccent: '#e2e8f0' },
@@ -2403,17 +2406,32 @@
     }
 
     // ==================== PLAYABLE JORGEMON TCG BATTLE ENGINE ====================
-    function getMoveCostTotal(move) {
-      return Array.isArray(move.cost) ? move.cost.length : 1;
+    function getShardBonusAP(shards = [], creatureType = 'Normal') {
+      if (!Array.isArray(shards) || shards.length === 0) return 0;
+      return shards.reduce((sum, shardType) => {
+        if (shardType === creatureType) return sum + 20;
+        if (shardType === 'Ice' && (creatureType === 'Water' || creatureType === 'Dragon' || creatureType === 'Flying')) return sum + 15;
+        return sum + 10;
+      }, 0);
     }
 
-    function makeBattleInstance(card, shards = 1) {
+    function renderShardBadges(shards = []) {
+      if (!Array.isArray(shards) || shards.length === 0) {
+        return `<span class="text-[10px] font-semibold text-slate-500">No Shards</span>`;
+      }
+      return shards.map(sType => {
+        const m = TYPE_META[sType] || TYPE_META.Normal;
+        return `<span class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ring-1 ${m.badge}" title="${sType} Shard Power-Up">${m.icon} ${sType}</span>`;
+      }).join('');
+    }
+
+    function makeBattleInstance(card, initialShards = []) {
       return {
         uid: `${card.id}_${Math.random().toString(36).slice(2, 7)}`,
         card: { ...card },
         hp: card.hp,
         maxHp: card.hp,
-        shards,
+        shards: [...initialShards],
         burned: false,
       };
     }
@@ -2446,15 +2464,15 @@
         shardsAttachedThisTurn: false,
         playerKOs: 0,
         rivalKOs: 0,
-        active: makeBattleInstance(firstActiveCard, 1),
-        bench: benchSeed.map(c => makeBattleInstance(c, 0)),
+        active: makeBattleInstance(firstActiveCard, [firstActiveCard.type]),
+        bench: benchSeed.map(c => makeBattleInstance(c, [])),
         hand: initialHand,
         deck: remainingDeck,
-        rivalActive: makeBattleInstance(rivalCards[0] || ROSTER[0], 1),
-        rivalBench: rivalCards.slice(1).map(c => makeBattleInstance(c, 1)),
+        rivalActive: makeBattleInstance(rivalCards[0] || ROSTER[0], [rivalCards[0]?.type || 'Fire']),
+        rivalBench: rivalCards.slice(1).map(c => makeBattleInstance(c, [c.type])),
         log: [
-          `Battle began against <strong>${rivalPreset.name}</strong>!`,
-          `<strong>${firstActiveCard.name}</strong> enters the Active slot with 1 Shard attached.`
+          `Battle began against <strong>${rivalPreset.name}</strong>! All moves are free—attach Shards to boost AP!`,
+          `<strong>${firstActiveCard.name}</strong> enters with a <strong>${firstActiveCard.type} Shard</strong> power-up.`
         ],
       };
 
@@ -2473,12 +2491,22 @@
     function attachShardAction() {
       if (!battleState || !battleState.playerTurn || !battleState.active) return;
       if (battleState.shardsAttachedThisTurn) {
-        showToast('You already attached a Shard this turn!', 'error');
+        showToast('You already attached a Power Shard this turn!', 'error');
         return;
       }
-      battleState.active.shards += 1;
+      // Prefer a matching or Ice/elemental shard for fun variety
+      const roll = Math.random();
+      const shardType = roll < 0.55
+        ? battleState.active.card.type
+        : roll < 0.75
+          ? 'Ice'
+          : pick(SHARD_TYPES);
+
+      battleState.active.shards.push(shardType);
       battleState.shardsAttachedThisTurn = true;
-      addBattleLog(`✦ Attached 1 Shard to <strong>${battleState.active.card.name}</strong> (Total Shards: ${battleState.active.shards}).`);
+      const m = TYPE_META[shardType] || TYPE_META.Normal;
+      const totalBoost = getShardBonusAP(battleState.active.shards, battleState.active.card.type);
+      addBattleLog(`✦ Attached <strong>${m.icon} ${shardType} Shard</strong> power-up to <strong>${battleState.active.card.name}</strong> (Total Shard Boost: <strong>+${totalBoost} AP</strong>).`);
       playFlipSound('Uncommon');
       renderBattleUI();
     }
@@ -2501,7 +2529,6 @@
       const card = battleState.hand[handIdx];
       if (!card) return;
 
-      // Check if it can evolve Player Active or Bench
       const canEvolveActive = battleState.active && battleState.active.card.evolvesTo === card.id;
       const benchEvoIdx = battleState.bench.findIndex(b => b.card.evolvesTo === card.id);
 
@@ -2513,11 +2540,11 @@
           card: { ...card },
           maxHp: card.hp,
           hp: Math.min(card.hp, prev.hp + hpBoost),
-          shards: prev.shards,
+          shards: [...prev.shards],
           burned: false,
         };
         battleState.hand.splice(handIdx, 1);
-        addBattleLog(`🧬 Evolved <strong>${prev.card.name}</strong> into <strong>${card.name}</strong> (${card.hp} HP)!`);
+        addBattleLog(`🧬 Evolved <strong>${prev.card.name}</strong> into <strong>${card.name}</strong> (${card.hp} HP), keeping all Shard power-ups!`);
         playFlipSound('Rare Hollow');
         renderBattleUI();
         return;
@@ -2531,7 +2558,7 @@
           card: { ...card },
           maxHp: card.hp,
           hp: Math.min(card.hp, prev.hp + hpBoost),
-          shards: prev.shards,
+          shards: [...prev.shards],
           burned: false,
         };
         battleState.hand.splice(handIdx, 1);
@@ -2542,7 +2569,7 @@
       }
 
       if (!battleState.active) {
-        battleState.active = makeBattleInstance(card, 0);
+        battleState.active = makeBattleInstance(card, []);
         battleState.hand.splice(handIdx, 1);
         addBattleLog(`▶ Placed <strong>${card.name}</strong> into Active slot!`);
         playFlipSound('Common');
@@ -2551,7 +2578,7 @@
       }
 
       if (battleState.bench.length < 3) {
-        battleState.bench.push(makeBattleInstance(card, 0));
+        battleState.bench.push(makeBattleInstance(card, []));
         battleState.hand.splice(handIdx, 1);
         addBattleLog(`📥 Benched <strong>${card.name}</strong> (${card.hp} HP).`);
         playFlipSound('Common');
@@ -2575,25 +2602,18 @@
         return;
       }
 
-      const retreatCost = battleState.active.card.retreat || 1;
-      if (battleState.active.shards < retreatCost) {
-        showToast(`Need ${retreatCost} Shard(s) on Active to retreat (has ${battleState.active.shards}).`, 'error');
-        return;
-      }
-
-      battleState.active.shards -= retreatCost;
       const oldActive = battleState.active;
       battleState.active = chosen;
       battleState.bench[benchIdx] = oldActive;
-      addBattleLog(`🔄 Retreated <strong>${oldActive.card.name}</strong> (-${retreatCost} Shard) for <strong>${chosen.card.name}</strong>!`);
+      addBattleLog(`🔄 Swapped <strong>${oldActive.card.name}</strong> to Bench for <strong>${chosen.card.name}</strong>!`);
       playFlipSound('Uncommon');
       renderBattleUI();
     }
 
     function calculateDamage(attackerInst, defenderInst, move) {
-      const atkMeta = TYPE_META[attackerInst.card.type] || TYPE_META.Normal;
       const defMeta = TYPE_META[defenderInst.card.type] || TYPE_META.Normal;
-      let dmg = Number(move.ap) || 20;
+      const shardBoost = getShardBonusAP(attackerInst.shards, attackerInst.card.type);
+      let dmg = (Number(move.ap) || 20) + shardBoost;
 
       if (defMeta.weakness === attackerInst.card.type) {
         dmg += 30;
@@ -2601,7 +2621,7 @@
       if (defMeta.resistance === attackerInst.card.type) {
         dmg = Math.max(10, dmg - 20);
       }
-      if (attackerInst.card.id === '003' && attackerInst.shards >= 3) {
+      if (attackerInst.card.id === '003' && attackerInst.shards.length >= 3) {
         dmg += 15;
       }
       return dmg;
@@ -2613,19 +2633,14 @@
       const move = moves[moveIdx];
       if (!move) return;
 
-      const costNeeded = getMoveCostTotal(move);
-      if (battleState.active.shards < costNeeded) {
-        showToast(`Need ${costNeeded} Shard(s) for ${move.name} (has ${battleState.active.shards}).`, 'error');
-        return;
-      }
-
       const dmg = calculateDamage(battleState.active, battleState.rivalActive, move);
       const defMeta = TYPE_META[battleState.rivalActive.card.type] || TYPE_META.Normal;
       const isWeak = defMeta.weakness === battleState.active.card.type;
+      const shardBoost = getShardBonusAP(battleState.active.shards, battleState.active.card.type);
 
       battleState.rivalActive.hp = Math.max(0, battleState.rivalActive.hp - dmg);
       addBattleLog(
-        `⚔️ <strong>${battleState.active.card.name}</strong> used <strong>${move.name}</strong> for <strong>${dmg} AP</strong>${isWeak ? ' <span class="text-amber-300">(Weakness +30!)</span>' : ''}!`
+        `⚔️ <strong>${battleState.active.card.name}</strong> used <strong>${move.name}</strong> for <strong>${dmg} AP</strong>${shardBoost > 0 ? ` <span class="text-cyan-300">(+${shardBoost} Shard AP)</span>` : ''}${isWeak ? ' <span class="text-amber-300">(Weakness +30!)</span>' : ''}!`
       );
       playHitSound(dmg >= 90 || isWeak);
 
@@ -2689,14 +2704,12 @@
       setTimeout(() => {
         if (!battleState || battleState.playerKOs >= 3) return;
 
-        // Rival turn: attach shard & pick strongest affordable move
+        // Rival turn: attach a power shard & pick strongest move (no shard cost!)
         if (battleState.rivalActive) {
-          battleState.rivalActive.shards += 1;
-          const affordable = (battleState.rivalActive.card.moves || [])
-            .filter(m => battleState.rivalActive.shards >= getMoveCostTotal(m));
-          const chosenMove = affordable.length > 0
-            ? affordable[affordable.length - 1]
-            : (battleState.rivalActive.card.moves || [{ name: 'Tackle', ap: 30 }])[0];
+          const rivalShard = Math.random() < 0.65 ? battleState.rivalActive.card.type : pick(SHARD_TYPES);
+          battleState.rivalActive.shards.push(rivalShard);
+          const movesArr = battleState.rivalActive.card.moves || [{ name: 'Tackle', ap: 30 }];
+          const chosenMove = movesArr[movesArr.length - 1];
 
           if (battleState.active) {
             const dmg = calculateDamage(battleState.rivalActive, battleState.active, chosenMove);
@@ -2757,7 +2770,7 @@
       const meta = TYPE_META[inst.card.type] || TYPE_META.Normal;
       const pct = Math.max(0, Math.min(100, Math.round((inst.hp / inst.maxHp) * 100)));
       const hpColor = pct > 50 ? 'bg-emerald-400' : pct > 25 ? 'bg-amber-400' : 'bg-rose-500';
-      const shardPips = Array.from({ length: inst.shards }, () => `<span class="inline-block h-3 w-3 rounded-full bg-amber-300 ring-1 ring-amber-500"></span>`).join('');
+      const shardBoost = getShardBonusAP(inst.shards, inst.card.type);
 
       return `
         <div class="h-28 w-36 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-slate-900">
@@ -2776,12 +2789,12 @@
             <div class="h-full ${hpColor} transition-all duration-300" style="width:${pct}%"></div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-slate-400">${labelSide === 'player' ? 'Shards:' : 'Rival Shards:'}</span>
-              <span class="font-display text-amber-300">${inst.shards}</span>
-              <span class="flex items-center gap-1">${shardPips}</span>
+              ${renderShardBadges(inst.shards)}
+              ${shardBoost > 0 ? `<span class="font-display text-cyan-300">(+${shardBoost} AP)</span>` : ''}
             </div>
-            <span class="text-slate-400">Weak: ${meta.weakness} (+30) • Retreat: ${inst.card.retreat || 1}</span>
+            <span class="text-slate-400">Weak: ${meta.weakness} (+30)</span>
           </div>
         </div>
       `;
@@ -2814,7 +2827,12 @@
       if (rivalNameEl) rivalNameEl.textContent = battleState.rivalName;
       if (rivalBenchEl) rivalBenchEl.textContent = `Rival Bench: ${battleState.rivalBench.length} ready`;
       if (shardStatusEl) shardStatusEl.textContent = battleState.shardsAttachedThisTurn ? '0/1 left' : '1/1 this turn';
-      if (playerShardsLabel) playerShardsLabel.textContent = `Attached Shards: ${battleState.active ? battleState.active.shards : 0}`;
+      const activeBoost = battleState.active ? getShardBonusAP(battleState.active.shards, battleState.active.card.type) : 0;
+      if (playerShardsLabel) {
+        playerShardsLabel.textContent = battleState.active && battleState.active.shards.length > 0
+          ? `Power Shards: ${battleState.active.shards.length} (+${activeBoost} AP)`
+          : 'Power Shards: None';
+      }
       if (benchCountEl) benchCountEl.textContent = `${battleState.bench.length} / 3`;
       if (handCountEl) handCountEl.textContent = String(battleState.hand.length);
 
@@ -2839,6 +2857,7 @@
             return `<div class="flex h-20 items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-900/40 text-[11px] font-semibold text-slate-500">Empty Bench Slot</div>`;
           }
           const m = TYPE_META[b.card.type] || TYPE_META.Normal;
+          const bBoost = getShardBonusAP(b.shards, b.card.type);
           return `
             <button type="button" onclick="promoteBenchToActive(${idx})"
               class="flex h-20 flex-col justify-between rounded-xl border border-slate-700 bg-slate-900/90 p-2.5 text-left transition hover:border-emerald-400">
@@ -2847,7 +2866,7 @@
                 <span class="text-[10px] font-bold text-emerald-300">${b.hp}/${b.maxHp} HP</span>
               </div>
               <div class="flex items-center justify-between text-[10px] text-slate-400">
-                <span>Shards: ${b.shards}</span>
+                <span>Shards: ${b.shards.length}${bBoost > 0 ? ` (+${bBoost})` : ''}</span>
                 <span class="font-bold text-sky-300">Click to Promote</span>
               </div>
             </button>
@@ -2862,8 +2881,7 @@
           movesList.innerHTML = `<p class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-xs text-slate-400">${matchOver ? 'Match complete! Click "New Match" to play another duel.' : 'Play or promote a Jorgemon to attack.'}</p>`;
         } else {
           movesList.innerHTML = (battleState.active.card.moves || []).map((mv, idx) => {
-            const costReq = getMoveCostTotal(mv);
-            const canUse = battleState.playerTurn && battleState.active.shards >= costReq;
+            const canUse = battleState.playerTurn;
             const previewDmg = battleState.rivalActive ? calculateDamage(battleState.active, battleState.rivalActive, mv) : mv.ap;
             return `
               <button type="button" onclick="executePlayerMove(${idx})" ${canUse ? '' : 'disabled'}
@@ -2881,7 +2899,7 @@
                 </div>
                 <div class="shrink-0 text-right">
                   <div class="font-display text-base font-black text-amber-300">${previewDmg} AP</div>
-                  <div class="text-[10px] font-bold text-slate-400">Cost: ${costReq} Shard${costReq > 1 ? 's' : ''}</div>
+                  <div class="text-[10px] font-bold text-emerald-300">Free Attack (Base ${mv.ap})</div>
                 </div>
               </button>
             `;
