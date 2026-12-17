@@ -413,6 +413,9 @@
         <button id="tab-battle" type="button" onclick="switchTab('battle')" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition sm:text-sm">
           Battle Arena
         </button>
+        <button id="tab-tower" type="button" onclick="switchTab('tower')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-slate-800 hover:text-amber-100 sm:text-sm">
+          Tower <span id="tower-floor-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-amber-300">1/80</span>
+        </button>
         <button id="tab-team" type="button" onclick="switchTab('team')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
           Team <span id="team-count-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-sky-300">0/4</span>
         </button>
@@ -423,7 +426,7 @@
           Shop
         </button>
         <button id="tab-binder" type="button" onclick="switchTab('binder')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
-          Binder <span id="binder-count-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-amber-300">0/100</span>
+          Jorgedex <span id="binder-count-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-amber-300">0/100</span>
         </button>
         <button id="tab-tutorial" type="button" onclick="switchTab('tutorial')" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-slate-800 hover:text-amber-200 sm:text-sm">
           Guide
@@ -556,6 +559,62 @@
           <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-4 lg:col-span-4">
             <h3 class="font-display text-sm font-black text-slate-200 uppercase">📜 Battle Log</h3>
             <div id="battle-log-list" class="mt-2.5 max-h-56 space-y-1.5 overflow-y-auto pr-1 text-xs text-slate-300"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 80-FLOOR BATTLE TOWER ==================== -->
+    <section id="view-tower" class="hidden space-y-6">
+      <div class="rounded-3xl border border-amber-400/35 bg-slate-900/80 p-5 shadow-2xl backdrop-blur-md sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-amber-300 uppercase ring-1 ring-amber-400/40">
+              🗼 Jorgia Battle Tower • 80 Floors • Boss Trainer Every 10 Floors
+            </span>
+            <h2 id="tower-floor-title" class="font-display mt-1.5 text-2xl font-black text-white sm:text-3xl">
+              Floor 1 of 80 — Challenger Floor
+            </h2>
+            <p id="tower-floor-subtitle" class="mt-0.5 text-xs text-slate-400 sm:text-sm">
+              Climb Floors 1–80! Defeat a Tower Trainer every 10th floor (10, 20, 30, 40, 50, 60, 70, 80) to earn a <strong>Trainer Badge</strong> and bonus Cash.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="rounded-xl border border-amber-400/35 bg-amber-950/40 px-3.5 py-2 text-xs font-extrabold text-amber-200">
+              🏅 Badges: <span id="tower-badges-count" class="font-black text-white">0</span> / 8
+            </div>
+            <button type="button" onclick="resetTowerFloorToOne()" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 transition hover:bg-slate-700">
+              ↺ Floor 1
+            </button>
+          </div>
+        </div>
+
+        <!-- 8 Trainer Badges Showcase (Every 10 Floors) -->
+        <div class="mt-5 rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="font-display text-xs font-black tracking-wider text-amber-300 uppercase">🏅 Tower Trainer Badges (Floors 10, 20, 30, 40, 50, 60, 70, 80)</h3>
+            <span class="text-[11px] text-slate-400">Win every 10th-floor Trainer battle to claim</span>
+          </div>
+          <div id="tower-badges-grid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8"></div>
+        </div>
+
+        <!-- Current Floor Encounter -->
+        <div class="mt-5 grid gap-5 lg:grid-cols-12">
+          <div class="rounded-2xl border border-rose-500/30 bg-slate-950/85 p-5 lg:col-span-7">
+            <div id="tower-encounter-card"></div>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <button id="tower-fight-btn" type="button" onclick="challengeTowerFloor()" class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 px-6 py-3 font-display text-sm font-black text-white shadow-lg transition hover:scale-105 active:scale-95">
+                ⚔️ Battle Floor Opponent
+              </button>
+              <button type="button" onclick="switchTab('team')" class="rounded-xl border border-sky-500/40 bg-sky-950/40 px-4 py-3 text-xs font-bold text-sky-200 transition hover:bg-sky-900/50">
+                🛡️ Edit Battle Team
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-4 lg:col-span-5">
+            <h3 class="font-display text-sm font-black text-amber-300 uppercase">📜 Battle Tower Log</h3>
+            <div id="tower-log-list" class="mt-2.5 max-h-64 space-y-1.5 overflow-y-auto pr-1 text-xs text-slate-300"></div>
           </div>
         </div>
       </div>
@@ -727,13 +786,13 @@
       </div>
     </section>
 
-    <!-- ==================== BINDER ==================== -->
+    <!-- ==================== BINDER / JORGEDEX ==================== -->
     <section id="view-binder" class="hidden space-y-6">
       <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 md:flex-row md:items-center">
         <div>
-          <h2 class="font-display text-2xl font-black text-white">Jorgedex Collector Binder</h2>
+          <h2 class="font-display text-2xl font-black text-white">Jorgedex Entry &amp; Collector Binder</h2>
           <p class="text-sm text-slate-400">
-            Sell extra copies for Cash • Total Copies Owned: <span id="binder-total-copies" class="font-bold text-amber-300">0</span>
+            Click any Jorgemon to read its Jorgedex entry, lore, habitat &amp; moves • Total Copies Owned: <span id="binder-total-copies" class="font-bold text-amber-300">0</span>
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
@@ -1382,6 +1441,137 @@
       { id: 'nebula', name: 'Prism Spire Nebula', price: 260, bodyClass: 'bg-theme-nebula', swatch: 'linear-gradient(135deg, #581c87, #f472b6)', desc: 'Cosmic violet & starlight backdrop at Prism Spire.' },
     ];
 
+    const TOWER_TRAINER_BADGES = [
+      { floor: 10, trainer: 'Scout Maya', badgeName: 'Ember Crest Badge', icon: '🔥', reward: 160 },
+      { floor: 20, trainer: 'Ranger Leo', badgeName: 'Tideward Badge', icon: '💧', reward: 220 },
+      { floor: 30, trainer: 'Striker Nora', badgeName: 'Cragstone Badge', icon: '🪨', reward: 280 },
+      { floor: 40, trainer: 'Hexer Zeke', badgeName: 'Venomspire Badge', icon: '☠️', reward: 340 },
+      { floor: 50, trainer: 'Stormcaller Iris', badgeName: 'Tempest Wing Badge', icon: '🌪️', reward: 420 },
+      { floor: 60, trainer: 'Dynamo Vance', badgeName: 'Voltcore Badge', icon: '⚡', reward: 500 },
+      { floor: 70, trainer: 'Wyrmlord Kael', badgeName: 'Astral Scale Badge', icon: '🐉', reward: 600 },
+      { floor: 80, trainer: 'Grand Tower Master Sol', badgeName: 'Solaris Crown Badge', icon: '👑', reward: 850 },
+    ];
+
+    const JORGEMON_LORE_BY_ID = {
+      '001': 'Leaves tiny warm pawprints in cool ash and curls up beside campfires when dusk settles.',
+      '002': 'Its mane flares brighter whenever a pack ally is cornered, rallying teammates with low howls.',
+      '003': 'Ancient legends say its molten horns can melt solid basalt to carve new thermal paths.',
+      '004': 'Blows shimmering bubbles that drift along calm tides and pop with a cheerful chime.',
+      '005': 'Draws water into its grooved shell to fire pressurized jets across rocky coves.',
+      '006': 'Said to slumber in deep ocean trenches where sunlight never reaches, waking only during great tides.',
+      '007': 'Collects smooth river pebbles in its burrow and lines them up by size before napping.',
+      '008': 'Uses its heavy stone jaw to crack stubborn mineral veins without scratching its snout.',
+      '009': 'Every step sends a gentle rumble through the canyon floor that warns smaller creatures of storms.',
+      '010': 'Drifts through damp undergrowth releasing sweet-smelling spores that keep rival bugs at bay.',
+      '011': 'Flutters silently under moonlight, dusting wing scales that glow pale violet in the dark.',
+      '012': 'Guards old fen ruins with thick purple mist, rarely seen unless someone disturbs the bog.',
+      '013': 'Bounds across tall grass like a cottonball, using its springy tail to hop over fences.',
+      '014': 'Races brisk valley winds at dawn, listening for distant footsteps with tall, twitching ears.',
+      '015': 'A proud meadow leader whose mane catches golden morning light like a crown of wheat.',
+      '016': 'Rides warm updrafts effortlessly and chirps a clear whistle whenever a breeze shifts.',
+      '017': 'Slices through high mountain gusts with razor-sharp wingtips and spots prey from afar.',
+      '018': 'Summons swirling squalls above cloud peaks and rides the eye of the storm without flinching.',
+      '019': 'Stores static electricity in its cheeks during dry weather and pops harmless sparks when excited.',
+      '020': 'Zips along canyon ridges leaving brief trails of blue lightning between boulders.',
+      '021': 'Crackles with high-voltage static before storms; its thunderous footsteps echo for miles.',
+      '022': 'A spirited little wyrm that practices puffing warm sparks at falling leaves.',
+      '023': 'Glides between starlit cliffs, its scales humming softly as it catches high-altitude winds.',
+      '024': 'Mythic watchers of the night sky whose scales gleam like scattered constellations.',
+      '025': 'Dances across warm ridge stones, flickering a foxfire tail that guides lost hikers.',
+      '026': 'Sweeps its blazing tail to clear dry brush and leaps high into sunlit canyon air.',
+      '027': 'Radiates warm golden heat like a rising sun, inspiring nearby Jorgemon to stand tall.',
+      '028': 'Glides smoothly across tidepools, leaving tiny silver ripples wherever its fins brush water.',
+      '029': 'Snaps its sturdy pincers to signal territory along the reef and shrugs off crashing surf.',
+      '030': 'Commands swirling whirlpools around coral spires and rides massive swells with ease.',
+      '031': 'Tunnels through soft topsoil to aerate roots and pops up with a dusty grin.',
+      '032': 'Charges through loose gravel with heavy basalt tusks, packing down trails for travelers.',
+      '033': 'Stands as still as a carved cliff monument until a challenger steps into the basin.',
+      '034': 'Leaves faint purple mist trails behind it and barks a raspy note when guarding its den.',
+      '035': 'Weaves through shadowed reeds in silence, striking swiftly before foes notice the haze.',
+      '036': 'Ruler of the mist-shrouded marshes, cloaked in swirling vapor that shifts with its mood.',
+      '037': 'Sings bright morning melodies from fenceposts and hops briskly along sunny garden paths.',
+      '038': 'Leaps cleanly from boulder to boulder with sharp eyes that never miss a moving shadow.',
+      '039': 'Carries itself with calm dignity across open plains, watching over younger herd mates.',
+      '040': 'Floats on gentle thermal currents and tucks its wings neatly when landing on branches.',
+      '041': 'Dives from high clouds in a clean arc, riding crisp air currents over coastal cliffs.',
+      '042': 'Soars above storm clouds where the sky turns deep indigo, riding roaring jetstreams.',
+      '043': 'Coils its tail like a spring and hops in rapid zig-zags whenever charged up.',
+      '044': 'Fangs hum with static before a pounce, sending tiny arcs jumping across its fur.',
+      '045': 'Channels towering storm energy through its heavy frame, shaking the ground with every charge.',
+      '046': 'Bold and curious, it climbs steep crags just to get a better view of passing gliders.',
+      '047': 'Its prism-like scales bend stray light into pastel ribbons across high mountain air.',
+      '048': 'A regal dragon of ancient lore whose presence calms fierce winds across the valley.',
+      '049': 'Basks in morning sunbeams to recharge its bright fur and trots happily beside trainers.',
+      '050': 'Its sunlit coat glows warmly at noon, lifting spirits even on overcast days.',
+      '051': 'Marches proudly at high noon with a radiant aura that lights up entire ridges.',
+      '052': 'A gentle sun-spark spirit that hovers near warm stones and brightens dim trails.',
+      '053': 'Spread wings catch sunlight like stained glass, casting shimmering patterns on the ground.',
+      '054': 'Soars near the sun’s brightest rays, trailing golden light that lingers in the sky.',
+      '055': 'Paws at warm cinders with playful curiosity, leaving tiny glowing embers behind.',
+      '056': 'Pounces smoothly across volcanic ledges, its eyes gleaming like molten glass.',
+      '057': 'Roars with the heat of a waking caldera, its heavy scales glowing deep crimson.',
+      '058': 'Splashes joyfully in cool streams and rides gentle eddies around mossy stones.',
+      '059': 'Cuts cleanly through strong currents with a sleek fin, patrolling deep coastal channels.',
+      '060': 'Rises from rolling waves with a deep resonant call that echoes across the bay.',
+      '061': 'Rolls smoothly down sandy slopes and digs neat hollows to stay cool at midday.',
+      '062': 'Braces its heavy horns against shifting dunes, anchoring its stance like living rock.',
+      '063': 'Towering and steadfast, its presence steadies the earth around ancient stone mesas.',
+      '064': 'Puffs small clouds of bog vapor to hide while gathering berries near wetlands.',
+      '065': 'Coils tightly among marsh roots, darting forward with sudden speed when startled.',
+      '066': 'Its multiple heads keep watch over every angle of the mire, shrouded in eerie mist.',
+      '067': 'Frisks through clover patches and nudges friendly trainers with a soft, bouncy nose.',
+      '068': 'Gallops effortlessly across wide grasslands, its mane streaming in the open breeze.',
+      '069': 'Stands guard at the edge of the plains with a brave roar that rallies allies.',
+      '070': 'Skims just above tall grass on light breezes, always ready for a quick game of chase.',
+      '071': 'Circles high above canyon ridges, riding smooth winds with sharp, steady eyes.',
+      '072': 'Spins powerful gale winds with its wings, turning calm skies into a roaring vortex.',
+      '073': 'Dashes in quick bursts of static, leaving a faint ozone scent along the trail.',
+      '074': 'Runs alongside summer thunderheads, its fur bristling with lively electric sparks.',
+      '075': 'A colossal storm-bringer whose heavy steps discharge dramatic arcs of lightning.',
+      '076': 'Warms its scales near glowing vents and flashes a brave spark when challenged.',
+      '077': 'Shimmers with starlight at night, gliding silently over quiet moonlit valleys.',
+      '078': 'Said to remember the oldest eras of Jorgia, moving with calm, timeless grace.',
+      '079': 'Holds a tiny sun-spark between its paws and hops cheerfully toward bright clearings.',
+      '080': 'Splits sunlight into bright golden beams as it leaps across sunlit crags.',
+      '081': 'A radiant sun-wyrm whose wings shine like dawn breaking over distant peaks.',
+      '082': 'Kicks up warm ash puffs as it scampers across rocky trails looking for adventure.',
+      '083': 'Tracks scents across warm ridges with steady loyalty and a bright, fiery spirit.',
+      '084': 'Stands tall against blazing heat, its armored hide glowing like cooling magma.',
+      '085': 'Drifts through sea mist like a shadow, gliding quietly along calm harbors.',
+      '086': 'Clamps onto reef ledges with tough jaws, unfazed by crashing ocean swells.',
+      '087': 'A mighty sea sovereign whose deep call ripples across wide coastal waters.',
+      '088': 'Senses footsteps through the soil long before a visitor comes into view.',
+      '089': 'Crushes tough stone with a powerful jaw and builds sturdy shelters in rocky hills.',
+      '090': 'An unmovable earth giant whose weight shakes the ground with every stride.',
+      '091': 'Scatters light mist spores when hopping through damp ferns and mossy logs.',
+      '092': 'Strikes swiftly from shaded hollows with sharp, gleaming claws coated in haze.',
+      '093': 'Looms over misty wetlands like a living shadow, commanding thick bog vapors.',
+      '094': 'Light-footed and playful, it loves tumbling through soft moss and chasing butterflies.',
+      '095': 'Leaps cleanly across rocky outcroppings, surveying the valley from high perches.',
+      '096': 'A noble ruler of the grasslands whose bold roar echoes across wide horizons.',
+      '097': 'Rides brisk ridge drafts and flaps lightly to steer over winding canyon paths.',
+      '098': 'Swoops down from high cliffs in clean glides, riding crisp mountain winds.',
+      '099': 'A sun-blessed sky raptor whose golden feathers gleam brightly in clear daylight.',
+      '100': 'The pinnacle of solar Jorgemon—shining with eternal dawn light and unmatched majesty.',
+    };
+
+    function getJorgedexEntry(card) {
+      const meta = TYPE_META[card.type] || TYPE_META.Normal;
+      const lore = JORGEMON_LORE_BY_ID[card.id] || `A spirited ${card.type} Jorgemon native to ${meta.territory}, known for its loyal nature and sharp battle instincts.`;
+      const stageNote = card.stage === 'Stage 3'
+        ? `An apex Stage 3 evolution native to ${meta.territory}, commanding fierce ${card.type} energy.`
+        : card.stage === 'Stage 2'
+          ? `A battle-hardened Stage 2 Jorgemon found across ${meta.territory}.`
+          : `A nimble Stage 1 Jorgemon roaming ${meta.territory}.`;
+      return {
+        lore,
+        summary: `${stageNote} ${lore} ${card.ability || ''}`.trim(),
+        habitat: meta.territory,
+        weakness: `${meta.weakness} (+30 AP)`,
+        resistance: meta.resistance,
+      };
+    }
+
     const RARITY_META = {
       Common: { pill: 'bg-slate-700/80 text-slate-200 border-slate-500/40', border: '#94a3b8', sellValue: 15, holoClass: '' },
       Uncommon: { pill: 'bg-emerald-900/70 text-emerald-200 border-emerald-400/40', border: '#34d399', sellValue: 30, holoClass: '' },
@@ -1406,6 +1596,8 @@
       battleTeam: ['001', '004', '007'],
       jorgeballs: 3,
       storyChapter: 1,
+      towerFloor: 1,
+      towerBadges: [],
       creatureLevels: {},
       collection: {},
       ownedSleeves: ['silver'],
@@ -1463,7 +1655,7 @@
     };
 
     let storyLog = ['Story Mode ready! Pick a starter, train up to Lv. 100, and evolve at Lv. 16 & Lv. 36.'];
-
+    let towerLog = ['Welcome to the 80-Floor Battle Tower! Every 10th floor features a Tower Trainer and awards a Trainer Badge.'];
     // ==================== MULTIPLAYER ROOM SYNC ====================
     let mpChannel = null;
     let mpRoomCode = null;
@@ -2103,6 +2295,8 @@
           battleTeam: Array.isArray(parsed.battleTeam) ? parsed.battleTeam.slice(0, 4) : ['001', '004', '007'],
           jorgeballs: typeof parsed.jorgeballs === 'number' ? parsed.jorgeballs : 3,
           storyChapter: Number(parsed.storyChapter) || 1,
+          towerFloor: Math.max(1, Math.min(80, Number(parsed.towerFloor) || 1)),
+          towerBadges: Array.isArray(parsed.towerBadges) ? parsed.towerBadges.map(Number).filter(n => n >= 10 && n <= 80) : [],
           creatureLevels: parsed.creatureLevels && typeof parsed.creatureLevels === 'object' ? parsed.creatureLevels : {},
           collection: parsed.collection && typeof parsed.collection === 'object' && Object.keys(parsed.collection).length > 0
             ? parsed.collection
@@ -2131,6 +2325,7 @@
       renderBackgroundsShop();
       renderTutorialUI();
       renderBinder();
+      renderBattleTower();
       startNewBattle(false);
 
       if (showMsg) {
@@ -2218,8 +2413,10 @@
       const badge = document.getElementById('binder-count-badge');
       const totalEl = document.getElementById('binder-total-copies');
       const teamBadge = document.getElementById('team-count-badge');
+      const towerBadge = document.getElementById('tower-floor-badge');
       if (badge) badge.textContent = `${uniqueIds}/${ROSTER.length}`;
       if (totalEl) totalEl.textContent = String(totalCopies);
+      if (towerBadge) towerBadge.textContent = `${Math.min(80, Number(appState.towerFloor) || 1)}/80`;
       if (teamBadge) {
         const validTeamCount = (appState.battleTeam || []).filter(id => ROSTER.some(c => c.id === id)).length;
         teamBadge.textContent = `${validTeamCount}/4`;
@@ -2711,7 +2908,7 @@
         });
 
       if (!items.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center text-sm text-slate-400">No matching cards in your Binder yet. Open packs or complete the tutorial!</div>`;
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center text-sm text-slate-400">No matching cards in your Jorgedex yet. Open packs or complete the tutorial!</div>`;
         return;
       }
 
@@ -2720,23 +2917,29 @@
         const meta = TYPE_META[c.type] || TYPE_META.Normal;
         const rMeta = RARITY_META[c.rarity] || RARITY_META.Common;
         const sellVal = rMeta.sellValue || 15;
+        const dex = getJorgedexEntry(c);
         return `
-          <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 shadow-lg">
+          <div onclick='openInspectModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'
+            class="flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 shadow-lg transition hover:border-amber-400/60 hover:bg-slate-900">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${meta.badge}">${meta.icon} ${c.type}</span>
                 <span class="text-[10px] font-black text-amber-300">x${entry.count} • ${c.rarity || 'Common'}</span>
               </div>
-              <div onclick='openInspectModal(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="mt-2.5 h-28 w-full cursor-pointer overflow-hidden rounded-xl border border-white/10">
+              <div class="mt-2.5 h-28 w-full overflow-hidden rounded-xl border border-white/10">
                 ${generateCreatureSVG(c)}
               </div>
-              <div class="font-display mt-2 text-base font-black text-white">${c.name}</div>
-              <div class="text-[11px] text-slate-400">#${c.id} • ${c.stage} • ${c.hp} HP</div>
+              <div class="font-display mt-2 flex items-center justify-between gap-1 text-base font-black text-white">
+                <span>${c.name}</span>
+                <span class="text-[11px] text-amber-300">#${c.id}</span>
+              </div>
+              <div class="text-[11px] text-slate-400">${c.stage} • ${c.hp} HP • ${dex.habitat}</div>
+              <p class="mt-1.5 line-clamp-2 text-[11px] italic leading-snug text-amber-100/90">“${dex.lore}”</p>
             </div>
-            <div class="mt-3 flex items-center gap-2">
+            <div onclick="event.stopPropagation()" class="mt-3 flex items-center gap-2">
               <button type="button" onclick='openInspectModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'
-                class="flex-1 rounded-xl bg-slate-800 py-1.5 text-xs font-bold text-white transition hover:bg-slate-700">
-                Inspect
+                class="flex-1 rounded-xl bg-amber-500/20 py-1.5 text-xs font-extrabold text-amber-200 ring-1 ring-amber-400/40 transition hover:bg-amber-500/30">
+                📖 Jorgedex Info
               </button>
               <button type="button" onclick="sellSingleCard('${key}')"
                 class="rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-3 py-1.5 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-900/60">
@@ -3208,149 +3411,176 @@
       renderStoryMode();
     }
 
-    function performPlayerMove(moveIndex) {
-      if (battleState.matchOver || !battleState.playerActive || !battleState.rivalActive) return;
-      const pAct = battleState.playerActive;
-      const rAct = battleState.rivalActive;
-      const move = pAct.moves[moveIndex] || pAct.moves[0];
+    // ==================== 80-FLOOR BATTLE TOWER ====================
+    function getTowerFloorOpponent(floorNum) {
+      const floor = Math.max(1, Math.min(80, Number(floorNum) || 1));
+      const isTrainerFloor = floor % 10 === 0;
+      const badgeInfo = TOWER_TRAINER_BADGES.find(b => b.floor === floor) || null;
+      const stageFilter = floor >= 60 ? 'Stage 3' : floor >= 25 ? 'Stage 2' : 'Stage 1';
+      const pool = ROSTER.filter(c => c.stage === stageFilter);
+      const creature = pool[(floor * 7) % pool.length] || ROSTER[0];
+      const scaledHp = Math.round(creature.hp * (0.9 + floor * 0.025));
+      const scaledAp = Math.round(((creature.moves && creature.moves[0]?.ap) || 35) * (0.9 + floor * 0.018));
 
-      const { total, shardBonus, weaknessHit } = computeAttackDamage(pAct, rAct, move);
-      rAct.hp = Math.max(0, rAct.hp - total);
-      playFlipSound('Rare Hollow');
+      return {
+        floor,
+        isTrainerFloor,
+        badgeInfo,
+        trainerName: isTrainerFloor && badgeInfo ? badgeInfo.trainer : `Tower Challenger #${floor}`,
+        creature,
+        scaledHp,
+        scaledAp,
+        cashReward: isTrainerFloor && badgeInfo ? badgeInfo.reward : 35 + Math.floor(floor / 2) * 5,
+      };
+    }
 
-      const pSlot = document.getElementById('player-active-slot');
-      const rSlot = document.getElementById('rival-active-slot');
-      if (pSlot) {
-        pSlot.classList.remove('anim-lunge-right');
-        void pSlot.offsetWidth;
-        pSlot.classList.add('anim-lunge-right');
-      }
-      if (rSlot) {
-        const rect = rSlot.getBoundingClientRect();
-        spawnSparkles(rect.left + rect.width * 0.45, rect.top + rect.height * 0.5, weaknessHit ? '#f43f5e' : '#fde047', weaknessHit ? 28 : 16);
-        rSlot.classList.remove('anim-hit-flash');
-        void rSlot.offsetWidth;
-        rSlot.classList.add('anim-hit-flash');
-      }
+    function getPlayerSquadPower() {
+      const teamIds = (appState.battleTeam || []).filter(id => ROSTER.some(c => c.id === id));
+      const ids = teamIds.length ? teamIds : ['001', '004', '007'];
+      return ids.reduce((sum, id) => {
+        const c = ROSTER.find(item => item.id === id) || ROSTER[0];
+        const lv = getCreatureLevel(c.id);
+        const topAp = Math.max(...(c.moves || [{ ap: 40 }]).map(m => m.ap || 40));
+        return sum + c.hp + topAp * 1.5 + lv * 5;
+      }, 0);
+    }
 
-      addBattleLog(
-        `🔥 ${pAct.name} used ${move.name} (0 Shards) for ${total} AP` +
-        (shardBonus ? ` [+${shardBonus} Shard AP]` : '') +
-        (weaknessHit ? ` [WEAKNESS +30 AP!]` : '') + `!`
-      );
-      broadcastBattleUpdate(`${pAct.name} used ${move.name} for ${total} AP!`);
-      if (rAct.hp <= 0) {
-        battleState.rivalPrizes -= 1;
-        const reward = 45;
-        appState.money = (Number(appState.money) || 0) + reward;
+    function challengeTowerFloor() {
+      const floor = Math.max(1, Math.min(80, Number(appState.towerFloor) || 1));
+      const opp = getTowerFloorOpponent(floor);
+      const playerPower = getPlayerSquadPower();
+      const enemyPower = opp.scaledHp + opp.scaledAp * 2.1 + (opp.isTrainerFloor ? 45 : 0);
+      const won = playerPower >= enemyPower * 0.62;
+
+      if (won) {
+        appState.money = (Number(appState.money) || 0) + opp.cashReward;
+        let earnedBadgeText = '';
+
+        if (opp.isTrainerFloor && opp.badgeInfo) {
+          if (!appState.towerBadges.includes(opp.floor)) {
+            appState.towerBadges.push(opp.floor);
+            earnedBadgeText = ` Earned the ${opp.badgeInfo.icon} ${opp.badgeInfo.badgeName}!`;
+            playFlipSound('Prismatic Legendary');
+          } else {
+            playFlipSound('Ultra Rare');
+          }
+        } else {
+          playFlipSound('Rare Hollow');
+        }
+
+        if (appState.towerFloor < 80) {
+          appState.towerFloor += 1;
+        }
         saveState();
         updateHeaderStats();
-        addBattleLog(`💥 Knocked out ${rAct.name}! Earned +$${reward} Cash!`);
-
-        if (battleState.rivalPrizes <= 0 || battleState.rivalBench.length === 0) {
-          battleState.matchOver = true;
-          appState.money = (Number(appState.money) || 0) + 65;
-          saveState();
-          updateHeaderStats();
-          addBattleLog(`🏆 Victory! You won the match and earned +$65 bonus Cash!`);
-          showToast('🏆 Battle Won! Earned +$65 bonus Cash!');
-        } else {
-          battleState.rivalActive = battleState.rivalBench.shift();
-          addBattleLog(`Rival sent out ${battleState.rivalActive.name}!`);
-        }
-        renderBattleUI();
-        return;
-      }
-
-      endPlayerTurn();
-    }
-
-    function endPlayerTurn() {
-      if (battleState.matchOver) return;
-      const rAct = battleState.rivalActive;
-      const pAct = battleState.playerActive;
-
-      if (rAct && pAct && rAct.hp > 0) {
-        const rMove = pick(rAct.moves || [{ name: 'Rival Strike', ap: 40 }]);
-        const pMeta = TYPE_META[pAct.type] || TYPE_META.Normal;
-        const rWeak = pMeta.weakness === rAct.type;
-        const dmg = (rMove.ap || 35) + (rWeak ? 25 : 0);
-        pAct.hp = Math.max(0, pAct.hp - dmg);
-        const rSlot = document.getElementById('rival-active-slot');
-        const pSlot = document.getElementById('player-active-slot');
-        if (rSlot) {
-          rSlot.classList.remove('anim-lunge-left');
-          void rSlot.offsetWidth;
-          rSlot.classList.add('anim-lunge-left');
-        }
-        if (pSlot) {
-          pSlot.classList.remove('anim-hit-flash');
-          void pSlot.offsetWidth;
-          pSlot.classList.add('anim-hit-flash');
-        }
-        addBattleLog(`🤖 Rival ${rAct.name} used ${rMove.name} for ${dmg} AP${rWeak ? ' [Weakness!]' : ''}.`);
-
-        if (pAct.hp <= 0) {
-          if (battleState.playerBench.length > 0) {
-            battleState.playerActive = battleState.playerBench.shift();
-            addBattleLog(`⚠️ ${pAct.name} was knocked out! ${battleState.playerActive.name} stepped into the Active spot.`);
-          } else {
-            battleState.matchOver = true;
-            addBattleLog(`💫 All your active/bench Jorgemon were knocked out. Click "New Match" to battle again!`);
-            showToast('Match ended — click New Match to jump right back in!', 'error');
-          }
-        }
-      }
-
-      battleState.turn += 1;
-      battleState.hasRetreatedThisTurn = false;
-      SHARD_TYPES.forEach(st => {
-        if (Math.random() < 0.35) battleState.shardInventory[st] = (battleState.shardInventory[st] || 0) + 1;
-      });
-      renderBattleUI();
-    }
-
-    function playHandCard(handUid) {
-      if (battleState.matchOver) return;
-      const idx = battleState.playerHand.findIndex(c => c.uid === handUid);
-      if (idx === -1) return;
-      const card = battleState.playerHand[idx];
-
-      if (battleState.playerActive && battleState.playerActive.evolvesTo === card.id) {
-        const prev = battleState.playerActive;
-        const evolved = makeBattleInstance(card, prev.uid);
-        evolved.shards = [...prev.shards];
-        evolved.hp = Math.min(evolved.maxHp, prev.hp + 45);
-        battleState.playerHand.splice(idx, 1);
-        battleState.playerActive = evolved;
-        addBattleLog(`🧬 Evolved ${prev.name} into ${evolved.name}!`);
-        playFlipSound('Ultra Rare');
-        renderBattleUI();
-        return;
-      }
-
-      const benchEvoIdx = battleState.playerBench.findIndex(b => b.evolvesTo === card.id);
-      if (benchEvoIdx !== -1) {
-        const prev = battleState.playerBench[benchEvoIdx];
-        const evolved = makeBattleInstance(card, prev.uid);
-        evolved.shards = [...prev.shards];
-        evolved.hp = Math.min(evolved.maxHp, prev.hp + 45);
-        battleState.playerHand.splice(idx, 1);
-        battleState.playerBench[benchEvoIdx] = evolved;
-        addBattleLog(`🧬 Benched ${prev.name} evolved into ${evolved.name}!`);
-        playFlipSound('Ultra Rare');
-        renderBattleUI();
-        return;
-      }
-
-      if (battleState.playerBench.length < 3) {
-        battleState.playerHand.splice(idx, 1);
-        battleState.playerBench.push(makeBattleInstance(card, `p_b_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`));
-        addBattleLog(`🛡️ Placed ${card.name} on your Bench.`);
-        playFlipSound('Uncommon');
-        renderBattleUI();
+        renderBattleTower();
+        towerLog.unshift(`🗼 Cleared Floor ${floor} vs ${opp.trainerName} (${opp.creature.name})! +$${opp.cashReward}.${earnedBadgeText}`);
+        if (towerLog.length > 24) towerLog.pop();
+        showToast(`Floor ${floor} cleared! +$${opp.cashReward}${earnedBadgeText}`);
       } else {
-        showToast('Bench is full (max 3) and no matching evolution target!', 'error');
+        appState.money = (Number(appState.money) || 0) + 15;
+        saveState();
+        updateHeaderStats();
+        renderBattleTower();
+        towerLog.unshift(`💫 Defeated on Floor ${floor} by ${opp.trainerName}'s ${opp.creature.name}. Strengthen your Team or open packs & try again! (+$15 consolation)`);
+        if (towerLog.length > 24) towerLog.pop();
+        showToast(`Defeated on Floor ${floor} — upgrade your Team and retry!`, 'error');
+      }
+    }
+
+    function resetTowerFloorToOne() {
+      appState.towerFloor = 1;
+      saveState();
+      updateHeaderStats();
+      renderBattleTower();
+      showToast('Returned to Tower Floor 1 (Badges kept).');
+    }
+
+    function renderBattleTower() {
+      const titleEl = document.getElementById('tower-floor-title');
+      const subEl = document.getElementById('tower-floor-subtitle');
+      const badgesCountEl = document.getElementById('tower-badges-count');
+      const badgesGrid = document.getElementById('tower-badges-grid');
+      const encCard = document.getElementById('tower-encounter-card');
+      const fightBtn = document.getElementById('tower-fight-btn');
+      const logList = document.getElementById('tower-log-list');
+      const floorBadge = document.getElementById('tower-floor-badge');
+
+      const floor = Math.max(1, Math.min(80, Number(appState.towerFloor) || 1));
+      const opp = getTowerFloorOpponent(floor);
+      const meta = TYPE_META[opp.creature.type] || TYPE_META.Normal;
+      const badgesOwned = Array.isArray(appState.towerBadges) ? appState.towerBadges : [];
+
+      if (floorBadge) floorBadge.textContent = `${floor}/80`;
+      if (badgesCountEl) badgesCountEl.textContent = String(badgesOwned.length);
+
+      if (titleEl) {
+        titleEl.textContent = opp.isTrainerFloor
+          ? `Floor ${floor} of 80 — 👑 Trainer Battle: ${opp.trainerName}`
+          : `Floor ${floor} of 80 — ${opp.trainerName}`;
+      }
+      if (subEl) {
+        subEl.innerHTML = opp.isTrainerFloor && opp.badgeInfo
+          ? `Trainer Floor! Defeat <strong>${opp.trainerName}</strong> to claim the <strong>${opp.badgeInfo.icon} ${opp.badgeInfo.badgeName}</strong> and <strong>+$${opp.badgeInfo.reward}</strong>!`
+          : `Climb toward the next Trainer battle at <strong>Floor ${Math.ceil(floor / 10) * 10}</strong> to earn a Trainer Badge.`;
+      }
+
+      if (badgesGrid) {
+        badgesGrid.innerHTML = TOWER_TRAINER_BADGES.map(b => {
+          const unlocked = badgesOwned.includes(b.floor);
+          return `
+            <div class="rounded-xl border p-2.5 text-center ${
+              unlocked
+                ? 'border-amber-400/70 bg-amber-950/45 shadow-md'
+                : 'border-slate-800 bg-slate-900/60 opacity-60'
+            }">
+              <div class="text-xl">${unlocked ? b.icon : '🔒'}</div>
+              <div class="font-display mt-1 text-[11px] font-black text-white">Fl. ${b.floor}</div>
+              <div class="truncate text-[10px] font-bold ${unlocked ? 'text-amber-300' : 'text-slate-400'}">${b.badgeName}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (encCard) {
+        encCard.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ring-1 ${
+              opp.isTrainerFloor ? 'bg-amber-400/20 text-amber-200 ring-amber-400/50' : 'bg-slate-800 text-slate-300 ring-slate-700'
+            }">
+              ${opp.isTrainerFloor ? `👑 TRAINER FLOOR ${opp.floor}` : `FLOOR ${opp.floor} OPPONENT`}
+            </span>
+            <span class="font-display text-xs font-black text-emerald-300">Reward: +$${opp.cashReward}</span>
+          </div>
+          <div class="mt-4 grid items-center gap-4 sm:grid-cols-12">
+            <div class="h-32 w-full overflow-hidden rounded-xl border border-white/15 sm:col-span-5">
+              ${generateCreatureSVG({ ...opp.creature, rarity: opp.isTrainerFloor ? 'Ultra Rare' : 'Rare Hollow' })}
+            </div>
+            <div class="space-y-1.5 sm:col-span-7">
+              <div class="font-display text-xl font-black text-white">${opp.creature.name}</div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${meta.badge}">${meta.icon} ${opp.creature.type}</span>
+                <span class="font-bold text-rose-300">${opp.scaledHp} HP</span>
+                <span class="font-bold text-amber-300">~${opp.scaledAp} AP</span>
+              </div>
+              <p class="text-xs text-slate-400">
+                ${opp.isTrainerFloor && opp.badgeInfo
+                  ? `${opp.trainerName} guards the ${opp.badgeInfo.badgeName}.`
+                  : `Defeat this floor opponent to advance to Floor ${Math.min(80, floor + 1)}.`}
+              </p>
+            </div>
+          </div>
+        `;
+      }
+
+      if (fightBtn) {
+        fightBtn.textContent = opp.isTrainerFloor && opp.badgeInfo
+          ? `👑 Battle ${opp.trainerName} (Badge!)`
+          : `⚔️ Battle Floor ${floor} Opponent`;
+      }
+
+      if (logList) {
+        logList.innerHTML = towerLog.map(item => `<div class="rounded-lg bg-slate-900/80 px-2.5 py-1.5">${item}</div>`).join('');
       }
     }
 
@@ -3832,7 +4062,7 @@
     }
 
     function switchTab(tab) {
-      ['battle', 'team', 'open', 'shop', 'binder', 'tutorial', 'menu'].forEach(t => {
+      ['battle', 'tower', 'team', 'open', 'shop', 'binder', 'tutorial', 'menu'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         if (view) view.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
@@ -3840,7 +4070,9 @@
           if (t === tab) {
             btn.className = t === 'battle'
               ? 'rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition sm:text-sm'
-              : 'rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition sm:text-sm';
+              : t === 'tower'
+                ? 'rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white transition sm:text-sm'
+                : 'rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition sm:text-sm';
           } else if (t === 'tutorial') {
             btn.className = 'rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-slate-800 hover:text-amber-200 sm:text-sm';
           } else {
@@ -3850,6 +4082,7 @@
       });
 
       if (tab === 'battle') renderBattleUI();
+      if (tab === 'tower') renderBattleTower();
       if (tab === 'team') renderTeamBuilder();
       if (tab === 'open') {
         renderPackShopUI();
@@ -3870,6 +4103,7 @@
       if (!modal || !content) return;
 
       const meta = TYPE_META[card.type] || TYPE_META.Normal;
+      const dex = getJorgedexEntry(card);
       const movesList = (card.moves || []).map(m => `
         <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2">
           <div>
@@ -3884,16 +4118,23 @@
         <div class="flex justify-center">${createCardHTML(card, false)}</div>
         <div class="space-y-4 text-left">
           <div>
-            <span class="rounded-full px-2.5 py-0.5 text-xs font-extrabold ring-1 ${meta.badge}">${meta.icon} ${card.type}</span>
+            <div class="flex items-center gap-2">
+              <span class="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-amber-300 uppercase ring-1 ring-amber-400/40">📖 Jorgedex #${card.id}</span>
+              <span class="rounded-full px-2.5 py-0.5 text-xs font-extrabold ring-1 ${meta.badge}">${meta.icon} ${card.type}</span>
+            </div>
             <h3 class="font-display mt-2 text-2xl font-black text-white">${card.name}</h3>
-            <p class="text-xs text-slate-400">#${card.id} • ${card.stage} • ${card.hp} HP • ${card.rarity || 'Common'}</p>
+            <p class="text-xs text-slate-400">${card.stage} • ${card.hp} HP • ${card.rarity || 'Common'}</p>
+          </div>
+          <div class="rounded-xl border border-amber-400/30 bg-slate-950/75 p-3 text-xs leading-relaxed text-slate-200">
+            <strong class="text-amber-300">Jorgedex Lore:</strong> “${dex.lore}”
+            <p class="mt-1.5 text-[11px] text-slate-300">${dex.summary}</p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs text-slate-300">
-            <strong class="text-amber-300">Ability:</strong> ${card.ability || 'Standard Jorgemon trait.'}
+            <strong class="text-sky-300">Ability:</strong> ${card.ability || 'Standard Jorgemon trait.'}
           </div>
           <div class="space-y-2">${movesList}</div>
           <div class="text-xs text-slate-400">
-            Territory: <strong class="text-slate-200">${meta.territory}</strong> • Weakness: <strong class="text-rose-300">${meta.weakness} (+30 AP)</strong>
+            Habitat: <strong class="text-slate-200">${dex.habitat}</strong> • Weakness: <strong class="text-rose-300">${dex.weakness}</strong> • Resistance: <strong class="text-emerald-300">${dex.resistance}</strong>
           </div>
         </div>
       `;
@@ -3937,6 +4178,7 @@
       renderBackgroundsShop();
       renderTutorialUI();
       renderBinder();
+      renderBattleTower();
       startNewBattle(false);
       closeConfirmModal();
       showToast(`File ${activeSaveSlot} reset to $250 starting Cash!`);
@@ -3982,6 +4224,7 @@
     renderTutorialUI();
     syncSettingsCheckboxes();
     renderTitleBattle();
+    renderBattleTower();
     startNewBattle(false);
     switchTab('battle');
     initLoadingScreen();
