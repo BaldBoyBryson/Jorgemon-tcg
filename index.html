@@ -423,7 +423,7 @@
           Shop
         </button>
         <button id="tab-binder" type="button" onclick="switchTab('binder')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
-          Binder <span id="binder-count-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-amber-300">0/48</span>
+          Binder <span id="binder-count-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-amber-300">0/100</span>
         </button>
         <button id="tab-tutorial" type="button" onclick="switchTab('tutorial')" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-slate-800 hover:text-amber-200 sm:text-sm">
           Guide
@@ -477,6 +477,12 @@
             <div class="rounded-xl border border-amber-400/30 bg-amber-950/30 px-3 py-2 text-xs font-bold text-amber-200">
               Rival Prizes Left: <span id="rival-prizes-left" class="font-black text-white">3</span>
             </div>
+            <button id="btn-battle-format-toggle" type="button" onclick="toggleBattleFormat()" class="rounded-xl border border-fuchsia-400/45 bg-fuchsia-950/45 px-3.5 py-2 text-xs font-extrabold text-fuchsia-200 transition hover:bg-fuchsia-900/60">
+              ⚔️ Format: 1v1 Single
+            </button>
+            <button type="button" onclick="throwJorgeballInBattle()" class="rounded-xl border border-rose-400/50 bg-rose-950/50 px-3.5 py-2 text-xs font-extrabold text-rose-200 transition hover:bg-rose-900/60">
+              🔴 Jorgeball (<span id="battle-jorgeball-count">3</span>)
+            </button>
             <button type="button" onclick="startNewBattle(true)" class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-700">
               ↻ New Match
             </button>
@@ -667,9 +673,9 @@
     <section id="view-shop" class="hidden space-y-8">
       <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
         <div>
-          <span class="text-xs font-extrabold tracking-wider text-amber-300 uppercase">🛒 Jorgemon Supply Depot</span>
-          <h2 class="font-display text-2xl font-black text-white sm:text-3xl">Packs, Sleeves, Playmats &amp; Catalysts</h2>
-          <p class="text-xs text-slate-400 sm:text-sm">Spend your Trainer Cash on booster packs, collector sleeves, arena playmats, and Surge Catalysts.</p>
+          <span class="text-xs font-extrabold tracking-wider text-amber-300 uppercase">🛒 Jorgemon Supply Depot • Shopkeepers: Jorge, Jorge &amp; Jorge</span>
+          <h2 id="shop-merchant-heading" class="font-display text-2xl font-black text-white sm:text-3xl">Jorge’s Packs, Jorgeballs, Sleeves &amp; Playmats</h2>
+          <p id="shop-merchant-quote" class="text-xs text-slate-400 sm:text-sm">“Hey! I’m Jorge (pronounced George!). Grab Jorgeballs to catch Jorgemon, or pick up packs and sleeves!”</p>
         </div>
         <div class="rounded-2xl border border-emerald-500/40 bg-emerald-950/40 px-4 py-2.5 text-right">
           <div class="text-[10px] font-bold tracking-wider text-emerald-300 uppercase">Available Cash</div>
@@ -678,23 +684,23 @@
       </div>
 
       <div class="space-y-3">
-        <h3 class="font-display text-lg font-extrabold text-white">Booster Packs</h3>
+        <h3 class="font-display text-lg font-extrabold text-white">Booster Packs — Merchant Jorge</h3>
         <div id="supply-packs-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
       </div>
 
       <div class="space-y-3">
-        <h3 class="font-display text-lg font-extrabold text-white">Protective Card Sleeves</h3>
+        <h3 class="font-display text-lg font-extrabold text-white">Jorgeballs &amp; Protective Sleeves — Merchant Jorge</h3>
         <div id="supply-sleeves-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
       </div>
 
       <div class="grid gap-6 lg:grid-cols-2">
         <div class="space-y-3">
-          <h3 class="font-display text-lg font-extrabold text-white">Arena Playmats</h3>
+          <h3 class="font-display text-lg font-extrabold text-white">Arena Playmats — Merchant Jorge</h3>
           <div id="supply-playmats-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
         </div>
 
         <div class="space-y-3">
-          <h3 class="font-display text-lg font-extrabold text-white">Battle &amp; Evolution Gear</h3>
+          <h3 class="font-display text-lg font-extrabold text-white">Jorge’s Battle &amp; Evolution Gear</h3>
           <div id="supply-gear-grid" class="grid grid-cols-1 gap-3"></div>
         </div>
       </div>
@@ -724,6 +730,7 @@
             <option value="Flying">Flying</option>
             <option value="Electric">Electric</option>
             <option value="Dragon">Dragon</option>
+            <option value="Solar">Solar</option>
           </select>
           <select id="binder-rarity-filter" onchange="renderBinder()" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none">
             <option value="ALL">All Rarities</option>
@@ -1096,7 +1103,7 @@
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[110] -translate-x-1/2 translate-y-16 rounded-full border border-indigo-400/40 bg-slate-900/95 px-5 py-2.5 text-xs font-bold text-white opacity-0 shadow-2xl backdrop-blur-md transition-all duration-300 sm:text-sm"></div>
 
   <script>
-    const SHARD_TYPES = ['Fire', 'Water', 'Ice', 'Ground', 'Poison', 'Normal', 'Flying', 'Electric', 'Dragon'];
+    const SHARD_TYPES = ['Fire', 'Water', 'Ice', 'Ground', 'Poison', 'Normal', 'Flying', 'Electric', 'Dragon', 'Solar'];
     const STARTER_IDS = ['001', '004', '007'];
 
     const TYPE_META = {
@@ -1108,10 +1115,11 @@
       Flying: { icon: '🌪️', pipBg: '#2dd4bf', badge: 'bg-teal-500/20 text-teal-200 ring-teal-400/50', cardBg: 'linear-gradient(165deg, #115e59 0%, #134e4a 52%, #0f172a 100%)', artSkyTop: '#f0fdfa', artSkyBot: '#14b8a6', artGround: '#0f766e', bodyMain: '#5eead4', bodyAccent: '#f8fafc', weakness: 'Electric', resistance: 'Ground', territory: 'Cloudspire Peaks' },
       Electric: { icon: '⚡', pipBg: '#eab308', badge: 'bg-yellow-400/20 text-yellow-200 ring-yellow-300/50', cardBg: 'linear-gradient(165deg, #854d0e 0%, #713f12 52%, #0f172a 100%)', artSkyTop: '#fef9c3', artSkyBot: '#eab308', artGround: '#854d0e', bodyMain: '#facc15', bodyAccent: '#38bdf8', weakness: 'Ground', resistance: 'Flying', territory: 'Voltgrid Gorge' },
       Dragon: { icon: '🐉', pipBg: '#6366f1', badge: 'bg-indigo-500/25 text-indigo-200 ring-indigo-400/50', cardBg: 'linear-gradient(165deg, #3730a3 0%, #312e81 52%, #090d16 100%)', artSkyTop: '#eef2ff', artSkyBot: '#6366f1', artGround: '#312e81', bodyMain: '#818cf8', bodyAccent: '#f472b6', weakness: 'Dragon', resistance: 'Fire', territory: 'Prism Spire' },
+      Solar: { icon: '☀️', pipBg: '#f59e0b', badge: 'bg-amber-400/25 text-amber-200 ring-amber-300/60', cardBg: 'linear-gradient(165deg, #92400e 0%, #78350f 52%, #1e1b4b 100%)', artSkyTop: '#fef08a', artSkyBot: '#f59e0b', artGround: '#b45309', bodyMain: '#fbbf24', bodyAccent: '#fef9c3', weakness: 'Poison', resistance: 'Fire', territory: 'Helios Sanctuary' },
     };
 
-    const ROSTER = [
-      { id: '001', name: 'Cindermutt', type: 'Fire', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '002', hp: 70, moves: [{ name: 'Ember Nip', ap: 25, effect: 'Burn check' }, { name: 'Spark Tail', ap: 40, effect: 'Fast strike' }], ability: 'Warm Coat: Immune to cold.' },
+    const BASE_ROSTER = [
+      { id: '001', name: 'Cindermutt', type: 'Fire', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '002', hp: 75, moves: [{ name: 'Ember Nip', ap: 25, effect: 'Warm bite' }, { name: 'Flame Pounce', ap: 42, effect: 'Fiery leap' }], ability: 'Spark Fur: Quick and energetic.' },
       { id: '002', name: 'Pyrohound', type: 'Fire', stage: 'Stage 2', evolvesFrom: '001', evolvesTo: '003', hp: 110, moves: [{ name: 'Flame Fang', ap: 55, effect: 'Scorches foe' }, { name: 'Cinder Howl', ap: 75, effect: 'Pack roar' }], ability: 'Blaze Spirit: +15 AP when below 50 HP.' },
       { id: '003', name: 'Ignisceros', type: 'Fire', stage: 'Stage 3', evolvesFrom: '002', evolvesTo: null, hp: 165, moves: [{ name: 'Magma Horn', ap: 95, effect: 'Pierces armor' }, { name: 'Caldera Surge', ap: 135, effect: 'Volcanic burst' }], ability: 'Molten Crown: Emits intense heat.' },
 
@@ -1176,6 +1184,91 @@
       { id: '048', name: 'Sovereigndrake', type: 'Dragon', stage: 'Stage 3', evolvesFrom: '047', evolvesTo: null, hp: 190, moves: [{ name: 'Dragon Nova', ap: 118, effect: 'Blazing star' }, { name: 'Royal Decree', ap: 140, effect: 'Supreme strike' }], ability: 'Apex Dragon: Legendary presence.' },
     ];
 
+    const EXTRA_ROSTER = [
+      { id: '049', name: 'Solarpup', type: 'Solar', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '050', hp: 76, moves: [{ name: 'Sunbeam Nip', ap: 28, effect: 'Warm ray' }, { name: 'Dawn Hop', ap: 44, effect: 'Bright leap' }], ability: 'Sunlit Fur: Absorbs daylight.' },
+      { id: '050', name: 'Heliohund', type: 'Solar', stage: 'Stage 2', evolvesFrom: '049', evolvesTo: '051', hp: 118, moves: [{ name: 'Solar Flare Bite', ap: 64, effect: 'Radiant snap' }, { name: 'Noon Howl', ap: 84, effect: 'Blinding cry' }], ability: 'Radiant Coat: Shines brightly.' },
+      { id: '051', name: 'Solarmarch', type: 'Solar', stage: 'Stage 3', evolvesFrom: '050', evolvesTo: null, hp: 178, moves: [{ name: 'Helios Lance', ap: 110, effect: 'Piercing beam' }, { name: 'Solar Eclipse', ap: 142, effect: 'Golden surge' }], ability: 'Daylight Sovereign: Commands sunbeams.' },
+
+      { id: '052', name: 'Sunwisp', type: 'Solar', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '053', hp: 72, moves: [{ name: 'Sparkle Puff', ap: 26, effect: 'Warm glow' }, { name: 'Ray Dash', ap: 42, effect: 'Swift flash' }], ability: 'Luminescence: Lights dark paths.' },
+      { id: '053', name: 'Miragewing', type: 'Solar', stage: 'Stage 2', evolvesFrom: '052', evolvesTo: '054', hp: 114, moves: [{ name: 'Prism Wing', ap: 62, effect: 'Refracted slash' }, { name: 'Heatwave Dive', ap: 82, effect: 'Shimmering swoop' }], ability: 'Shimmer Feathers: Dazzles foes.' },
+      { id: '054', name: 'Zenithseraph', type: 'Solar', stage: 'Stage 3', evolvesFrom: '053', evolvesTo: null, hp: 174, moves: [{ name: 'Zenith Beam', ap: 108, effect: 'High-noon strike' }, { name: 'Starlight Crown', ap: 138, effect: 'Radiant burst' }], ability: 'High Sun: Peak solar energy.' },
+
+      { id: '055', name: 'Pyrokit', type: 'Fire', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '056', hp: 74, moves: [{ name: 'Ember Paw', ap: 28, effect: 'Warm swipe' }, { name: 'Flame Leap', ap: 44, effect: 'Fiery jump' }], ability: 'Cinder Paw: Leaves warm tracks.' },
+      { id: '056', name: 'Cinderlynx', type: 'Fire', stage: 'Stage 2', evolvesFrom: '055', evolvesTo: '057', hp: 116, moves: [{ name: 'Blaze Claw', ap: 64, effect: 'Scorching slash' }, { name: 'Magma Pounce', ap: 84, effect: 'Heavy pounce' }], ability: 'Ember Eyes: Spots weak points.' },
+      { id: '057', name: 'Volcanisrex', type: 'Fire', stage: 'Stage 3', evolvesFrom: '056', evolvesTo: null, hp: 180, moves: [{ name: 'Caldera Fang', ap: 112, effect: 'Molten bite' }, { name: 'Eruption Roar', ap: 142, effect: 'Volcanic blast' }], ability: 'Magma Heart: Unyielding fire.' },
+
+      { id: '058', name: 'Ripplecub', type: 'Water', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '059', hp: 74, moves: [{ name: 'Dew Splash', ap: 26, effect: 'Cool spray' }, { name: 'Tide Hop', ap: 42, effect: 'Watery bounce' }], ability: 'Brook Swimmer: Moves swiftly.' },
+      { id: '059', name: 'Torrentshark', type: 'Water', stage: 'Stage 2', evolvesFrom: '058', evolvesTo: '060', hp: 120, moves: [{ name: 'Hydro Fin', ap: 66, effect: 'Cutting wave' }, { name: 'Surfing Jaw', ap: 86, effect: 'Rushing bite' }], ability: 'Deep Current: Strong surge.' },
+      { id: '060', name: 'Poseidrake', type: 'Water', stage: 'Stage 3', evolvesFrom: '059', evolvesTo: null, hp: 182, moves: [{ name: 'Tsunami Tail', ap: 112, effect: 'Crashing wave' }, { name: 'Oceanic Core', ap: 140, effect: 'Deep abyss blast' }], ability: 'Sea Leviathan: Rules deep waters.' },
+
+      { id: '061', name: 'Siltpup', type: 'Ground', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '062', hp: 80, moves: [{ name: 'Sand Flick', ap: 26, effect: 'Gritty toss' }, { name: 'Clay Roll', ap: 44, effect: 'Earthy tumble' }], ability: 'Dune Grip: Steady on loose sand.' },
+      { id: '062', name: 'Terrabull', type: 'Ground', stage: 'Stage 2', evolvesFrom: '061', evolvesTo: '063', hp: 124, moves: [{ name: 'Horn Tremor', ap: 68, effect: 'Shaking ram' }, { name: 'Crag Charge', ap: 88, effect: 'Heavy charge' }], ability: 'Iron Hoof: Hard earth impact.' },
+      { id: '063', name: 'Geomancerox', type: 'Ground', stage: 'Stage 3', evolvesFrom: '062', evolvesTo: null, hp: 186, moves: [{ name: 'Tectonic Slam', ap: 115, effect: 'Ground shatter' }, { name: 'Core Quake', ap: 145, effect: 'Deep tremor' }], ability: 'Mountain Spine: Towering endurance.' },
+
+      { id: '064', name: 'Spitling', type: 'Poison', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '065', hp: 72, moves: [{ name: 'Mire Droplet', ap: 26, effect: 'Toxic splash' }, { name: 'Bog Hop', ap: 42, effect: 'Marsh leap' }], ability: 'Fen Mist: Blends into fog.' },
+      { id: '065', name: 'Venomviper', type: 'Poison', stage: 'Stage 2', evolvesFrom: '064', evolvesTo: '066', hp: 114, moves: [{ name: 'Noxious Strike', ap: 64, effect: 'Swift fang' }, { name: 'Acid Coil', ap: 84, effect: 'Constriction' }], ability: 'Venom Surge: Potent toxin.' },
+      { id: '066', name: 'Plaguehydra', type: 'Poison', stage: 'Stage 3', evolvesFrom: '065', evolvesTo: null, hp: 176, moves: [{ name: 'Triple Venom', ap: 110, effect: 'Multi-strike' }, { name: 'Blight Nova', ap: 140, effect: 'Swamp surge' }], ability: 'Toxic Lord: Commands the mire.' },
+
+      { id: '067', name: 'Cloverkit', type: 'Normal', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '068', hp: 74, moves: [{ name: 'Meadow Pounce', ap: 26, effect: 'Grassland leap' }, { name: 'Tail Whack', ap: 42, effect: 'Quick flick' }], ability: 'Lucky Clover: Cheerful spirit.' },
+      { id: '068', name: 'Prairiemane', type: 'Normal', stage: 'Stage 2', evolvesFrom: '067', evolvesTo: '069', hp: 116, moves: [{ name: 'Gallop Slam', ap: 64, effect: 'Fast charge' }, { name: 'Roar Pulse', ap: 82, effect: 'Loud call' }], ability: 'Swift Step: Covers wide plains.' },
+      { id: '069', name: 'Vanguardlion', type: 'Normal', stage: 'Stage 3', evolvesFrom: '068', evolvesTo: null, hp: 176, moves: [{ name: 'Valor Claw', ap: 108, effect: 'Bold swipe' }, { name: ' Sovereign Roar', ap: 138, effect: 'Commanding blast' }], ability: 'Noble Guard: Leads with courage.' },
+
+      { id: '070', name: 'Zephyrpup', type: 'Flying', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '071', hp: 72, moves: [{ name: 'Draft Nip', ap: 26, effect: 'Breezy snap' }, { name: 'Sky Hop', ap: 42, effect: 'Airy leap' }], ability: 'Cloud Step: Light on its paws.' },
+      { id: '071', name: 'Cirrusgriff', type: 'Flying', stage: 'Stage 2', evolvesFrom: '070', evolvesTo: '072', hp: 116, moves: [{ name: 'Talon Gust', ap: 64, effect: 'Wind slash' }, { name: 'Cloud Dive', ap: 84, effect: 'High dive' }], ability: 'High Wind: Soars smoothly.' },
+      { id: '072', name: 'Hurricanewyrm', type: 'Flying', stage: 'Stage 3', evolvesFrom: '071', evolvesTo: null, hp: 178, moves: [{ name: 'Tempest Fang', ap: 112, effect: 'Storm bite' }, { name: 'Cyclone Wrath', ap: 142, effect: 'Raging gale' }], ability: 'Sky Tyrant: Rules high winds.' },
+
+      { id: '073', name: 'Joltkit', type: 'Electric', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '074', hp: 72, moves: [{ name: 'Spark Nip', ap: 28, effect: 'Quick zap' }, { name: 'Volt Dash', ap: 44, effect: 'Fast zip' }], ability: 'Static Fur: Crackles softly.' },
+      { id: '074', name: 'Dynamowolf', type: 'Electric', stage: 'Stage 2', evolvesFrom: '073', evolvesTo: '075', hp: 116, moves: [{ name: 'Lightning Fang', ap: 66, effect: 'Shock bite' }, { name: 'Arc Howl', ap: 84, effect: 'Charged cry' }], ability: 'Storm Runner: Fast and bright.' },
+      { id: '075', name: 'Gigavoltcolossus', type: 'Electric', stage: 'Stage 3', evolvesFrom: '074', evolvesTo: null, hp: 182, moves: [{ name: 'Plasma Slam', ap: 114, effect: 'High-energy hit' }, { name: 'Skybolt Quake', ap: 144, effect: 'Thunder strike' }], ability: 'Mega Dynamo: Pure voltage.' },
+
+      { id: '076', name: 'Emberwyrm', type: 'Dragon', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '077', hp: 80, moves: [{ name: 'Drake Claw', ap: 30, effect: 'Sharp scratch' }, { name: 'Flame Spark', ap: 46, effect: 'Warm burst' }], ability: 'Wyrmling Grit: Fearless heart.' },
+      { id: '077', name: 'Starlightdrake', type: 'Dragon', stage: 'Stage 2', evolvesFrom: '076', evolvesTo: '078', hp: 126, moves: [{ name: 'Nebula Breath', ap: 74, effect: 'Cosmic beam' }, { name: 'Astral Wing', ap: 92, effect: 'Starry slash' }], ability: 'Starlit Scales: Glows at night.' },
+      { id: '078', name: 'Chronodragon', type: 'Dragon', stage: 'Stage 3', evolvesFrom: '077', evolvesTo: null, hp: 192, moves: [{ name: 'Void Nova', ap: 120, effect: 'Cosmic blast' }, { name: 'Infinity Claw', ap: 148, effect: 'Supreme dragon hit' }], ability: 'Ancient Wyrm: Timeless power.' },
+
+      { id: '079', name: 'Helioskit', type: 'Solar', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '080', hp: 76, moves: [{ name: 'Sunspark Tap', ap: 28, effect: 'Bright tap' }, { name: 'Flare Hop', ap: 44, effect: 'Warm leap' }], ability: 'Solar Spark: Stores sunlight.' },
+      { id: '080', name: 'Radiancelynx', type: 'Solar', stage: 'Stage 2', evolvesFrom: '079', evolvesTo: '081', hp: 118, moves: [{ name: 'Sunray Slash', ap: 66, effect: 'Glowing claw' }, { name: 'Solar Surge', ap: 86, effect: 'Bright pulse' }], ability: 'Light Prism: Bends sunlight.' },
+      { id: '081', name: 'Apollonwyrm', type: 'Solar', stage: 'Stage 3', evolvesFrom: '080', evolvesTo: null, hp: 184, moves: [{ name: 'Solar Flare Nova', ap: 115, effect: 'Blazing sunbeam' }, { name: 'Dawn Cataclysm', ap: 145, effect: 'Golden tempest' }], ability: 'Sun Dragon: Radiant majesty.' },
+
+      { id: '082', name: 'Cinderpup', type: 'Fire', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '083', hp: 74, moves: [{ name: 'Ember Bark', ap: 28, effect: 'Fiery bark' }, { name: 'Ash Dash', ap: 44, effect: 'Quick dash' }], ability: 'Ash Coat: Resists soot.' },
+      { id: '083', name: 'Blazehound', type: 'Fire', stage: 'Stage 2', evolvesFrom: '082', evolvesTo: '084', hp: 118, moves: [{ name: 'Flame Surge', ap: 66, effect: 'Hot wave' }, { name: 'Cinder Bite', ap: 86, effect: 'Burning grip' }], ability: 'Fiery Pack: Loyal and bold.' },
+      { id: '084', name: 'Infernotitan', type: 'Fire', stage: 'Stage 3', evolvesFrom: '083', evolvesTo: null, hp: 184, moves: [{ name: 'Magma Pillar', ap: 115, effect: 'Rising flame' }, { name: 'Hellfire Slam', ap: 145, effect: 'Heavy fire hit' }], ability: 'Blaze Titan: Towering heat.' },
+
+      { id: '085', name: 'Mistfin', type: 'Water', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '086', hp: 74, moves: [{ name: 'Mist Puff', ap: 26, effect: 'Foggy splash' }, { name: 'Fin Glide', ap: 44, effect: 'Smooth glide' }], ability: 'Mist Veil: Shrouded in spray.' },
+      { id: '086', name: 'Coralmaw', type: 'Water', stage: 'Stage 2', evolvesFrom: '085', evolvesTo: '087', hp: 120, moves: [{ name: 'Reef Crush', ap: 66, effect: 'Coral slam' }, { name: 'Tidal Bite', ap: 86, effect: 'Strong chomp' }], ability: 'Reef Armor: Rugged shell.' },
+      { id: '087', name: 'Leviathor', type: 'Water', stage: 'Stage 3', evolvesFrom: '086', evolvesTo: null, hp: 186, moves: [{ name: 'Abyssal Torrent', ap: 115, effect: 'Rushing sea' }, { name: 'Oceanic Wrath', ap: 145, effect: 'Massive tide' }], ability: 'Deep Sovereign: Commands oceans.' },
+
+      { id: '088', name: 'Loamkit', type: 'Ground', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '089', hp: 78, moves: [{ name: 'Dirt Toss', ap: 26, effect: 'Soil fling' }, { name: 'Rock Hop', ap: 44, effect: 'Stone jump' }], ability: 'Earth Sense: Feels vibrations.' },
+      { id: '089', name: 'Basaltjaw', type: 'Ground', stage: 'Stage 2', evolvesFrom: '088', evolvesTo: '090', hp: 124, moves: [{ name: 'Stone Chomp', ap: 68, effect: 'Hard bite' }, { name: 'Quake Leap', ap: 88, effect: 'Heavy drop' }], ability: 'Basalt Hide: Tough stone skin.' },
+      { id: '090', name: 'Terratitan', type: 'Ground', stage: 'Stage 3', evolvesFrom: '089', evolvesTo: null, hp: 188, moves: [{ name: 'Continental Slam', ap: 116, effect: 'Earthquake blow' }, { name: 'Core Shatter', ap: 146, effect: 'Massive quake' }], ability: 'Earth Colossus: Unmovable.' },
+
+      { id: '091', name: 'Sporepup', type: 'Poison', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '092', hp: 72, moves: [{ name: 'Toxic Nip', ap: 26, effect: 'Venomous nip' }, { name: 'Fume Hop', ap: 44, effect: 'Misty hop' }], ability: 'Spore Cloud: Releases light spores.' },
+      { id: '092', name: 'Venomclaw', type: 'Poison', stage: 'Stage 2', evolvesFrom: '091', evolvesTo: '093', hp: 116, moves: [{ name: 'Acid Slash', ap: 66, effect: 'Corrosive claw' }, { name: 'Mire Surge', ap: 86, effect: 'Swamp blast' }], ability: 'Toxin Edge: Sharp and venomous.' },
+      { id: '093', name: 'Malicecolossus', type: 'Poison', stage: 'Stage 3', evolvesFrom: '092', evolvesTo: null, hp: 180, moves: [{ name: 'Plague Tempest', ap: 112, effect: 'Toxic storm' }, { name: 'Blight Cataclysm', ap: 142, effect: 'Heavy venom wave' }], ability: 'Bog Leviathan: Dominant in mist.' },
+
+      { id: '094', name: 'Fluffkit', type: 'Normal', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '095', hp: 74, moves: [{ name: 'Plush Tackle', ap: 26, effect: 'Soft ram' }, { name: 'Sprint Hop', ap: 44, effect: 'Quick bound' }], ability: 'Nimble Paws: Light and fast.' },
+      { id: '095', name: 'Valorlynx', type: 'Normal', stage: 'Stage 2', evolvesFrom: '094', evolvesTo: '096', hp: 116, moves: [{ name: 'Swift Slash', ap: 66, effect: 'Rapid claw' }, { name: 'Peak Leap', ap: 86, effect: 'High pounce' }], ability: 'Keen Vision: Spots rivals fast.' },
+      { id: '096', name: 'Imperatorlion', type: 'Normal', stage: 'Stage 3', evolvesFrom: '095', evolvesTo: null, hp: 180, moves: [{ name: 'Imperial Roar', ap: 112, effect: 'Echoing blast' }, { name: 'Grand Stampede', ap: 142, effect: 'Full charge' }], ability: 'Apex Ruler: Inspires the squad.' },
+
+      { id: '097', name: 'Breezekit', type: 'Flying', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '098', hp: 72, moves: [{ name: 'Gust Hop', ap: 26, effect: 'Airy leap' }, { name: 'Wing Tap', ap: 44, effect: 'Breeze tap' }], ability: 'Updraft: Rises on warm air.' },
+      { id: '098', name: 'Galehawk', type: 'Flying', stage: 'Stage 2', evolvesFrom: '097', evolvesTo: '099', hp: 116, moves: [{ name: 'Storm Dive', ap: 66, effect: 'Swift swoop' }, { name: 'Sky Slash', ap: 86, effect: 'Cutting wind' }], ability: 'Sharp Wing: Slices through gusts.' },
+      { id: '099', name: 'Solarisroc', type: 'Solar', stage: 'Stage 2', evolvesFrom: '098', evolvesTo: '100', hp: 132, moves: [{ name: 'Sunwing Gust', ap: 76, effect: 'Golden wind' }, { name: 'Radiant Dive', ap: 96, effect: 'Blazing dive' }], ability: 'Sun-Winged: Shines in daylight.' },
+      { id: '100', name: 'Heliosdragon', type: 'Solar', stage: 'Stage 3', evolvesFrom: '099', evolvesTo: null, hp: 195, moves: [{ name: 'Solar Zenith Nova', ap: 122, effect: 'Supreme sun blast' }, { name: 'Eternal Dawn', ap: 150, effect: 'Legendary solar strike' }], ability: 'Centennial Sun: Peak Jorgemon power.' },
+    ];
+
+    const ROSTER = [...BASE_ROSTER, ...EXTRA_ROSTER];
+
+    const JORGEBALL_ITEMS = [
+      { id: 'jorgeball', name: 'Jorgeball', price: 45, catchBonus: 0.72, desc: 'Standard capture orb from Jorge (pronounced George!).' },
+      { id: 'great_jorgeball', name: 'Super Jorgeball', price: 95, catchBonus: 0.92, desc: 'High-precision orb crafted by Jorge for tough catches.' },
+    ];
+
+    const SLEEVE_ITEMS = [
+      { id: 'silver', name: 'Classic Silver', price: 0, badgeClass: 'sleeve-silver', swatch: '#cbd5e1', desc: 'Clean silver-rimmed starter sleeve.' },
+      { id: 'gold', name: 'Champion Gold', price: 110, badgeClass: 'sleeve-gold', swatch: '#facc15', desc: 'Gleaming gold collector border.' },
+      { id: 'crimson', name: 'Inferno Crimson', price: 110, badgeClass: 'sleeve-crimson', swatch: '#fb7185', desc: 'Fiery rose-crimson battle sleeve.' },
+      { id: 'aurora', name: 'Prism Aurora', price: 140, badgeClass: 'sleeve-aurora', swatch: '#38bdf8', desc: 'Radiant sky-aurora sleeve glow.' },
+    ];
+
     const PACK_TIERS = {
       base: {
         id: 'base',
@@ -1183,88 +1276,81 @@
         price: 50,
         cardsCount: 5,
         badge: 'STARTER TIER',
-        desc: 'Balanced Series 1 booster. Evolution cards can drop here, with mostly Stage 1 & Common/Uncommon pulls.',
-        oddsText: 'Evo 18% • Rare+ 16%',
-        weights: [
-          { rarity: 'Common', weight: 60 },
-          { rarity: 'Uncommon', weight: 24 },
-          { rarity: 'Rare Hollow', weight: 10 },
-          { rarity: 'Ultra Rare', weight: 4 },
-          { rarity: 'Shiny', weight: 1.5 },
-          { rarity: 'Prismatic Legendary', weight: 0.5 },
-        ],
-        stageWeights: { 'Stage 1': 82, 'Stage 2': 14, 'Stage 3': 4 },
+        accentText: 'text-sky-300',
         packGradient: 'from-indigo-900 via-purple-950 to-slate-950',
-        accentText: 'text-amber-300',
+        desc: '5 cards per pack with balanced rarities and occasional evolutions.',
+        oddsText: '5 Cards • Mostly Stage 1',
+        weights: [
+          { rarity: 'Common', weight: 52 },
+          { rarity: 'Uncommon', weight: 26 },
+          { rarity: 'Rare Hollow', weight: 13 },
+          { rarity: 'Ultra Rare', weight: 6 },
+          { rarity: 'Shiny', weight: 2 },
+          { rarity: 'Prismatic Legendary', weight: 1 },
+        ],
+        stageWeights: { 'Stage 1': 72, 'Stage 2': 22, 'Stage 3': 6 },
       },
       evolution: {
         id: 'evolution',
         name: 'Evolution Pack',
-        price: 110,
+        price: 90,
         cardsCount: 5,
-        badge: 'HIGH EVO ODDS',
-        desc: 'Packed with Stage 2 and Stage 3 Jorgemon evolutions to power up your battle deck fast.',
-        oddsText: 'Evo 68% • Rare+ 32%',
-        weights: [
-          { rarity: 'Common', weight: 32 },
-          { rarity: 'Uncommon', weight: 36 },
-          { rarity: 'Rare Hollow', weight: 20 },
-          { rarity: 'Ultra Rare', weight: 8.5 },
-          { rarity: 'Shiny', weight: 2.5 },
-          { rarity: 'Prismatic Legendary', weight: 1 },
-        ],
-        stageWeights: { 'Stage 1': 32, 'Stage 2': 44, 'Stage 3': 24 },
-        packGradient: 'from-cyan-900 via-indigo-950 to-slate-950',
+        badge: 'EVO BOOST',
         accentText: 'text-cyan-300',
+        packGradient: 'from-cyan-900 via-sky-950 to-slate-950',
+        desc: 'Boosted odds for Stage 2 and Stage 3 evolved Jorgemon.',
+        oddsText: '5 Cards • High Evo Odds',
+        weights: [
+          { rarity: 'Common', weight: 36 },
+          { rarity: 'Uncommon', weight: 28 },
+          { rarity: 'Rare Hollow', weight: 20 },
+          { rarity: 'Ultra Rare', weight: 10 },
+          { rarity: 'Shiny', weight: 4 },
+          { rarity: 'Prismatic Legendary', weight: 2 },
+        ],
+        stageWeights: { 'Stage 1': 35, 'Stage 2': 42, 'Stage 3': 23 },
       },
       guaranteed: {
         id: 'guaranteed',
-        name: 'Guaranteed Pack',
-        price: 185,
+        name: 'Guaranteed Foil Pack',
+        price: 150,
         cardsCount: 5,
-        badge: 'GUARANTEED RARE+',
-        desc: 'Guarantees at least one Rare Hollow or higher plus high Stage 2/3 evolution odds.',
-        oddsText: '100% Rare+ • Evo 60%',
+        badge: 'RARE+ GUARANTEED',
+        accentText: 'text-amber-300',
+        packGradient: 'from-amber-900 via-orange-950 to-slate-950',
+        desc: 'Guarantees at least one Rare Hollow or higher card in every pack.',
+        oddsText: '5 Cards • Rare+ Guaranteed',
         weights: [
-          { rarity: 'Common', weight: 20 },
+          { rarity: 'Common', weight: 25 },
           { rarity: 'Uncommon', weight: 25 },
-          { rarity: 'Rare Hollow', weight: 34 },
-          { rarity: 'Ultra Rare', weight: 14 },
-          { rarity: 'Shiny', weight: 5 },
-          { rarity: 'Prismatic Legendary', weight: 2 },
+          { rarity: 'Rare Hollow', weight: 24 },
+          { rarity: 'Ultra Rare', weight: 15 },
+          { rarity: 'Shiny', weight: 7 },
+          { rarity: 'Prismatic Legendary', weight: 4 },
         ],
-        stageWeights: { 'Stage 1': 40, 'Stage 2': 36, 'Stage 3': 24 },
-        packGradient: 'from-emerald-900 via-teal-950 to-slate-950',
-        accentText: 'text-emerald-300',
+        stageWeights: { 'Stage 1': 30, 'Stage 2': 40, 'Stage 3': 30 },
       },
       legendary: {
         id: 'legendary',
         name: 'Legendary Pack',
-        price: 320,
+        price: 260,
         cardsCount: 5,
-        badge: 'APEX & SHINY',
-        desc: 'High-stakes collector pack with heavy Stage 3 evolutions, Ultra Rares, Shinies, and Prismatic Legendaries.',
-        oddsText: 'Stage 3 45% • Shiny/Prism 14%',
+        badge: 'APEX & FOILS',
+        accentText: 'text-fuchsia-300',
+        packGradient: 'from-fuchsia-900 via-purple-950 to-slate-950',
+        desc: 'High chance for Stage 3 apex forms, Shiny foils, and Prismatic Legendaries.',
+        oddsText: '5 Cards • Peak Apex Odds',
         weights: [
-          { rarity: 'Common', weight: 10 },
+          { rarity: 'Common', weight: 12 },
           { rarity: 'Uncommon', weight: 18 },
-          { rarity: 'Rare Hollow', weight: 30 },
-          { rarity: 'Ultra Rare', weight: 28 },
-          { rarity: 'Shiny', weight: 9 },
-          { rarity: 'Prismatic Legendary', weight: 5 },
+          { rarity: 'Rare Hollow', weight: 26 },
+          { rarity: 'Ultra Rare', weight: 22 },
+          { rarity: 'Shiny', weight: 12 },
+          { rarity: 'Prismatic Legendary', weight: 10 },
         ],
-        stageWeights: { 'Stage 1': 18, 'Stage 2': 37, 'Stage 3': 45 },
-        packGradient: 'from-amber-700 via-fuchsia-950 to-slate-950',
-        accentText: 'text-pink-300',
+        stageWeights: { 'Stage 1': 15, 'Stage 2': 35, 'Stage 3': 50 },
       },
     };
-
-    const SLEEVE_ITEMS = [
-      { id: 'silver', name: 'Classic Silver', price: 0, badgeClass: 'sleeve-silver', swatch: '#cbd5e1', desc: 'Clean silver collector border.' },
-      { id: 'gold', name: 'Champion Gold', price: 90, badgeClass: 'sleeve-gold', swatch: '#facc15', desc: 'Radiant gold frame with warm glow.' },
-      { id: 'crimson', name: 'Inferno Crimson', price: 130, badgeClass: 'sleeve-crimson', swatch: '#fb7185', desc: 'Bold crimson edge for heavy hitters.' },
-      { id: 'aurora', name: 'Prism Aurora', price: 180, badgeClass: 'sleeve-aurora', swatch: '#38bdf8', desc: 'Glowing sky-blue prismatic sleeve.' },
-    ];
 
     const PLAYMAT_ITEMS = [
       { id: 'obsidian', name: 'Obsidian Arena', price: 0, matClass: '', desc: 'Default dark studio opening mat.' },
@@ -1302,7 +1388,10 @@
       freeBasePacks: 0,
       tutorialChestClaimed: false,
       starterId: null,
-      battleTeam: [],
+      battleTeam: ['001', '004', '007'],
+      jorgeballs: 3,
+      storyChapter: 1,
+      creatureLevels: {},
       collection: {},
       ownedSleeves: ['silver'],
       equippedSleeve: 'silver',
@@ -1342,26 +1431,88 @@
 
     let battleState = {
       matchNumber: 1,
+      isDoubleBattle: false,
       turn: 1,
       playerActive: null,
+      playerPartner: null,
       playerBench: [],
       playerHand: [],
       rivalActive: null,
+      rivalPartner: null,
       rivalBench: [],
       rivalPrizes: 3,
-      shardInventory: { Fire: 2, Water: 2, Ice: 2, Ground: 1, Poison: 1, Normal: 2, Flying: 1, Electric: 2, Dragon: 1 },
+      shardInventory: { Fire: 2, Water: 2, Ice: 2, Ground: 1, Poison: 1, Normal: 2, Flying: 1, Electric: 2, Dragon: 1, Solar: 2 },
       hasRetreatedThisTurn: false,
       matchOver: false,
       log: [],
     };
 
-    // ==================== AUDIO ====================
+    let storyLog = ['Story Mode ready! Pick a starter, train up to Lv. 100, and evolve at Lv. 16 & Lv. 36.'];
+
+    function getCreatureLevel(creatureId) {
+      const lv = Number(appState.creatureLevels?.[creatureId]) || 5;
+      return Math.max(1, Math.min(100, lv));
+    }
+
+    function setCreatureLevel(creatureId, newLevel) {
+      if (!appState.creatureLevels || typeof appState.creatureLevels !== 'object') {
+        appState.creatureLevels = {};
+      }
+      const clamped = Math.max(1, Math.min(100, Math.round(Number(newLevel) || 1)));
+      appState.creatureLevels[creatureId] = clamped;
+      return checkLevelEvolution(creatureId);
+    }
+
+    function checkLevelEvolution(creatureId) {
+      const lv = getCreatureLevel(creatureId);
+      const card = ROSTER.find(c => c.id === creatureId);
+      if (!card || !card.evolvesTo) return null;
+
+      const requiredLv = card.stage === 'Stage 1' ? 16 : card.stage === 'Stage 2' ? 36 : 999;
+      if (lv >= requiredLv) {
+        const evoCard = ROSTER.find(c => c.id === card.evolvesTo);
+        if (evoCard) {
+          const evoLv = Math.max(lv, requiredLv);
+          appState.creatureLevels[evoCard.id] = evoLv;
+          const key = `${evoCard.id}_Rare Hollow`;
+          if (!appState.collection[key]) {
+            appState.collection[key] = { card: { ...evoCard, rarity: 'Rare Hollow' }, count: 1 };
+          }
+          if (!appState.battleTeam.includes(evoCard.id) && appState.battleTeam.length < 4) {
+            appState.battleTeam = appState.battleTeam.map(id => id === card.id ? evoCard.id : id);
+          }
+          return { from: card, to: evoCard, level: evoLv };
+        }
+      }
+      return null;
+    }
+
+    function grantXPToSquad(xpAmount) {
+      const ids = Array.from(new Set([
+        ...(appState.battleTeam || []),
+        ...(appState.starterId ? [appState.starterId] : []),
+      ])).filter(Boolean);
+      const targetIds = ids.length ? ids : ['001'];
+      const levelsGained = Math.max(1, Math.floor(xpAmount / 50));
+      const evolutions = [];
+
+      targetIds.forEach(id => {
+        const prevLv = getCreatureLevel(id);
+        if (prevLv < 100) {
+          const evo = setCreatureLevel(id, prevLv + levelsGained);
+          if (evo) evolutions.push(evo);
+        }
+      });
+
+      return { targetIds, levelsGained, evolutions };
+    }
+
     let audioCtx = null;
     function getAudioCtx() {
       if (!soundEnabled) return null;
-      if (!audioCtx) {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+        audioCtx = new Ctx();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
@@ -1732,6 +1883,9 @@
         tutorialChestClaimed: false,
         starterId: null,
         battleTeam: ['001', '004', '007'],
+        jorgeballs: 3,
+        storyChapter: 1,
+        creatureLevels: {},
         collection: seed,
         ownedSleeves: ['silver'],
         equippedSleeve: 'silver',
@@ -1769,6 +1923,9 @@
           tutorialChestClaimed: Boolean(parsed.tutorialChestClaimed),
           starterId: parsed.starterId || null,
           battleTeam: Array.isArray(parsed.battleTeam) ? parsed.battleTeam.slice(0, 4) : ['001', '004', '007'],
+          jorgeballs: typeof parsed.jorgeballs === 'number' ? parsed.jorgeballs : 3,
+          storyChapter: Number(parsed.storyChapter) || 1,
+          creatureLevels: parsed.creatureLevels && typeof parsed.creatureLevels === 'object' ? parsed.creatureLevels : {},
           collection: parsed.collection && typeof parsed.collection === 'object' && Object.keys(parsed.collection).length > 0
             ? parsed.collection
             : base.collection,
@@ -2125,6 +2282,11 @@
       updateHeaderStats();
       const balance = Number(appState.money) || 0;
       const freeCount = Number(appState.freeBasePacks) || 0;
+      const ballsCount = Number(appState.jorgeballs) || 0;
+      const headingEl = document.getElementById('shop-merchant-heading');
+      const quoteEl = document.getElementById('shop-merchant-quote');
+      if (headingEl) headingEl.textContent = 'Jorge’s Packs, Jorgeballs, Sleeves & Playmats';
+      if (quoteEl) quoteEl.textContent = `“Hey! I’m Jorge (pronounced George!). You have ${ballsCount} Jorgeball${ballsCount === 1 ? '' : 's'}—use them in battle to catch Jorgemon!”`;
 
       const packsGrid = document.getElementById('supply-packs-grid');
       if (packsGrid) {
@@ -2152,7 +2314,27 @@
 
       const sleevesGrid = document.getElementById('supply-sleeves-grid');
       if (sleevesGrid) {
-        sleevesGrid.innerHTML = SLEEVE_ITEMS.map(s => {
+        const ballsHTML = JORGEBALL_ITEMS.map(jb => {
+          const canAfford = balance >= jb.price;
+          return `
+            <div class="flex flex-col justify-between rounded-2xl border border-rose-500/35 bg-slate-950/85 p-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-black text-rose-200 uppercase">🔴 JORGEBALL</span>
+                  <span class="font-display text-xs font-black text-emerald-300">$${jb.price}</span>
+                </div>
+                <div class="font-display mt-2 text-sm font-black text-white">${jb.name} (Have: ${ballsCount})</div>
+                <p class="mt-1 text-xs text-slate-400">${jb.desc}</p>
+              </div>
+              <button type="button" onclick="buyJorgeballInShop('${jb.id}')" ${!canAfford ? 'disabled' : ''}
+                class="mt-3 w-full rounded-xl bg-rose-600 py-2 text-xs font-extrabold text-white transition hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500">
+                ${canAfford ? `Buy 1x ($${jb.price})` : `Need $${jb.price - balance}`}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        sleevesGrid.innerHTML = ballsHTML + SLEEVE_ITEMS.map(s => {
           const owned = appState.ownedSleeves.includes(s.id);
           const equipped = appState.equippedSleeve === s.id;
           const canAfford = balance >= s.price;
@@ -2196,7 +2378,7 @@
                 class="mt-3 w-full rounded-xl py-1.5 text-xs font-extrabold transition ${
                   equipped ? 'bg-emerald-500 text-slate-950' : owned ? 'bg-sky-600 text-white hover:bg-sky-500' : canAfford ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-slate-800 text-slate-500'
                 }">
-                ${equipped ? '✓ Active' : owned ? 'Equip' : canAfford ? `Buy ($${m.price})` : `Need $${m.price - balance}`}
+                ${equipped ? '✓ Equipped' : owned ? 'Equip Mat' : canAfford ? `Buy ($${m.price})` : `Need $${m.price - balance}`}
               </button>
             </div>
           `;
@@ -2218,6 +2400,23 @@
           </div>
         `;
       }
+    }
+
+    function buyJorgeballInShop(ballId) {
+      const ball = JORGEBALL_ITEMS.find(b => b.id === ballId) || JORGEBALL_ITEMS[0];
+      const balance = Number(appState.money) || 0;
+      if (balance < ball.price) {
+        showToast(`Jorge says you need $${ball.price} for a ${ball.name}!`, 'error');
+        return;
+      }
+      appState.money = balance - ball.price;
+      appState.jorgeballs = (Number(appState.jorgeballs) || 0) + 1;
+      saveState();
+      updateHeaderStats();
+      renderShopTab();
+      renderBattleUI();
+      playFlipSound('Rare Hollow');
+      showToast(`Jorge handed you 1 ${ball.name}! (Total: ${appState.jorgeballs})`);
     }
 
     function openPack() {
@@ -2653,6 +2852,36 @@
       };
     }
 
+    function addBattleLog(text) {
+      battleState.log.unshift(text);
+      if (battleState.log.length > 24) battleState.log.pop();
+    }
+
+    function computeAttackDamage(attacker, defender, move) {
+      const baseAp = Number(move?.ap) || 35;
+      const shards = Array.isArray(attacker?.shards) ? attacker.shards : [];
+      const shardBonus = shards.reduce((sum, sType) => sum + (sType === attacker.type ? 20 : 10), 0);
+      const defMeta = TYPE_META[defender?.type] || TYPE_META.Normal;
+      const weaknessHit = Boolean(defender && defMeta.weakness === attacker?.type);
+      const weaknessBonus = weaknessHit ? 30 : 0;
+      return { total: baseAp + shardBonus + weaknessBonus, shardBonus, weaknessHit };
+    }
+
+    function attachShardToActive(shardType) {
+      if (battleState.matchOver || !battleState.playerActive) return;
+      const count = battleState.shardInventory[shardType] || 0;
+      if (count <= 0) {
+        showToast(`No ${shardType} Shards left right now!`, 'error');
+        return;
+      }
+      battleState.shardInventory[shardType] = count - 1;
+      battleState.playerActive.shards.push(shardType);
+      const boost = battleState.playerActive.type === shardType ? '+20 AP' : '+10 AP';
+      addBattleLog(`⚡ Attached ${shardType} Shard to ${battleState.playerActive.name} (${boost} power-up)!`);
+      playFlipSound('Uncommon');
+      renderBattleUI();
+    }
+
     function startNewBattle(showMsg = true) {
       const ownedCards = Object.values(appState.collection)
         .filter(e => e && e.count > 0)
@@ -2670,76 +2899,224 @@
         ? ownedCards
         : [starterBase, pick(stage1Pool), pick(stage1Pool), pick(stage1Pool)];
 
-      const squadSource = configuredTeam.length > 0 ? configuredTeam : fallbackPool;
-      const firstPick = squadSource[0] || starterBase;
-      const benchCandidates = squadSource.slice(1, 4);
-      const handCandidates = ROSTER.filter(c => c.stage === 'Stage 1' || c.stage === 'Stage 2').sort(() => Math.random() - 0.5).slice(0, 4);
-      const rivalCandidates = ROSTER.filter(c => c.stage === 'Stage 1' || c.stage === 'Stage 2').sort(() => Math.random() - 0.5).slice(0, 3);
+      const playerSquad = configuredTeam.length >= 2
+        ? [...configuredTeam, ...fallbackPool.slice(0, 2)].slice(0, 6)
+        : [starterBase, ...fallbackPool.filter(c => c.id !== starterBase.id), ...stage1Pool].slice(0, 6);
 
-      battleState = {
-        matchNumber: (battleState.matchNumber || 0) + (showMsg ? 1 : 0),
-        turn: 1,
-        playerActive: makeBattleInstance(firstPick, 'p_act'),
-        playerBench: benchCandidates.map((c, idx) => makeBattleInstance(c, `p_bench_${idx}_${Date.now()}`)),
-        playerHand: handCandidates.map((c, idx) => makeBattleInstance(c, `p_hand_${idx}_${Date.now()}`)),
-        rivalActive: makeBattleInstance(rivalCandidates[0], 'r_act'),
-        rivalBench: rivalCandidates.slice(1, 3).map((c, idx) => makeBattleInstance(c, `r_bench_${idx}_${Date.now()}`)),
-        rivalPrizes: 3,
-        shardInventory: { Fire: 2, Water: 2, Ice: 2, Ground: 1, Poison: 1, Normal: 2, Flying: 1, Electric: 2, Dragon: 1 },
-        hasRetreatedThisTurn: false,
-        matchOver: false,
-        log: [`Match started! Moves cost 0 Shards—attach Element Shards for extra AP power!`],
-      };
+      const rivalPool = ROSTER.filter(c => c.stage !== 'Stage 3');
+      const rivalSquad = [pick(rivalPool), pick(rivalPool), pick(rivalPool)];
+
+      battleState.matchNumber = (battleState.matchNumber || 0) + 1;
+      battleState.turn = 1;
+      battleState.matchOver = false;
+      battleState.hasRetreatedThisTurn = false;
+      battleState.rivalPrizes = 3;
+      battleState.playerActive = makeBattleInstance(playerSquad[0], 'p_act');
+      battleState.playerPartner = battleState.isDoubleBattle ? makeBattleInstance(playerSquad[1] || playerSquad[0], 'p_part') : null;
+      battleState.playerBench = playerSquad.slice(battleState.isDoubleBattle ? 2 : 1, 4).map((c, i) => makeBattleInstance(c, `p_b_${i}`));
+      battleState.playerHand = playerSquad.slice(4, 7).map((c, i) => ({ ...c, uid: `p_h_${i}_${Date.now()}` }));
+      battleState.rivalActive = makeBattleInstance(rivalSquad[0], 'r_act');
+      battleState.rivalPartner = battleState.isDoubleBattle ? makeBattleInstance(rivalSquad[1] || rivalSquad[0], 'r_part') : null;
+      battleState.rivalBench = rivalSquad.slice(battleState.isDoubleBattle ? 2 : 1).map((c, i) => makeBattleInstance(c, `r_b_${i}`));
+      battleState.shardInventory = { Fire: 2, Water: 2, Ice: 2, Ground: 1, Poison: 1, Normal: 2, Flying: 1, Electric: 2, Dragon: 1, Solar: 2 };
+      battleState.log = [`Match #${battleState.matchNumber} started! Attack moves cost 0 Shards—attach Shards to boost AP!`];
 
       renderBattleUI();
-      const pSlot = document.getElementById('player-active-slot');
-      const rSlot = document.getElementById('rival-active-slot');
-      if (pSlot) {
-        pSlot.classList.remove('anim-entry-left');
-        void pSlot.offsetWidth;
-        pSlot.classList.add('anim-entry-left');
-      }
-      if (rSlot) {
-        rSlot.classList.remove('anim-entry-right');
-        void rSlot.offsetWidth;
-        rSlot.classList.add('anim-entry-right');
-      }
-      if (showMsg) showToast('Started a fresh Jorgemon Battle!');
+      if (showMsg) showToast('Started a fresh Jorgemon battle!');
     }
 
-    function addBattleLog(msg) {
-      battleState.log.unshift(msg);
-      if (battleState.log.length > 25) battleState.log.pop();
+    function toggleBattleFormat() {
+      battleState.isDoubleBattle = !battleState.isDoubleBattle;
+      startNewBattle(false);
+      playFlipSound('Rare Hollow');
+      showToast(battleState.isDoubleBattle ? 'Switched to 2v2 Double Battle!' : 'Switched to 1v1 Single Battle!');
     }
 
-    function attachShardToActive(shardType) {
-      if (battleState.matchOver || !battleState.playerActive) return;
-      const count = battleState.shardInventory[shardType] || 0;
-      if (count <= 0) {
-        showToast(`No ${shardType} Shards left!`, 'error');
+    function throwJorgeballInBattle() {
+      if (battleState.matchOver || !battleState.rivalActive) return;
+      const balls = Number(appState.jorgeballs) || 0;
+      if (balls <= 0) {
+        showToast('No Jorgeballs left! Buy more from Jorge in the Shop.', 'error');
         return;
       }
-      battleState.shardInventory[shardType] = count - 1;
-      battleState.playerActive.shards.push(shardType);
-      const isMatching = shardType === battleState.playerActive.type;
-      addBattleLog(`⚡ Attached ${shardType} Shard to ${battleState.playerActive.name} (${isMatching ? '+20 Matching AP' : '+10 Surge AP'})!`);
-      playFlipSound('Uncommon');
+      appState.jorgeballs = balls - 1;
+      const target = battleState.rivalActive;
+      const hpRatio = target.hp / Math.max(1, target.maxHp);
+      const catchChance = Math.min(0.95, Math.max(0.25, 0.85 - hpRatio * 0.45));
+      const caught = Math.random() < catchChance;
+
+      if (caught) {
+        const key = `${target.id}_Rare Hollow`;
+        if (!appState.collection[key]) {
+          appState.collection[key] = { card: { ...target, rarity: 'Rare Hollow' }, count: 1 };
+        } else {
+          appState.collection[key].count += 1;
+        }
+        if (!appState.battleTeam.includes(target.id) && appState.battleTeam.length < 4) {
+          appState.battleTeam.push(target.id);
+        }
+        saveState();
+        updateHeaderStats();
+        renderBinder();
+        renderTeamBuilder();
+        playFlipSound('Ultra Rare');
+        addBattleLog(`🔴 Threw a Jorgeball and CAUGHT ${target.name} (Lv. ${getCreatureLevel(target.id)})! Added to Binder!`);
+        showToast(`Caught ${target.name} with a Jorgeball!`);
+
+        if (battleState.rivalBench.length > 0) {
+          battleState.rivalActive = battleState.rivalBench.shift();
+        } else {
+          battleState.matchOver = true;
+          appState.money = (Number(appState.money) || 0) + 50;
+          saveState();
+          updateHeaderStats();
+        }
+      } else {
+        playFlipSound('Uncommon');
+        addBattleLog(`🔴 Threw a Jorgeball at ${target.name}, but it broke free!`);
+        showToast(`${target.name} broke free from the Jorgeball!`);
+        endPlayerTurn();
+        return;
+      }
+
+      saveState();
       renderBattleUI();
     }
+    function renderStoryMode() {
+      const chNumEl = document.getElementById('story-chapter-num');
+      const chTitleEl = document.getElementById('story-chapter-title');
+      const chDescEl = document.getElementById('story-chapter-desc');
+      const rosterGrid = document.getElementById('story-roster-grid');
+      const chaptersList = document.getElementById('story-chapters-list');
+      const logList = document.getElementById('story-log-list');
+      if (!rosterGrid) return;
 
-    function computeAttackDamage(attacker, defender, moveObj) {
-      let total = moveObj.ap || 30;
-      let shardBonus = 0;
-      (attacker.shards || []).forEach(s => {
-        shardBonus += (s === attacker.type || (s === 'Ice' && attacker.type === 'Water')) ? 20 : 10;
+      const currentCh = STORY_CHAPTERS.find(c => c.chapter === appState.storyChapter) || STORY_CHAPTERS[0];
+      if (chNumEl) chNumEl.textContent = String(currentCh.chapter);
+      if (chTitleEl) chTitleEl.textContent = currentCh.title;
+      if (chDescEl) chDescEl.textContent = `${currentCh.desc} (Rival: ${currentCh.rivalName} • Lv. ${currentCh.rivalLevel} • Reward: +$${currentCh.rewardCash})`;
+
+      const squadIds = Array.from(new Set([
+        ...(appState.starterId ? [appState.starterId] : []),
+        ...(appState.battleTeam || []),
+      ])).filter(Boolean);
+      const displayIds = squadIds.length ? squadIds : ['001', '004', '007'];
+
+      rosterGrid.innerHTML = displayIds.map(id => {
+        const card = ROSTER.find(c => c.id === id) || ROSTER[0];
+        const lv = getCreatureLevel(card.id);
+        const meta = TYPE_META[card.type] || TYPE_META.Normal;
+        const nextEvo = card.evolvesTo ? ROSTER.find(e => e.id === card.evolvesTo) : null;
+        const evoLv = card.stage === 'Stage 1' ? 16 : card.stage === 'Stage 2' ? 36 : null;
+
+        return `
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-3.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${meta.badge}">${meta.icon} ${card.type}</span>
+              <span class="font-display text-xs font-black text-amber-300">Lv. ${lv}/100</span>
+            </div>
+            <div class="mt-2 h-24 w-full overflow-hidden rounded-xl border border-white/10">
+              ${generateCreatureSVG({ ...card, rarity: 'Rare Hollow' })}
+            </div>
+            <div class="font-display mt-2 text-sm font-black text-white">${card.name}</div>
+            <div class="text-[10px] text-slate-400">
+              ${card.stage} • ${nextEvo && evoLv ? `Evolves @ Lv.${evoLv} → ${nextEvo.name}` : 'Max Stage'}
+            </div>
+            <button type="button" onclick="selectStarterCreature('${card.id}', false); renderStoryMode();"
+              class="mt-2.5 w-full rounded-lg border border-emerald-500/40 bg-emerald-950/40 py-1 text-[10px] font-extrabold text-emerald-200 hover:bg-emerald-900/60">
+              ${appState.starterId === card.id ? '★ Active Starter' : 'Set as Starter'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      if (chaptersList) {
+        chaptersList.innerHTML = STORY_CHAPTERS.map(ch => {
+          const active = ch.chapter === appState.storyChapter;
+          return `
+            <button type="button" onclick="appState.storyChapter = ${ch.chapter}; saveState(); renderStoryMode();"
+              class="w-full rounded-xl border p-2.5 text-left transition ${
+                active ? 'border-amber-400 bg-amber-950/35' : 'border-slate-800 bg-slate-900/75 hover:border-slate-600'
+              }">
+              <div class="flex items-center justify-between text-xs font-black text-white">
+                <span>Ch. ${ch.chapter}: ${ch.title}</span>
+                <span class="text-emerald-300">+$${ch.rewardCash}</span>
+              </div>
+              <div class="mt-0.5 text-[10px] text-slate-400">Rival: ${ch.rivalName} (Lv. ${ch.rivalLevel})</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (logList) {
+        logList.innerHTML = storyLog.map(item => `<div class="rounded-lg bg-slate-900/80 px-2.5 py-1.5">${item}</div>`).join('');
+      }
+    }
+
+    function trainStorySquad() {
+      if (!appState.starterId) {
+        openStarterPickerModal(false, 'story');
+        return;
+      }
+      const res = grantXPToSquad(150);
+      saveState();
+      updateHeaderStats();
+      renderTeamBuilder();
+      renderBinder();
+      storyLog.unshift(`🏋️ Trained squad (+${res.levelsGained} Lv., max Lv. 100)!`);
+      if (res.evolutions.length) {
+        res.evolutions.forEach(ev => {
+          storyLog.unshift(`🧬 LEVEL EVOLUTION! ${ev.from.name} evolved into ${ev.to.name} at Lv. ${ev.level}!`);
+          showToast(`🧬 ${ev.from.name} evolved into ${ev.to.name}!`);
+        });
+      } else {
+        playFlipSound('Uncommon');
+        showToast(`Squad gained +${res.levelsGained} Levels!`);
+      }
+      if (storyLog.length > 20) storyLog.pop();
+      renderStoryMode();
+    }
+
+    function fightStoryTrainer() {
+      if (!appState.starterId) {
+        openStarterPickerModal(false, 'story');
+        return;
+      }
+      const ch = STORY_CHAPTERS.find(c => c.chapter === appState.storyChapter) || STORY_CHAPTERS[0];
+      const rival = ROSTER.find(c => c.id === ch.rivalId) || ROSTER[3];
+      const starter = ROSTER.find(c => c.id === appState.starterId) || ROSTER[0];
+
+      const playerLv = getCreatureLevel(starter.id);
+      const playerPower = starter.hp + playerLv * 6 + Math.max(...(starter.moves || [{ ap: 40 }]).map(m => m.ap));
+      const rivalPower = rival.hp + ch.rivalLevel * 4 + Math.max(...(rival.moves || [{ ap: 40 }]).map(m => m.ap));
+      const won = playerPower >= rivalPower * 0.72 || playerLv >= ch.rivalLevel;
+
+      const xpGain = won ? 250 : 100;
+      const res = grantXPToSquad(xpGain);
+
+      if (won) {
+        appState.money = (Number(appState.money) || 0) + ch.rewardCash;
+        if (appState.storyChapter < STORY_CHAPTERS.length) {
+          appState.storyChapter += 1;
+        }
+        storyLog.unshift(`⚔️ Won Ch. ${ch.chapter} vs ${ch.rivalName} (${rival.name} Lv.${ch.rivalLevel})! +$${ch.rewardCash} & +${res.levelsGained} Lv.!`);
+        showToast(`Won Ch. ${ch.chapter} (+$${ch.rewardCash}, +${res.levelsGained} Lv.)!`);
+      } else {
+        storyLog.unshift(`💫 ${ch.rivalName}'s ${rival.name} (Lv.${ch.rivalLevel}) edged out ${starter.name} (Lv.${playerLv}), but you still gained +${res.levelsGained} Lv.! Train up and retry!`);
+        showToast(`Tough fight! Gained +${res.levelsGained} Lv.—train or use Choose Starter and retry!`, 'error');
+      }
+
+      res.evolutions.forEach(ev => {
+        storyLog.unshift(`🧬 LEVEL EVOLUTION! ${ev.from.name} evolved into ${ev.to.name} at Lv. ${ev.level}!`);
+        showToast(`🧬 ${ev.from.name} evolved into ${ev.to.name}!`);
       });
-      total += shardBonus;
 
-      const dMeta = TYPE_META[defender.type] || TYPE_META.Normal;
-      const weaknessHit = dMeta.weakness === attacker.type;
-      if (weaknessHit) total += 30;
-
-      return { total, shardBonus, weaknessHit };
+      saveState();
+      updateHeaderStats();
+      renderTeamBuilder();
+      renderBinder();
+      if (storyLog.length > 20) storyLog.pop();
+      renderStoryMode();
     }
 
     function performPlayerMove(moveIndex) {
@@ -2972,12 +3349,36 @@
       const pHandGrid = document.getElementById('player-hand-grid');
       const logList = document.getElementById('battle-log-list');
       const retreatBtn = document.getElementById('btn-retreat-active');
+      const fmtBtn = document.getElementById('btn-battle-format-toggle');
+      const ballCntEl = document.getElementById('battle-jorgeball-count');
 
-      if (titleEl) titleEl.textContent = `Arena Match #${battleState.matchNumber} • Turn ${battleState.turn}`;
+      if (titleEl) titleEl.textContent = `Arena Match #${battleState.matchNumber} • Turn ${battleState.turn} (${battleState.isDoubleBattle ? '2v2 Double' : '1v1 Single'})`;
       if (prizesEl) prizesEl.textContent = String(battleState.rivalPrizes);
       if (rBenchSum) rBenchSum.textContent = `Rival Bench: ${battleState.rivalBench.length} ready`;
-      if (rSlot) rSlot.innerHTML = renderFighterCardBox(battleState.rivalActive, true);
-      if (pSlot) pSlot.innerHTML = renderFighterCardBox(battleState.playerActive, false);
+      if (fmtBtn) fmtBtn.textContent = battleState.isDoubleBattle ? '⚔️ Format: 2v2 Double' : '⚔️ Format: 1v1 Single';
+      if (ballCntEl) ballCntEl.textContent = String(appState.jorgeballs || 0);
+
+      if (rSlot) {
+        if (battleState.isDoubleBattle && battleState.rivalPartner) {
+          rSlot.innerHTML = `
+            <div class="md:col-span-6 grid grid-cols-1 gap-3 rounded-xl border border-rose-500/20 bg-slate-900/50 p-3">${renderFighterCardBox(battleState.rivalActive, true)}</div>
+            <div class="md:col-span-6 grid grid-cols-1 gap-3 rounded-xl border border-rose-500/20 bg-slate-900/50 p-3">${renderFighterCardBox(battleState.rivalPartner, true)}</div>
+          `;
+        } else {
+          rSlot.innerHTML = renderFighterCardBox(battleState.rivalActive, true);
+        }
+      }
+
+      if (pSlot) {
+        if (battleState.isDoubleBattle && battleState.playerPartner) {
+          pSlot.innerHTML = `
+            <div class="md:col-span-6 grid grid-cols-1 gap-3 rounded-xl border border-indigo-500/25 bg-slate-900/50 p-3">${renderFighterCardBox(battleState.playerActive, false)}</div>
+            <div class="md:col-span-6 grid grid-cols-1 gap-3 rounded-xl border border-indigo-500/25 bg-slate-900/50 p-3">${renderFighterCardBox(battleState.playerPartner, false)}</div>
+          `;
+        } else {
+          pSlot.innerHTML = renderFighterCardBox(battleState.playerActive, false);
+        }
+      }
       if (retreatBtn) retreatBtn.disabled = battleState.matchOver || battleState.hasRetreatedThisTurn || battleState.playerBench.length === 0;
 
       if (shardDock) {
