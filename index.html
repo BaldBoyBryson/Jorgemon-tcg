@@ -757,7 +757,7 @@
         <div>
           <h2 class="font-display text-2xl font-black text-white">Jorgedex Entry &amp; Collector Binder</h2>
           <p class="text-sm text-slate-400">
-            Click any Jorgemon to read its Jorgedex entry, lore, habitat &amp; moves • Total Copies Owned: <span id="binder-total-copies" class="font-bold text-amber-300">0</span>
+            Owned Jorgemon in full color • Unowned Jorgemon greyed out • Click any entry to read lore &amp; moves • Total Copies Owned: <span id="binder-total-copies" class="font-bold text-amber-300">0</span>
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
@@ -2779,35 +2779,102 @@
       const typeFilter = document.getElementById('binder-type-filter')?.value || 'ALL';
       const rarityFilter = document.getElementById('binder-rarity-filter')?.value || 'ALL';
 
-      const items = Object.entries(appState.collection)
-        .filter(([, entry]) => entry && entry.count > 0 && entry.card)
-        .filter(([, entry]) => {
-          const c = entry.card;
+      // Group owned entries by Jorgemon ID so we know which ones are collected vs. unowned
+      const ownedByCreatureId = new Map();
+      Object.entries(appState.collection || {}).forEach(([key, entry]) => {
+        if (!entry || entry.count <= 0 || !entry.card) return;
+        const c = entry.card;
+        const existing = ownedByCreatureId.get(c.id);
+        if (!existing) {
+          ownedByCreatureId.set(c.id, {
+            card: c,
+            primaryKey: key,
+            totalCount: entry.count,
+          });
+        } else {
+          existing.totalCount += entry.count;
+          const curRank = Object.keys(RARITY_META).indexOf(existing.card.rarity || 'Common');
+          const nextRank = Object.keys(RARITY_META).indexOf(c.rarity || 'Common');
+          if (nextRank > curRank) {
+            existing.card = c;
+            existing.primaryKey = key;
+          }
+        }
+      });
+
+      const items = ROSTER
+        .map(baseCard => {
+          const ownedInfo = ownedByCreatureId.get(baseCard.id);
+          return {
+            isOwned: Boolean(ownedInfo),
+            card: ownedInfo ? ownedInfo.card : { ...baseCard, rarity: 'Common' },
+            primaryKey: ownedInfo ? ownedInfo.primaryKey : null,
+            totalCount: ownedInfo ? ownedInfo.totalCount : 0,
+          };
+        })
+        .filter(item => {
+          const c = item.card;
           if (typeFilter !== 'ALL' && c.type !== typeFilter) return false;
-          if (rarityFilter !== 'ALL' && (c.rarity || 'Common') !== rarityFilter) return false;
+          if (rarityFilter !== 'ALL' && (item.isOwned ? (c.rarity || 'Common') !== rarityFilter : rarityFilter !== 'Common')) return false;
           if (!q) return true;
           const moveMatch = (c.moves || []).some(m => m.name.toLowerCase().includes(q));
-          return c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || moveMatch;
+          return c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || c.id.includes(q) || moveMatch;
         });
 
       if (!items.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center text-sm text-slate-400">No matching cards in your Jorgedex yet. Open packs or complete the tutorial!</div>`;
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center text-sm text-slate-400">No matching Jorgemon entries found for your current filter.</div>`;
         return;
       }
 
-      grid.innerHTML = items.map(([key, entry]) => {
-        const c = entry.card;
+      grid.innerHTML = items.map(item => {
+        const c = item.card;
+        const isOwned = item.isOwned;
         const meta = TYPE_META[c.type] || TYPE_META.Normal;
         const rMeta = RARITY_META[c.rarity] || RARITY_META.Common;
         const sellVal = rMeta.sellValue || 15;
         const dex = getJorgedexEntry(c);
+        const safeCardJson = JSON.stringify(c).replace(/'/g, "&#39;");
+
+        if (!isOwned) {
+          return `
+            <div onclick='openInspectModal(${safeCardJson})'
+              class="flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-800/90 bg-slate-950/75 p-3.5 opacity-60 grayscale contrast-75 shadow-md transition hover:opacity-80 hover:border-slate-600">
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-extrabold text-slate-400 ring-1 ring-slate-700">${meta.icon} ${c.type}</span>
+                  <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-black text-slate-400 uppercase">Greyed • Uncaught</span>
+                </div>
+                <div class="mt-2.5 h-28 w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+                  ${generateCreatureSVG(c)}
+                </div>
+                <div class="font-display mt-2 flex items-center justify-between gap-1 text-base font-black text-slate-300">
+                  <span>${c.name}</span>
+                  <span class="text-[11px] text-slate-500">#${c.id}</span>
+                </div>
+                <div class="text-[11px] text-slate-500">${c.stage} • ${c.hp} HP • ${dex.habitat}</div>
+                <p class="mt-1.5 line-clamp-2 text-[11px] italic leading-snug text-slate-400">“${dex.lore}”</p>
+              </div>
+              <div onclick="event.stopPropagation()" class="mt-3 flex items-center gap-2">
+                <button type="button" onclick='openInspectModal(${safeCardJson})'
+                  class="flex-1 rounded-xl border border-slate-700 bg-slate-900 py-1.5 text-xs font-extrabold text-slate-300 transition hover:bg-slate-800">
+                  📖 View Dex Lore
+                </button>
+                <button type="button" onclick="switchTab('open')"
+                  class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-slate-800 hover:text-slate-200">
+                  Pull Pack
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
         return `
-          <div onclick='openInspectModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'
+          <div onclick='openInspectModal(${safeCardJson})'
             class="flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 shadow-lg transition hover:border-amber-400/60 hover:bg-slate-900">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${meta.badge}">${meta.icon} ${c.type}</span>
-                <span class="text-[10px] font-black text-amber-300">x${entry.count} • ${c.rarity || 'Common'}</span>
+                <span class="text-[10px] font-black text-amber-300">x${item.totalCount} • ${c.rarity || 'Common'}</span>
               </div>
               <div class="mt-2.5 h-28 w-full overflow-hidden rounded-xl border border-white/10">
                 ${generateCreatureSVG(c)}
@@ -2820,14 +2887,16 @@
               <p class="mt-1.5 line-clamp-2 text-[11px] italic leading-snug text-amber-100/90">“${dex.lore}”</p>
             </div>
             <div onclick="event.stopPropagation()" class="mt-3 flex items-center gap-2">
-              <button type="button" onclick='openInspectModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'
+              <button type="button" onclick='openInspectModal(${safeCardJson})'
                 class="flex-1 rounded-xl bg-amber-500/20 py-1.5 text-xs font-extrabold text-amber-200 ring-1 ring-amber-400/40 transition hover:bg-amber-500/30">
                 📖 Jorgedex Info
               </button>
-              <button type="button" onclick="sellSingleCard('${key}')"
-                class="rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-3 py-1.5 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-900/60">
-                Sell +$${sellVal}
-              </button>
+              ${item.primaryKey ? `
+                <button type="button" onclick="sellSingleCard('${item.primaryKey}')"
+                  class="rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-3 py-1.5 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-900/60">
+                  Sell +$${sellVal}
+                </button>
+              ` : ''}
             </div>
           </div>
         `;
