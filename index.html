@@ -1592,47 +1592,190 @@
     }
 
     // ==================== ARTWORK & CARD RENDERING ====================
+    function buildCreatureAnatomySVG(card, primary, secondary, highlight) {
+      const id = card.id;
+      const bodyGradId = `body_${id}_${card.rarity.replace(/\W+/g, '_')}`;
+      const wingGradId = `wing_${id}_${card.rarity.replace(/\W+/g, '_')}`;
+
+      const defs = `
+        <linearGradient id="${bodyGradId}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${highlight}" />
+          <stop offset="48%" stop-color="${primary}" />
+          <stop offset="100%" stop-color="#090d16" stop-opacity="0.95" />
+        </linearGradient>
+        <linearGradient id="${wingGradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${secondary}" stop-opacity="0.92" />
+          <stop offset="100%" stop-color="${primary}" stop-opacity="0.35" />
+        </linearGradient>
+      `;
+
+      // Unique creature silhouettes per Jorgemon ID
+      switch (id) {
+        case '001': // Cindermutt (fire hound pup)
+          return `${defs}
+            <path d="M76 112 Q62 118 58 104 Q72 96 84 102 Z" fill="url(#${wingGradId})" />
+            <path d="M60 104 Q44 82 62 66 Q72 80 65 98 Z" fill="${highlight}" />
+            <ellipse cx="116" cy="102" rx="34" ry="22" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2" />
+            <path d="M92 116 L88 134 M104 118 L102 135 M132 116 L136 134 M142 114 L148 132" stroke="${secondary}" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M138 84 Q158 72 164 88 Q154 102 138 98 Z" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2" />
+            <polygon points="142,74 134,54 150,70" fill="${highlight}" />
+            <polygon points="152,74 160,54 159,74" fill="${highlight}" />
+            <circle cx="155" cy="85" r="4" fill="#fffbeb" />
+            <circle cx="156" cy="85" r="2" fill="#090d16" />
+          `;
+        case '002': // Pyrofang (armored fire wolf)
+          return `${defs}
+            <path d="M74 106 Q46 84 56 58 Q74 74 82 96 Z" fill="${highlight}" />
+            <polygon points="88,92 112,68 144,74 154,98 128,116 92,114" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.2" />
+            <polygon points="102,74 110,46 122,70 132,48 138,74" fill="${highlight}" stroke="${secondary}" stroke-width="1.5" />
+            <polygon points="142,76 172,72 174,92 152,98" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2" />
+            <polygon points="148,76 140,52 156,72" fill="${secondary}" />
+            <polygon points="164,96 173,104 158,101" fill="#fffbeb" />
+            <circle cx="161" cy="82" r="3.6" fill="#fef08a" />
+            <path d="M98 114 L92 136 M116 115 L114 136 M136 114 L142 136" stroke="${secondary}" stroke-width="6" stroke-linecap="round" />
+          `;
+        case '003': // Ignisceros (3-horned obsidian fire rhino)
+          return `${defs}
+            <path d="M58 106 L82 76 L136 72 L166 92 L156 120 L74 122 Z" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.5" />
+            <path d="M84 82 L106 76 L98 96 L80 100 Z" fill="${highlight}" opacity="0.85" />
+            <path d="M112 76 L134 74 L126 94 L106 94 Z" fill="${highlight}" opacity="0.85" />
+            <polygon points="164,88 198,64 176,96" fill="${secondary}" />
+            <polygon points="154,78 176,52 162,82" fill="${highlight}" />
+            <polygon points="142,74 154,48 150,76" fill="${secondary}" />
+            <path d="M82 120 L78 138 M104 121 L102 138 M134 120 L138 138 M152 118 L158 136" stroke="${highlight}" stroke-width="7.5" stroke-linecap="round" />
+            <circle cx="164" cy="88" r="3.5" fill="#fef08a" />
+          `;
+        case '004': // Droplette (agile water otter)
+          return `${defs}
+            <path d="M74 108 Q44 114 42 94 Q58 86 76 98 Z" fill="url(#${wingGradId})" stroke="${secondary}" stroke-width="1.8" />
+            <ellipse cx="114" cy="100" rx="32" ry="20" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2" />
+            <circle cx="144" cy="82" r="17" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2" />
+            <ellipse cx="132" cy="70" rx="11" ry="5" transform="rotate(-25 132 70)" fill="${highlight}" />
+            <ellipse cx="156" cy="70" rx="11" ry="5" transform="rotate(25 156 70)" fill="${highlight}" />
+            <circle cx="150" cy="80" r="3.8" fill="#090d16" />
+            <circle cx="151" cy="79" r="1.5" fill="#ffffff" />
+          `;
+        case '005': // Brinecrab (armored sea crab)
+          return `${defs}
+            <ellipse cx="120" cy="102" rx="36" ry="22" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.2" />
+            <path d="M88 94 Q56 72 64 52 Q82 54 88 74 Q78 68 74 76 Q86 80 94 88 Z" fill="${highlight}" stroke="${secondary}" stroke-width="1.8" />
+            <path d="M152 94 Q184 72 176 52 Q158 54 152 74 Q162 68 166 76 Q154 80 146 88 Z" fill="${highlight}" stroke="${secondary}" stroke-width="1.8" />
+            <circle cx="110" cy="80" r="4" fill="#e0f2fe" />
+            <circle cx="130" cy="80" r="4" fill="#e0f2fe" />
+            <path d="M88 118 L72 134 M102 122 L94 137 M138 122 L146 137 M152 118 L168 134" stroke="${secondary}" stroke-width="4.5" stroke-linecap="round" />
+          `;
+        case '006': // Abyssalord (deep sea dragon leviathan)
+          return `${defs}
+            <path d="M44 116 Q82 88 124 96 T202 68 Q174 108 128 112 Q84 116 44 116 Z" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.4" />
+            <path d="M86 92 Q74 44 112 36 Q106 66 118 88 Z" fill="url(#${wingGradId})" stroke="${highlight}" stroke-width="1.8" />
+            <path d="M122 92 Q126 36 164 42 Q144 68 144 92 Z" fill="url(#${wingGradId})" stroke="${highlight}" stroke-width="1.8" />
+            <path d="M168 78 L198 66 L184 90 L166 90 Z" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2" />
+            <circle cx="182" cy="78" r="4" fill="#67e8f9" />
+            <circle cx="102" cy="100" r="4.5" fill="#22d3ee" opacity="0.9" />
+            <circle cx="132" cy="102" r="4.5" fill="#22d3ee" opacity="0.9" />
+          `;
+        case '007': // Pebblit (stone armadillo)
+        case '008': // Cragodon (horned stone dino)
+        case '009': // Tectonox (mountain colossus)
+          return `${defs}
+            <polygon points="56,124 78,66 116,44 156,64 184,124" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.5" />
+            <polygon points="104,54 116,28 128,54" fill="${highlight}" />
+            <polygon points="82,76 92,54 102,76" fill="${secondary}" />
+            <polygon points="138,76 148,54 158,76" fill="${secondary}" />
+            <line x1="88" y1="84" x2="112" y2="104" stroke="${highlight}" stroke-width="3" />
+            <line x1="152" y1="82" x2="128" y2="102" stroke="${highlight}" stroke-width="3" />
+            <circle cx="110" cy="84" r="4" fill="#fef08a" />
+            <circle cx="134" cy="84" r="4" fill="#fef08a" />
+          `;
+        case '016': // Zephyrbird
+        case '017': // Galehawk
+        case '018': // Tempestroc (storm eagle roc)
+          return `${defs}
+            <path d="M120 82 L24 38 L52 84 L20 96 L96 102 Z" fill="url(#${wingGradId})" stroke="${secondary}" stroke-width="2" />
+            <path d="M120 82 L216 38 L188 84 L220 96 L144 102 Z" fill="url(#${wingGradId})" stroke="${secondary}" stroke-width="2" />
+            <ellipse cx="120" cy="96" rx="22" ry="26" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.2" />
+            <circle cx="120" cy="64" r="14" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2" />
+            <polygon points="115,66 125,66 120,80" fill="#fde047" />
+            <polygon points="112,52 120,34 128,52" fill="${highlight}" />
+            <circle cx="115" cy="61" r="3" fill="#ffffff" />
+            <circle cx="125" cy="61" r="3" fill="#ffffff" />
+          `;
+        case '022': // Wyrmlet
+        case '023': // Drakonis
+        case '024': // Astragon (cosmic prism dragon)
+          return `${defs}
+            <path d="M110 88 L30 34 L62 84 L38 106 L102 104 Z" fill="url(#${wingGradId})" stroke="${secondary}" stroke-width="2" />
+            <path d="M130 88 L210 34 L178 84 L202 106 L138 104 Z" fill="url(#${wingGradId})" stroke="${secondary}" stroke-width="2" />
+            <path d="M64 124 Q102 102 120 94 Q138 102 174 122" fill="none" stroke="url(#${bodyGradId})" stroke-width="14" stroke-linecap="round" />
+            <polygon points="120,44 138,68 120,92 102,68" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.4" />
+            <polygon points="108,52 92,26 116,46" fill="${highlight}" />
+            <polygon points="132,52 148,26 124,46" fill="${highlight}" />
+            <circle cx="120" cy="66" r="5" fill="#ffffff" />
+          `;
+        default: // Poison, Normal, Electric beasts
+          return `${defs}
+            <path d="M68 108 Q44 86 58 62 Q74 78 78 98 Z" fill="url(#${wingGradId})" stroke="${secondary}" stroke-width="1.8" />
+            <ellipse cx="116" cy="100" rx="34" ry="22" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.2" />
+            <circle cx="146" cy="76" r="19" fill="url(#${bodyGradId})" stroke="${secondary}" stroke-width="2.2" />
+            <polygon points="134,60 124,34 142,54" fill="${highlight}" />
+            <polygon points="154,60 166,34 162,58" fill="${highlight}" />
+            <circle cx="152" cy="74" r="4.2" fill="#090d16" />
+            <circle cx="153.5" cy="72.5" r="1.7" fill="#ffffff" />
+            <path d="M96 116 L90 136 M116 118 L114 136 M136 116 L142 136" stroke="${secondary}" stroke-width="6" stroke-linecap="round" />
+          `;
+      }
+    }
+
     function generateCreatureSVG(card) {
       const meta = TYPE_META[card.type] || TYPE_META.Normal;
       const isShiny = card.rarity === 'Shiny';
       const isPrismatic = card.rarity === 'Prismatic Legendary';
-      const primary = isShiny ? '#2dd4bf' : isPrismatic ? '#f472b6' : meta.svgAccent;
+      const primary = isShiny ? '#14b8a6' : isPrismatic ? '#ec4899' : meta.svgAccent;
       const secondary = isShiny ? '#fde047' : isPrismatic ? '#38bdf8' : '#f8fafc';
-      const num = parseInt(card.id, 10) || 1;
-      const hasWings = card.type === 'Flying' || card.type === 'Dragon' || num % 5 === 0;
-      const hasHorns = card.type === 'Fire' || card.type === 'Ground' || card.type === 'Electric' || num % 3 === 0;
+      const highlight = isShiny ? '#99f6e4' : isPrismatic ? '#f9a8d4' : '#ffffff';
+      const uid = `${card.id}_${card.rarity.replace(/\W+/g, '_')}`;
 
       return `
         <svg viewBox="0 0 240 150" class="h-full w-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="sky_${card.id}_${card.rarity.replace(/\s+/g,'_')}" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="sky_${uid}" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="${meta.svgSky}" />
-              <stop offset="100%" stop-color="#090d16" />
+              <stop offset="55%" stop-color="#111827" />
+              <stop offset="100%" stop-color="#050811" />
             </linearGradient>
-            <radialGradient id="aura_${card.id}_${card.rarity.replace(/\s+/g,'_')}" cx="50%" cy="55%" r="48%">
-              <stop offset="0%" stop-color="${primary}" stop-opacity="0.55" />
+            <radialGradient id="aura_${uid}" cx="52%" cy="56%" r="52%">
+              <stop offset="0%" stop-color="${primary}" stop-opacity="0.72" />
+              <stop offset="60%" stop-color="${secondary}" stop-opacity="0.18" />
               <stop offset="100%" stop-color="${primary}" stop-opacity="0" />
             </radialGradient>
+            <linearGradient id="ground_${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${meta.svgGround}" />
+              <stop offset="100%" stop-color="#04070d" />
+            </linearGradient>
           </defs>
-          <rect width="240" height="150" fill="url(#sky_${card.id}_${card.rarity.replace(/\s+/g,'_')})" />
-          <ellipse cx="120" cy="84" rx="86" ry="52" fill="url(#aura_${card.id}_${card.rarity.replace(/\s+/g,'_')})" />
-          <path d="M0 118 Q60 100 120 116 T240 112 L240 150 L0 150 Z" fill="${meta.svgGround}" />
-          ${hasWings ? `
-            <path d="M95 76 L32 34 L54 78 L26 84 L86 96 Z" fill="${primary}" opacity="0.82" />
-            <path d="M145 76 L208 34 L186 78 L214 84 L154 96 Z" fill="${primary}" opacity="0.82" />
-          ` : ''}
-          <ellipse cx="120" cy="92" rx="34" ry="26" fill="${primary}" stroke="${secondary}" stroke-width="2.2" />
-          <circle cx="144" cy="70" r="20" fill="${primary}" stroke="${secondary}" stroke-width="2.2" />
-          ${hasHorns ? `
-            <polygon points="136,52 128,24 145,48" fill="${secondary}" />
-            <polygon points="150,52 158,26 157,52" fill="${secondary}" />
-          ` : `
-            <polygon points="134,54 126,34 143,50" fill="${secondary}" />
-          `}
-          <circle cx="151" cy="67" r="4.5" fill="#090d16" />
-          <circle cx="152.5" cy="65.5" r="1.7" fill="#ffffff" />
-          <path d="M88 94 Q64 78 74 56" fill="none" stroke="${primary}" stroke-width="6" stroke-linecap="round" />
-          <circle cx="74" cy="55" r="7" fill="${secondary}" opacity="0.9" />
+
+          <!-- Painted Atmospheric Backdrop -->
+          <rect width="240" height="150" fill="url(#sky_${uid})" />
+          <circle cx="188" cy="36" r="26" fill="${highlight}" opacity="0.12" />
+          <ellipse cx="122" cy="84" rx="96" ry="56" fill="url(#aura_${uid})" />
+
+          <!-- Ambient Particles / Rays -->
+          <line x1="20" y1="10" x2="95" y2="140" stroke="${secondary}" stroke-width="1.2" opacity="0.12" />
+          <line x1="145" y1="0" x2="225" y2="125" stroke="${highlight}" stroke-width="1.2" opacity="0.12" />
+          <circle cx="42" cy="34" r="2.2" fill="${secondary}" opacity="0.7" />
+          <circle cx="196" cy="48" r="2.6" fill="${highlight}" opacity="0.75" />
+          <circle cx="68" cy="64" r="1.8" fill="#ffffff" opacity="0.65" />
+          <circle cx="174" cy="108" r="2" fill="${secondary}" opacity="0.65" />
+
+          <!-- Terrain & Shadow -->
+          <path d="M0 116 Q64 102 124 115 T240 108 L240 150 L0 150 Z" fill="url(#ground_${uid})" />
+          <ellipse cx="122" cy="126" rx="56" ry="9" fill="#000000" opacity="0.55" />
+
+          <!-- Creature Anatomy -->
+          ${buildCreatureAnatomySVG(card, primary, secondary, highlight)}
+
+          <!-- Rim Light & Vignette -->
+          <rect x="0" y="0" width="240" height="150" fill="none" stroke="${secondary}" stroke-width="1" opacity="0.18" />
         </svg>
       `;
     }
