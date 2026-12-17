@@ -1,0 +1,3326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jorgemon TCG — Series 1: Evolution (Playable Game & Pack Opener)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Outfit', 'Inter', sans-serif;
+    }
+
+    @keyframes pulseFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
+    }
+    .loader-orb {
+      animation: pulseFloat 2.2s ease-in-out infinite;
+    }
+
+    #loading-screen {
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #loading-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @keyframes helperBounce {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .helper-mascot {
+      animation: helperBounce 2.6s ease-in-out infinite;
+    }
+
+    @keyframes clashShakeLeft {
+      0%, 100% { transform: translateX(0) rotate(-3deg); }
+      45% { transform: translateX(22px) rotate(4deg) scale(1.05); }
+      65% { transform: translateX(-6px) rotate(-4deg); }
+    }
+    @keyframes clashShakeRight {
+      0%, 100% { transform: translateX(0) rotate(3deg); }
+      45% { transform: translateX(-22px) rotate(-4deg) scale(1.05); }
+      65% { transform: translateX(6px) rotate(4deg); }
+    }
+    @keyframes impactFlash {
+      0%, 38% { opacity: 0; transform: scale(0.5); }
+      48% { opacity: 1; transform: scale(1.25); }
+      100% { opacity: 0; transform: scale(1.7); }
+    }
+    .battle-fighter-left {
+      animation: clashShakeLeft 2.4s ease-in-out infinite;
+    }
+    .battle-fighter-right {
+      animation: clashShakeRight 2.4s ease-in-out infinite;
+    }
+    .battle-spark-burst {
+      animation: impactFlash 2.4s ease-in-out infinite;
+    }
+
+    @keyframes attackLunge {
+      0% { transform: translateX(0) scale(1); }
+      40% { transform: translateX(28px) scale(1.06); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    .attack-lunge {
+      animation: attackLunge 0.36s ease;
+    }
+
+    /* Card Sleeve Frames */
+    .sleeve-silver {
+      box-shadow: 0 0 0 3px rgba(203, 213, 225, 0.75), 0 14px 28px -6px rgba(15, 23, 42, 0.85);
+    }
+    .sleeve-gold {
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.9), 0 0 24px rgba(251, 191, 36, 0.35), 0 14px 28px -6px rgba(15, 23, 42, 0.9);
+    }
+    .sleeve-prism {
+      box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.92), 0 0 26px rgba(56, 189, 248, 0.4), 0 14px 28px -6px rgba(15, 23, 42, 0.9);
+    }
+
+    /* Playmat & Studio Background Themes */
+    .playmat-caldera {
+      background: radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.24), rgba(15, 23, 42, 0.78) 72%);
+      border-color: rgba(251, 146, 60, 0.45) !important;
+    }
+    .playmat-prism {
+      background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.26), rgba(15, 23, 42, 0.8) 72%);
+      border-color: rgba(192, 132, 252, 0.5) !important;
+    }
+    body.bg-theme-midnight {
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #090d16 55%, #030712 100%);
+    }
+    body.bg-theme-volcano {
+      background: radial-gradient(circle at 50% 0%, #7c2d12 0%, #1c0a05 58%, #070302 100%);
+    }
+    body.bg-theme-nebula {
+      background: radial-gradient(circle at 50% 0%, #581c87 0%, #19092b 55%, #06020d 100%);
+    }
+    body.bg-theme-ocean {
+      background: radial-gradient(circle at 50% 0%, #075985 0%, #041e32 58%, #020b14 100%);
+    }
+
+    /* Booster Pack Visuals */
+    .booster-pack {
+      position: relative;
+      width: 215px;
+      height: 325px;
+      border-radius: 18px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+      box-shadow: 0 22px 45px -10px rgba(0, 0, 0, 0.75);
+    }
+    .booster-pack:hover {
+      transform: translateY(-10px) scale(1.03);
+    }
+    .booster-pack.pack-ripped {
+      transform: translateY(-28px) scale(1.07) rotate(-2deg);
+      opacity: 0;
+      transition: transform 0.38s ease, opacity 0.38s ease;
+    }
+    .pack-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(125deg, transparent 25%, rgba(255,255,255,0.28) 45%, rgba(255,255,255,0.05) 55%, transparent 75%);
+      pointer-events: none;
+    }
+
+    /* Trading Card Styling */
+    .jorge-card {
+      position: relative;
+      width: 256px;
+      height: 376px;
+      border-radius: 15px;
+      padding: 8px;
+      background: linear-gradient(145deg, #cbd5e1 0%, #94a3b8 45%, #e2e8f0 70%, #64748b 100%);
+      box-shadow: 0 18px 35px -8px rgba(0, 0, 0, 0.72);
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+      transform-style: preserve-3d;
+      user-select: none;
+    }
+    .jorge-card.rarity-hollow {
+      background: linear-gradient(135deg, #60a5fa, #c084fc, #f472b6, #34d399, #60a5fa);
+      background-size: 260% 260%;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.45), 0 18px 35px -8px rgba(0, 0, 0, 0.78);
+    }
+    .jorge-card.rarity-ultra {
+      background: linear-gradient(135deg, #fde047, #f59e0b, #ec4899, #38bdf8, #fde047);
+      background-size: 280% 280%;
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.55), 0 18px 38px -8px rgba(0, 0, 0, 0.85);
+    }
+    .jorge-card.rarity-shiny {
+      background: linear-gradient(135deg, #2dd4bf, #818cf8, #f472b6, #fde047, #2dd4bf);
+      background-size: 300% 300%;
+      box-shadow: 0 0 32px rgba(45, 212, 191, 0.6), 0 18px 38px -8px rgba(0, 0, 0, 0.85);
+    }
+    .jorge-card.rarity-prismatic {
+      background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #5f27cd, #ff6b6b);
+      background-size: 340% 340%;
+      box-shadow: 0 0 38px rgba(244, 114, 182, 0.72), 0 20px 42px -8px rgba(0, 0, 0, 0.9);
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+    }
+
+    .holo-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(244, 114, 182, 0.24) 24%,
+        rgba(56, 189, 248, 0.22) 45%,
+        transparent 70%
+      );
+      mix-blend-mode: screen;
+      z-index: 25;
+    }
+    .jorge-card:hover .holo-glare {
+      opacity: 1;
+    }
+
+    /* Mini Binder / Battle Card */
+    .binder-card-frame {
+      position: relative;
+      border-radius: 12px;
+      padding: 5px;
+      background: linear-gradient(145deg, #94a3b8, #475569);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .binder-card-frame:hover {
+      transform: translateY(-4px);
+    }
+    .binder-card-frame.rarity-hollow {
+      background: linear-gradient(135deg, #60a5fa, #c084fc, #34d399);
+    }
+    .binder-card-frame.rarity-ultra {
+      background: linear-gradient(135deg, #fde047, #f59e0b, #ec4899);
+    }
+    .binder-card-frame.rarity-shiny {
+      background: linear-gradient(135deg, #2dd4bf, #818cf8, #fde047);
+    }
+    .binder-card-frame.rarity-prismatic {
+      background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #5f27cd);
+    }
+
+    /* Sparkle Particles */
+    .sparkle-dot {
+      position: fixed;
+      pointer-events: none;
+      border-radius: 9999px;
+      z-index: 120;
+      animation: sparkleBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkleBurst {
+      0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; }
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="bg-theme-midnight text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Animated Loading Screen -->
+  <div id="loading-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-950 px-6 text-center">
+    <div class="loader-orb mb-5 flex h-24 w-24 items-center justify-center rounded-3xl border border-indigo-400/40 bg-gradient-to-br from-indigo-600 via-purple-600 to-amber-500 shadow-[0_0_50px_rgba(99,102,241,0.55)]">
+      <span class="font-display text-4xl font-black text-white">JG</span>
+    </div>
+    <h1 class="font-display text-3xl font-black tracking-tight text-white sm:text-4xl">
+      JORGEMON <span class="bg-gradient-to-r from-amber-300 via-pink-400 to-sky-400 bg-clip-text text-transparent">SERIES 1</span>
+    </h1>
+    <p id="loading-status-text" class="mt-2 text-xs font-semibold tracking-widest text-slate-400 uppercase">
+      Loading Jorgemon Arena • Pack Simulator • Foil Studio
+    </p>
+    <div class="mt-6 h-2.5 w-72 overflow-hidden rounded-full bg-slate-800 ring-1 ring-white/10">
+      <div id="loading-bar" class="h-full w-1/6 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 transition-all duration-300"></div>
+    </div>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="title-screen" class="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-slate-950/95 px-4 py-8 backdrop-blur-md">
+    <div class="mx-auto grid w-full max-w-6xl items-center gap-8 rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-slate-900/95 via-indigo-950/90 to-slate-950/95 p-6 shadow-2xl sm:p-10 lg:grid-cols-12">
+      <div class="space-y-5 text-left lg:col-span-6">
+        <span class="inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3.5 py-1 text-xs font-extrabold tracking-wider text-amber-300 uppercase ring-1 ring-amber-400/40">
+          ✦ Jorgemon TCG • Series 1: Evolution
+        </span>
+        <h1 class="font-display text-4xl font-black tracking-tight text-white sm:text-6xl">
+          JORGE<span class="bg-gradient-to-r from-amber-300 via-pink-400 to-sky-400 bg-clip-text text-transparent">MON</span>
+        </h1>
+        <p class="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+          Play real turn-based <strong>Jorgemon Battles</strong> with your pulled cards, attach Element Shards, trigger <strong>Surge Evolutions</strong>, deal <strong>AP</strong> damage with Weakness bonuses, and open packs to grow your deck &amp; binder.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button type="button" onclick="enterGameWithLoading('battle')" class="rounded-2xl bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-500 px-8 py-4 font-display text-base font-black text-white shadow-xl shadow-rose-500/25 transition hover:scale-105 active:scale-95">
+            ⚔️ PLAY BATTLE
+          </button>
+          <button type="button" onclick="enterGameWithLoading('open')" class="rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 px-6 py-4 font-display text-sm font-black text-white shadow-lg transition hover:scale-105 active:scale-95">
+            📦 Open Packs
+          </button>
+          <button type="button" onclick="enterGameWithLoading('tutorial')" class="rounded-2xl border border-amber-400/45 bg-amber-950/50 px-5 py-4 font-display text-sm font-extrabold text-amber-200 transition hover:bg-amber-900/60">
+            🦉 Tutorial
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-2 text-center">
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-3">
+            <div class="font-display text-lg font-black text-rose-300">Live Battle</div>
+            <div class="text-[10px] text-slate-400">Shards, Bench &amp; AP</div>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-3">
+            <div class="font-display text-lg font-black text-sky-300">3 Stages</div>
+            <div class="text-[10px] text-slate-400">Surge Evolutions</div>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-3">
+            <div class="font-display text-lg font-black text-amber-300">4 Pack Tiers</div>
+            <div class="text-[10px] text-slate-400">Sell Cards for Cash</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Shuffling Jorgemon Battle Showcase -->
+      <div class="lg:col-span-6">
+        <div class="relative overflow-hidden rounded-3xl border border-white/15 bg-slate-950/85 p-5 shadow-2xl">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <span class="rounded-full bg-rose-500/20 px-3 py-1 text-[11px] font-extrabold tracking-wider text-rose-300 uppercase ring-1 ring-rose-400/40">
+              ⚔️ Live Matchup Shuffle
+            </span>
+            <button type="button" onclick="shuffleTitleBattle()" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1 text-[11px] font-bold text-slate-200 transition hover:bg-slate-700">
+              ↻ Next Clash
+            </button>
+          </div>
+
+          <div class="relative grid grid-cols-2 items-center gap-3 rounded-2xl border border-slate-800 bg-gradient-to-b from-indigo-950/70 via-slate-900 to-slate-950 p-4">
+            <div class="battle-spark-burst pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-300/30 px-3 py-1.5 font-display text-xs font-black text-amber-200 shadow-[0_0_28px_rgba(251,191,36,0.9)]">
+              ⚡ CLASH!
+            </div>
+            <div id="title-fighter-left" class="battle-fighter-left flex flex-col items-center rounded-2xl border border-white/10 bg-slate-900/80 p-3"></div>
+            <div id="title-fighter-right" class="battle-fighter-right flex flex-col items-center rounded-2xl border border-white/10 bg-slate-900/80 p-3"></div>
+          </div>
+
+          <div id="title-battle-caption" class="mt-3 rounded-xl border border-slate-800 bg-slate-900/90 px-4 py-2.5 text-center text-xs font-semibold text-slate-200">
+            Ignisceros clashes with Abyssalord in an elemental showdown!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="openTitleScreen()" class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-amber-400 font-display text-xl font-black text-slate-950 shadow-lg transition hover:scale-105" title="Return to Title Screen">
+          JG
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display text-lg font-extrabold tracking-tight text-white sm:text-xl">JORGEMON</span>
+            <span class="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-indigo-300 uppercase ring-1 ring-indigo-500/40">
+              Series 1: Evolution
+            </span>
+          </div>
+          <p class="hidden text-xs text-slate-400 sm:block">Playable AP Arena • Pack Opener • Card Shop • Binder</p>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex flex-wrap items-center gap-1 rounded-xl bg-slate-900 p-1 ring-1 ring-slate-800">
+        <button id="tab-battle" type="button" onclick="switchTab('battle')" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white transition sm:text-sm">
+          ⚔️ Battle
+        </button>
+        <button id="tab-open" type="button" onclick="switchTab('open')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
+          Open Packs
+        </button>
+        <button id="tab-shop" type="button" onclick="switchTab('shop')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
+          Shop
+        </button>
+        <button id="tab-binder" type="button" onclick="switchTab('binder')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
+          Binder <span id="nav-unique-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] text-amber-300">0/24</span>
+        </button>
+        <button id="tab-tutorial" type="button" onclick="switchTab('tutorial')" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-slate-800 hover:text-amber-200 sm:text-sm">
+          Guide
+        </button>
+        <button id="tab-menu" type="button" onclick="switchTab('menu')" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
+          Menu
+        </button>
+      </nav>
+
+      <!-- Stats & Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div class="rounded-xl border border-emerald-500/35 bg-emerald-950/40 px-3 py-1.5 text-xs font-extrabold text-emerald-300" title="Trainer Cash">
+          $<span id="stat-money">250</span>
+        </div>
+        <div class="hidden rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs sm:block">
+          <span class="text-slate-400">Packs:</span>
+          <span id="stat-packs" class="ml-1 font-bold text-white">0</span>
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-700" title="Auto-generate AI art via Gemini when revealing cards">
+          <input id="auto-ai-toggle" type="checkbox" checked onchange="toggleAutoAI(this.checked)" class="h-3.5 w-3.5 rounded accent-indigo-500" />
+          <span>AI Art</span>
+        </label>
+
+        <button id="sound-toggle" type="button" onclick="toggleSound()" class="rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-700 hover:text-white" title="Toggle Sound Effects">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+
+    <!-- ==================== PLAYABLE JORGEMON TCG BATTLE ARENA ==================== -->
+    <section id="view-battle" class="space-y-5">
+      <div class="rounded-3xl border border-rose-500/30 bg-slate-900/80 p-4 shadow-2xl backdrop-blur-md sm:p-6">
+        <!-- Match Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-rose-500/20 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-rose-300 uppercase ring-1 ring-rose-400/40">
+                ⚔️ Jorgemon TCG Arena • Turn <span id="battle-turn-num">1</span>
+              </span>
+              <span id="battle-status-badge" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                Your Turn
+              </span>
+              <span id="battle-prize-tracker" class="text-xs font-bold text-amber-300">
+                KOs: You 0 — Rival 0 (First to 3 KOs wins $120!)
+              </span>
+            </div>
+            <h2 class="font-display mt-1 text-2xl font-black text-white sm:text-3xl">
+              Rival Trainer <span id="rival-name-label" class="text-rose-300">Blaze Warden Kael</span>
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="attachShardAction()" id="btn-attach-shard" class="rounded-xl border border-amber-400/45 bg-amber-950/50 px-3.5 py-2 text-xs font-extrabold text-amber-200 transition hover:bg-amber-900/60 disabled:opacity-40">
+              ✦ Attach Shard (<span id="shard-status-text">1/1 this turn</span>)
+            </button>
+            <button type="button" onclick="drawHandCardAction()" id="btn-draw-card" class="rounded-xl border border-sky-400/45 bg-sky-950/50 px-3.5 py-2 text-xs font-extrabold text-sky-200 transition hover:bg-sky-900/60 disabled:opacity-40">
+              🃏 Draw Card
+            </button>
+            <button type="button" onclick="endPlayerTurn()" id="btn-end-turn" class="rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2 text-xs font-extrabold text-white shadow transition hover:from-indigo-500 hover:to-purple-500 disabled:opacity-40">
+              End Turn →
+            </button>
+            <button type="button" onclick="startNewBattle(true)" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 transition hover:bg-slate-700">
+              ↻ New Match
+            </button>
+          </div>
+        </div>
+
+        <!-- Rival Field vs Player Field -->
+        <div class="mt-5 grid gap-5 lg:grid-cols-12">
+          <!-- Left 7 Cols: Battlefield (Rival Top, Player Bottom) -->
+          <div class="space-y-4 lg:col-span-7">
+            <!-- Rival Zone -->
+            <div class="rounded-2xl border border-rose-500/25 bg-rose-950/15 p-4">
+              <div class="mb-2 flex items-center justify-between text-xs font-bold">
+                <span class="text-rose-300 uppercase tracking-wider">Rival Active Jorgemon</span>
+                <span id="rival-bench-count" class="text-slate-400">Rival Bench: 2 ready</span>
+              </div>
+              <div id="rival-active-slot" class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 sm:flex-row"></div>
+            </div>
+
+            <!-- Player Active Zone -->
+            <div class="rounded-2xl border border-emerald-500/30 bg-emerald-950/15 p-4">
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                <span class="text-emerald-300 uppercase tracking-wider">Your Active Jorgemon</span>
+                <span id="player-shards-label" class="rounded-full bg-slate-900 px-2.5 py-0.5 text-amber-300 ring-1 ring-slate-700">
+                  Attached Shards: 0
+                </span>
+              </div>
+              <div id="player-active-slot" class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 sm:flex-row"></div>
+
+              <!-- Player Bench (Up to 3) -->
+              <div class="mt-4">
+                <div class="mb-2 flex items-center justify-between text-[11px] font-bold text-slate-400">
+                  <span>YOUR BENCH (Click a Benched Jorgemon to Promote to Active)</span>
+                  <span id="bench-slot-count">0 / 3</span>
+                </div>
+                <div id="player-bench-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: Active Attacks & Battle Log -->
+          <div class="space-y-4 lg:col-span-5">
+            <!-- Attack Controls -->
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-base font-extrabold text-white">⚔️ Active Attack Moves</h3>
+                <span class="text-[11px] font-semibold text-slate-400">Weakness = +30 AP</span>
+              </div>
+              <p class="mt-0.5 text-xs text-slate-400">
+                Attach Shards from your hand/pool to power up higher-cost moves.
+              </p>
+              <div id="battle-moves-list" class="mt-3 space-y-2"></div>
+            </div>
+
+            <!-- Live Battle Log -->
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-4">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="font-display text-sm font-extrabold text-white">📜 Battle Log</h3>
+                <span class="text-[10px] font-bold text-indigo-300 uppercase">Live Play-by-Play</span>
+              </div>
+              <div id="battle-log" class="h-44 space-y-1.5 overflow-y-auto rounded-xl border border-slate-800/80 bg-slate-900/70 p-3 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Player Hand -->
+        <div class="mt-5 rounded-2xl border border-indigo-500/25 bg-slate-950/80 p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-extrabold text-white">🃏 Your Hand (<span id="battle-hand-count">0</span> cards)</h3>
+              <p class="text-xs text-slate-400">
+                Play a Jorgemon to your Bench (or Active if empty), or evolve a matching line!
+              </p>
+            </div>
+            <span class="rounded-full bg-indigo-500/15 px-3 py-1 text-[11px] font-bold text-indigo-300">
+              Tip: Open packs in "Open Packs" to add more cards to your pool!
+            </span>
+          </div>
+          <div id="battle-hand-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OPEN PACKS ==================== -->
+    <section id="view-open" class="hidden space-y-8">
+      <!-- Pack Tier Selector -->
+      <div class="rounded-3xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-xl sm:p-6">
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h2 class="font-display text-xl font-black text-white sm:text-2xl">Choose a Series 1 Booster Pack</h2>
+            <p class="text-xs text-slate-400 sm:text-sm">
+              Buy packs with Cash. Evolutions can drop in Base Packs, but appear far more often in Evolution, Guaranteed, and Legendary packs.
+            </p>
+          </div>
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/40 px-3.5 py-2 text-xs font-extrabold text-emerald-300">
+            Balance: $<span id="shop-balance-label">250</span>
+          </div>
+        </div>
+        <div id="pack-tier-grid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+
+      <!-- Pack Ripping Stage -->
+      <div id="arena-playmat-box" class="flex flex-col items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/40 p-6 text-center shadow-xl backdrop-blur-sm transition sm:p-10">
+        <div id="pack-stage" class="flex flex-col items-center">
+          <div id="booster-pack" onclick="ripPack()" class="booster-pack flex flex-col justify-between overflow-hidden border border-indigo-400/60 bg-gradient-to-b from-indigo-900 via-purple-950 to-slate-950">
+            <div class="relative z-10 px-4 pt-6 text-center">
+              <div id="pack-badge-top" class="mx-auto inline-block rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-amber-300 uppercase ring-1 ring-amber-400/40">
+                SERIES 1 • BASE PACK
+              </div>
+              <h2 class="font-display mt-2 bg-gradient-to-r from-amber-300 via-white to-pink-300 bg-clip-text text-3xl font-black tracking-tight text-transparent">
+                JORGEMON
+              </h2>
+              <p id="pack-sub-label" class="text-[11px] font-bold tracking-[0.22em] text-indigo-200 uppercase">EVOLUTION</p>
+            </div>
+
+            <div class="relative flex flex-1 items-center justify-center">
+              <div class="h-24 w-24 rounded-full bg-gradient-to-tr from-amber-400/25 via-fuchsia-500/25 to-cyan-400/25 blur-xl"></div>
+              <span id="pack-center-glyph" class="font-display relative text-5xl font-black text-white/90 drop-shadow-[0_0_20px_rgba(168,85,247,0.8)]">JG</span>
+            </div>
+
+            <div class="relative z-10 px-4 pb-6 text-center">
+              <p id="pack-price-tag" class="font-display text-sm font-black text-emerald-300">$50 • 5 CARDS</p>
+              <p class="mt-0.5 text-[10px] font-semibold tracking-wider text-slate-300 uppercase">TAP TO BUY &amp; RIP OPEN</p>
+            </div>
+            <div class="pack-sheen"></div>
+          </div>
+
+          <p id="pack-odds-summary" class="mt-5 max-w-md text-xs text-slate-400 sm:text-sm"></p>
+
+          <button id="rip-btn" type="button" onclick="ripPack()" class="mt-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-7 py-3 font-display text-sm font-extrabold tracking-wide text-white shadow-lg shadow-indigo-600/30 transition hover:scale-105 hover:from-indigo-500 hover:to-pink-500 active:scale-95">
+            Buy &amp; Rip Pack ($50)
+          </button>
+        </div>
+
+        <!-- Card Reveal Stage -->
+        <div id="reveal-stage" class="hidden w-full flex-col items-center">
+          <div class="mb-4 flex flex-wrap items-center justify-center gap-3">
+            <span id="reveal-counter" class="rounded-full bg-slate-800 px-3.5 py-1 text-xs font-bold text-slate-200 ring-1 ring-slate-700">
+              Card 1 of 5
+            </span>
+            <button id="reveal-next-btn" type="button" onclick="revealNextCard()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-500">
+              Reveal Next →
+            </button>
+            <button id="reveal-all-btn" type="button" onclick="revealAllCards()" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-1.5 text-xs font-bold text-slate-200 transition hover:bg-slate-700">
+              Reveal All
+            </button>
+            <button type="button" onclick="resetPackStage()" class="rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-500">
+              Open Another Pack
+            </button>
+          </div>
+
+          <div id="revealed-cards-grid" class="mt-2 flex flex-wrap items-center justify-center gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SHOP ==================== -->
+    <section id="view-shop" class="hidden space-y-6">
+      <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/75 p-6 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="font-display text-2xl font-black text-white">Jorgemon Card &amp; Gear Shop</h2>
+          <p class="mt-1 text-sm text-slate-400">
+            Purchase booster packs, equip protective card sleeves, or grab Surge Catalysts. Sell duplicate cards in your Binder anytime to earn Cash!
+          </p>
+        </div>
+        <div class="rounded-2xl border border-emerald-500/40 bg-emerald-950/50 px-5 py-3 text-right">
+          <div class="text-[11px] font-bold tracking-wider text-emerald-300 uppercase">Available Cash</div>
+          <div id="shop-tab-balance" class="font-display text-2xl font-black text-white">$250</div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-display mb-3 text-lg font-extrabold text-white">Booster Packs</h3>
+        <div id="shop-packs-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
+      </div>
+
+      <div>
+        <h3 class="font-display mb-3 text-lg font-extrabold text-white">Protective Card Sleeves &amp; Items</h3>
+        <div id="shop-items-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== BINDER ==================== -->
+    <section id="view-binder" class="hidden space-y-6">
+      <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/75 p-6 lg:flex-row lg:items-center">
+        <div>
+          <h2 class="font-display text-2xl font-black text-white">Trainer Binder &amp; Card Market</h2>
+          <p class="mt-1 text-sm text-slate-400">
+            Click any card to inspect full AP moves &amp; AI art, or sell cards directly for Cash.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="binder-search" type="text" oninput="renderBinder()" placeholder="Search name, move, #id..." class="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none sm:text-sm" />
+          <select id="binder-type-filter" onchange="renderBinder()" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 focus:border-indigo-500 focus:outline-none sm:text-sm">
+            <option value="ALL">All Types</option>
+            <option value="Fire">Fire</option>
+            <option value="Water">Water</option>
+            <option value="Ground">Ground</option>
+            <option value="Poison">Poison</option>
+            <option value="Normal">Normal</option>
+            <option value="Flying">Flying</option>
+            <option value="Electric">Electric</option>
+            <option value="Dragon">Dragon</option>
+          </select>
+          <select id="binder-rarity-filter" onchange="renderBinder()" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 focus:border-indigo-500 focus:outline-none sm:text-sm">
+            <option value="ALL">All Rarities</option>
+            <option value="Common">Common</option>
+            <option value="Uncommon">Uncommon</option>
+            <option value="Rare Hollow">Rare Hollow</option>
+            <option value="Ultra Rare">Ultra Rare</option>
+            <option value="Shiny">Shiny</option>
+            <option value="Prismatic Legendary">Prismatic Legendary</option>
+          </select>
+          <button type="button" onclick="sellAllDuplicates()" class="rounded-xl border border-emerald-500/40 bg-emerald-950/60 px-3.5 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-900/60">
+            Sell Dupes ($)
+          </button>
+          <button type="button" onclick="openConfirmReset()" class="rounded-xl border border-rose-500/40 bg-rose-950/50 px-3.5 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-900/60">
+            Reset Save
+          </button>
+        </div>
+      </div>
+
+      <div id="binder-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
+
+      <div id="binder-empty" class="hidden rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center">
+        <p class="font-display text-lg font-bold text-slate-300">No matching Jorgemon in your Binder yet</p>
+        <p class="mt-1 text-sm text-slate-500">Head over to Open Packs or play a Battle to earn rewards and pull cards!</p>
+        <button type="button" onclick="switchTab('open')" class="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-500">
+          Open Packs
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TUTORIAL GUIDE ==================== -->
+    <section id="view-tutorial" class="hidden space-y-6">
+      <div class="rounded-3xl border border-amber-400/35 bg-slate-900/80 p-6 shadow-2xl backdrop-blur-md sm:p-8">
+        <div class="flex flex-col justify-between gap-4 border-b border-slate-800 pb-5 md:flex-row md:items-center">
+          <div class="flex items-start gap-4">
+            <div class="helper-mascot flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/70 bg-gradient-to-br from-amber-400 via-orange-500 to-indigo-600 font-display text-2xl font-black text-slate-950 shadow-lg">
+              🦉
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-amber-400/15 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-amber-300 uppercase ring-1 ring-amber-400/40">
+                  Professor Pip • Step <span id="tut-step-num">1</span> of 4
+                </span>
+                <span id="tut-step-tag" class="text-xs font-bold text-sky-300">Pack Ripping</span>
+              </div>
+              <h2 id="tut-step-title" class="font-display mt-1.5 text-2xl font-black text-white sm:text-3xl">
+                Step 1: Open Your Free Starter Pack
+              </h2>
+              <p id="tut-helper-speech" class="mt-1 max-w-2xl text-xs leading-relaxed text-amber-100/90 sm:text-sm">
+                “Welcome to Jorgemon! Tap the free starter pack below to rip it open—when you’re ready, we’ll sleeve your pull!”
+              </p>
+            </div>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-2">
+            <button type="button" onclick="prevTutorialStep()" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 transition hover:bg-slate-700">
+              ← Back
+            </button>
+            <button type="button" onclick="switchTab('battle')" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-500">
+              Play Battle →
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-4 gap-2 text-center text-[11px] font-bold">
+          <button type="button" onclick="goToTutorialStep(1)" id="tut-dot-1" class="rounded-xl border border-amber-400/60 bg-amber-400/20 px-2 py-2 text-amber-200">1. Open Pack</button>
+          <button type="button" onclick="goToTutorialStep(2)" id="tut-dot-2" class="rounded-xl border border-slate-800 bg-slate-950/60 px-2 py-2 text-slate-400">2. Sleeve Card</button>
+          <button type="button" onclick="goToTutorialStep(3)" id="tut-dot-3" class="rounded-xl border border-slate-800 bg-slate-950/60 px-2 py-2 text-slate-400">3. Battle &amp; AP</button>
+          <button type="button" onclick="goToTutorialStep(4)" id="tut-dot-4" class="rounded-xl border border-slate-800 bg-slate-950/60 px-2 py-2 text-slate-400">4. Ready to Play</button>
+        </div>
+
+        <div id="tut-step-1" class="mt-6 flex flex-col items-center justify-center gap-5 py-4 text-center">
+          <div id="tut-booster-pack" onclick="ripTutorialPack()" class="booster-pack flex flex-col justify-between overflow-hidden border border-amber-400/70 bg-gradient-to-b from-amber-900 via-indigo-900 to-slate-950">
+            <div class="relative z-10 px-4 pt-6 text-center">
+              <div class="mx-auto inline-block rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-emerald-300 uppercase ring-1 ring-emerald-400/50">
+                FREE • TUTORIAL PACK
+              </div>
+              <h3 class="font-display mt-2 bg-gradient-to-r from-amber-300 via-white to-emerald-300 bg-clip-text text-3xl font-black tracking-tight text-transparent">
+                JORGEMON
+              </h3>
+              <p class="text-[11px] font-bold tracking-[0.22em] text-amber-200 uppercase">SERIES 1 • STARTER</p>
+            </div>
+            <div class="relative flex flex-1 items-center justify-center">
+              <span class="font-display text-5xl font-black text-amber-300 drop-shadow-[0_0_24px_rgba(251,191,36,0.75)]">★</span>
+            </div>
+            <div class="relative z-10 px-4 pb-6 text-center">
+              <p class="text-[10px] font-bold tracking-wider text-emerald-300 uppercase">TAP TO RIP OPEN FREE</p>
+            </div>
+            <div class="pack-sheen"></div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" onclick="ripTutorialPack()" class="rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 px-7 py-3 font-display text-sm font-extrabold text-white shadow-lg transition hover:scale-105 active:scale-95">
+              Rip Free Tutorial Pack
+            </button>
+            <button type="button" onclick="goToTutorialStep(2)" class="rounded-xl border border-slate-700 bg-slate-800 px-5 py-3 text-xs font-bold text-slate-200 transition hover:bg-slate-700">
+              Next Step →
+            </button>
+          </div>
+        </div>
+
+        <div id="tut-step-2" class="hidden mt-6 space-y-6">
+          <div class="grid items-center gap-6 lg:grid-cols-2">
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-950/70 p-6">
+              <p class="mb-3 text-xs font-bold tracking-wider text-amber-300 uppercase">Live Sleeved Card Preview</p>
+              <div id="tut-featured-card-mount"></div>
+            </div>
+            <div class="space-y-4 text-left">
+              <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4">
+                <h3 class="font-display text-lg font-extrabold text-white">Equip a Protective Card Sleeve</h3>
+                <p class="mt-1 text-xs text-slate-400">
+                  Sleeves frame your cards with collector colors across packs, battles, and your Binder.
+                </p>
+                <div id="tut-sleeve-choices" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+              </div>
+              <div class="rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-4">
+                <p id="tut-sleeve-status" class="text-xs font-bold text-emerald-300">✓ Card sleeved!</p>
+                <button type="button" onclick="goToTutorialStep(3)" class="mt-3 w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 px-6 py-3 font-display text-sm font-extrabold text-white shadow-lg transition hover:scale-[1.02] active:scale-95">
+                  Continue to Step 3: Battle &amp; AP →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tut-step-3" class="hidden mt-6 space-y-5">
+          <div class="grid gap-4 md:grid-cols-3">
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+              <div class="font-display text-sm font-black text-amber-300">⚔️ Attach Shards &amp; Attack</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+                Attach 1 Element Shard per turn to power up moves, evolve Stage 1 → Stage 2 → Stage 3, and deal <strong>+30 AP</strong> when hitting Weakness!
+              </p>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+              <div class="font-display text-sm font-black text-cyan-300">🧬 4 Booster Pack Tiers</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+                Evolution cards can drop in Base Packs, but appear far more often in <strong>Evolution</strong>, <strong>Guaranteed</strong>, and <strong>Legendary</strong> packs.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+              <div class="font-display text-sm font-black text-emerald-300">💰 Win Matches &amp; Sell Dupes</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+                Earn Cash by knocking out rival Jorgemon or selling extra cards in your <strong>Binder</strong>!
+              </p>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="goToTutorialStep(4)" class="rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 px-6 py-3 font-display text-sm font-extrabold text-white shadow-lg transition hover:scale-105">
+              Final Step: Enter Battle Arena →
+            </button>
+          </div>
+        </div>
+
+        <div id="tut-step-4" class="hidden mt-6 rounded-2xl border border-emerald-500/35 bg-emerald-950/25 p-6 text-center">
+          <span class="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-extrabold text-emerald-300 uppercase">🎓 Orientation Complete</span>
+          <h3 class="font-display mt-2 text-2xl font-black text-white">You’re Ready for the Jorgemon Arena!</h3>
+          <p class="mx-auto mt-1.5 max-w-xl text-xs text-slate-300 sm:text-sm">
+            Jump straight into a Jorgemon Battle, open booster packs, or customize settings &amp; backgrounds in the Main Menu.
+          </p>
+          <div class="mt-5 flex flex-wrap justify-center gap-3">
+            <button type="button" onclick="switchTab('battle')" class="rounded-2xl bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-500 px-8 py-3.5 font-display text-sm font-black text-white shadow-xl transition hover:scale-105 active:scale-95">
+              ⚔️ Start Jorgemon Battle
+            </button>
+            <button type="button" onclick="switchTab('menu')" class="rounded-2xl border border-slate-700 bg-slate-800 px-6 py-3.5 font-display text-sm font-extrabold text-white transition hover:bg-slate-700">
+              Open Main Menu
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN MENU (SETTINGS & BACKGROUNDS) ==================== -->
+    <section id="view-menu" class="hidden space-y-6">
+      <div class="rounded-3xl border border-indigo-500/35 bg-gradient-to-br from-slate-900 via-indigo-950/90 to-slate-950 p-6 shadow-2xl sm:p-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 class="font-display text-3xl font-black text-white">Jorgemon <span class="text-amber-300">Main Menu</span></h2>
+            <p class="mt-1 text-xs text-slate-300 sm:text-sm">Adjust game settings, unlock studio backgrounds, or jump into a mode.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="switchTab('battle')" class="rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-rose-500">⚔️ Battle Arena</button>
+            <button type="button" onclick="switchTab('open')" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-500">📦 Open Packs</button>
+            <button type="button" onclick="openTitleScreen()" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-700">★ Title Screen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-12">
+        <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl lg:col-span-5">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="font-display text-lg font-black text-white">⚙️ Game Settings</h3>
+            <span class="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-bold text-indigo-300">Saved Auto</span>
+          </div>
+
+          <div class="space-y-3">
+            <label class="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5 hover:border-slate-700">
+              <div>
+                <div class="text-xs font-extrabold text-white sm:text-sm">Sound Effects (Web Audio)</div>
+                <div class="text-[11px] text-slate-400">Pack rip, card flip, battle hit, and cash chimes.</div>
+              </div>
+              <input id="setting-sound-checkbox" type="checkbox" checked onchange="setSoundEnabled(this.checked)" class="h-4 w-4 rounded accent-indigo-500" />
+            </label>
+
+            <label class="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5 hover:border-slate-700">
+              <div>
+                <div class="text-xs font-extrabold text-white sm:text-sm">Auto-Generate AI Creature Art</div>
+                <div class="text-[11px] text-slate-400">Request AI illustrations when revealing cards.</div>
+              </div>
+              <input id="setting-ai-checkbox" type="checkbox" checked onchange="toggleAutoAI(this.checked)" class="h-4 w-4 rounded accent-indigo-500" />
+            </label>
+
+            <label class="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5 hover:border-slate-700">
+              <div>
+                <div class="text-xs font-extrabold text-white sm:text-sm">Card 3D Tilt Hover</div>
+                <div class="text-[11px] text-slate-400">Tilt cards in 3D when moving your pointer over them.</div>
+              </div>
+              <input id="setting-tilt-checkbox" type="checkbox" checked onchange="setTiltEnabled(this.checked)" class="h-4 w-4 rounded accent-indigo-500" />
+            </label>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl lg:col-span-7">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-lg font-black text-white">🎨 Backgrounds Shop</h3>
+              <p class="text-xs text-slate-400">Unlock and equip custom arena &amp; studio backdrops.</p>
+            </div>
+            <div class="rounded-xl border border-emerald-500/35 bg-emerald-950/40 px-3 py-1.5 text-xs font-extrabold text-emerald-300">
+              Cash: <span id="bg-shop-balance">$250</span>
+            </div>
+          </div>
+          <div id="backgrounds-shop-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Card Inspection Modal -->
+  <div id="inspect-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm" onclick="handleModalBackdropClick(event)">
+    <div class="relative flex max-h-[92vh] w-full max-w-3xl flex-col items-center gap-6 overflow-y-auto rounded-3xl border border-slate-700/80 bg-slate-900 p-6 shadow-2xl md:flex-row md:items-start" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeInspectModal()" class="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white" aria-label="Close modal">
+        ✕
+      </button>
+
+      <div id="inspect-card-mount" class="shrink-0"></div>
+
+      <div class="w-full flex-1 space-y-4 text-left">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="inspect-rarity-pill" class="rounded-full px-3 py-0.5 text-xs font-extrabold uppercase"></span>
+            <span id="inspect-count-pill" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-300"></span>
+          </div>
+          <h3 id="inspect-name" class="font-display mt-2 text-2xl font-black text-white"></h3>
+          <p id="inspect-subtitle" class="text-xs font-semibold text-slate-400"></p>
+        </div>
+
+        <p id="inspect-flavor" class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs italic text-slate-300"></p>
+
+        <div class="rounded-xl border border-amber-500/25 bg-amber-950/20 p-3">
+          <div class="text-[11px] font-extrabold tracking-wider text-amber-300 uppercase">Ability</div>
+          <div id="inspect-ability" class="mt-0.5 text-xs leading-relaxed text-slate-200"></div>
+        </div>
+
+        <div id="inspect-moves" class="space-y-2"></div>
+
+        <div class="grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-center text-xs">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Weakness</div>
+            <div id="inspect-weakness" class="mt-0.5 font-bold text-rose-300"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Resistance</div>
+            <div id="inspect-resistance" class="mt-0.5 font-bold text-sky-300"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Retreat Cost</div>
+            <div id="inspect-retreat" class="mt-0.5 font-bold text-amber-200"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button id="inspect-gen-ai-btn" type="button" onclick="triggerManualAIArt()" class="rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-4 py-2 text-xs font-extrabold text-white shadow transition hover:from-indigo-500 hover:to-pink-500">
+            ✨ Generate AI Art
+          </button>
+          <button id="inspect-sell-one-btn" type="button" onclick="sellInspectedCard(1)" class="rounded-xl border border-emerald-500/40 bg-emerald-950/60 px-4 py-2 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-900/60">
+            Sell 1 Copy
+          </button>
+          <span id="inspect-ai-status" class="text-xs text-slate-400"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm" onclick="closeConfirmModal()">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <h3 class="font-display text-lg font-black text-white">Reset Jorgemon Save?</h3>
+      <p class="mt-2 text-sm text-slate-400">
+        This clears your Binder, Cash, sleeves, backgrounds, and cached AI art, resetting back to $250 starting Cash.
+      </p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button type="button" onclick="closeConfirmModal()" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmResetCollection()" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed right-5 bottom-5 z-[110] translate-y-16 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-3 text-xs font-bold text-white opacity-0 shadow-2xl transition-all duration-300 sm:text-sm"></div>
+
+  <script>
+    const TYPE_META = {
+      Fire:     { icon: '🔥', bg: 'from-orange-950 via-red-900 to-amber-950',    badge: 'bg-orange-500/20 text-orange-300 ring-orange-400/40',    pip: 'bg-orange-500 text-white',    weakness: 'Water',    resistance: 'Flying',   svgSky: '#7c2d12', svgGround: '#431407', svgAccent: '#fb923c' },
+      Water:    { icon: '💧', bg: 'from-sky-950 via-blue-900 to-cyan-950',       badge: 'bg-sky-500/20 text-sky-300 ring-sky-400/40',             pip: 'bg-sky-500 text-white',       weakness: 'Electric', resistance: 'Fire',     svgSky: '#0c4a6e', svgGround: '#082f49', svgAccent: '#38bdf8' },
+      Ground:   { icon: '🪨', bg: 'from-amber-950 via-stone-800 to-yellow-950',  badge: 'bg-amber-500/20 text-amber-200 ring-amber-400/40',       pip: 'bg-amber-600 text-white',     weakness: 'Water',    resistance: 'Electric', svgSky: '#78350f', svgGround: '#292524', svgAccent: '#fbbf24' },
+      Poison:   { icon: '☠️', bg: 'from-purple-950 via-fuchsia-950 to-slate-900',badge: 'bg-purple-500/20 text-purple-300 ring-purple-400/40',   pip: 'bg-purple-600 text-white',    weakness: 'Ground',   resistance: 'Poison',   svgSky: '#581c87', svgGround: '#1e1b4b', svgAccent: '#c084fc' },
+      Normal:   { icon: '⭐', bg: 'from-slate-800 via-zinc-800 to-stone-900',    badge: 'bg-slate-400/20 text-slate-200 ring-slate-400/40',       pip: 'bg-slate-400 text-slate-950', weakness: 'Poison',   resistance: 'None',     svgSky: '#334155', svgGround: '#1e293b', svgAccent: '#e2e8f0' },
+      Flying:   { icon: '🌪️', bg: 'from-teal-950 via-cyan-900 to-slate-900',     badge: 'bg-teal-500/20 text-teal-300 ring-teal-400/40',          pip: 'bg-teal-500 text-slate-950',  weakness: 'Electric', resistance: 'Ground',   svgSky: '#115e59', svgGround: '#0f172a', svgAccent: '#2dd4bf' },
+      Electric: { icon: '⚡', bg: 'from-yellow-950 via-amber-900 to-slate-900',  badge: 'bg-yellow-400/20 text-yellow-200 ring-yellow-300/40',   pip: 'bg-yellow-400 text-slate-950',weakness: 'Ground',   resistance: 'Flying',   svgSky: '#854d0e', svgGround: '#1e293b', svgAccent: '#fde047' },
+      Dragon:   { icon: '🐉', bg: 'from-indigo-950 via-violet-900 to-fuchsia-950',badge:'bg-fuchsia-500/20 text-fuchsia-200 ring-fuchsia-400/40',pip: 'bg-fuchsia-500 text-white',   weakness: 'Dragon',   resistance: 'None',     svgSky: '#4c1d95', svgGround: '#090d16', svgAccent: '#e879f9' },
+    };
+
+    const ROSTER = [
+      {
+        id: '001', name: 'Cindermutt', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '002', type: 'Fire', hp: 70, retreat: 1,
+        ability: 'Ember Coat: Takes -10 damage from Fire attacks.',
+        moves: [
+          { name: 'Spark Bite', cost: ['Fire'], ap: 25, effect: 'Quick nip with glowing fangs.' },
+          { name: 'Cinder Dash', cost: ['Fire', 'Normal'], ap: 45, effect: 'Leaps forward leaving hot embers.' },
+          { name: 'Scorch Tail', cost: ['Fire', 'Fire'], ap: 65, effect: 'Whips a blazing tail for heavy AP.' },
+        ],
+        flavor: 'A spirited pup whose tail flame brightens whenever it spots a worthy rival.',
+        aiPrompt: 'fierce little fire hound puppy with glowing ember tail, volcanic rim light, dynamic TCG art'
+      },
+      {
+        id: '002', name: 'Pyrofang', stage: 'Stage 2', evolvesFrom: '001', evolvesTo: '003', type: 'Fire', hp: 110, retreat: 2,
+        ability: 'Surge Evolution: Search your deck or hand for #003 Ignisceros when evolved.',
+        moves: [
+          { name: 'Flame Fang', cost: ['Fire', 'Normal'], ap: 55, effect: 'Bites down with searing heat.' },
+          { name: 'Magma Charge', cost: ['Fire', 'Fire'], ap: 85, effect: 'Slams into the foe like molten rock.' },
+          { name: 'Solar Flare', cost: ['Fire', 'Fire', 'Normal'], ap: 110, effect: 'Unleashes a blinding burst of heat.' },
+        ],
+        flavor: 'Its jagged crest glows white-hot before a pounce across basalt ridges.',
+        aiPrompt: 'armored fire wolf predator with molten mane and glowing claws, dramatic TCG artwork'
+      },
+      {
+        id: '003', name: 'Ignisceros', stage: 'Stage 3', evolvesFrom: '002', evolvesTo: null, type: 'Fire', hp: 155, retreat: 3,
+        ability: 'Obsidian Hide: Deals +15 bonus AP when attacking with 3+ Shards attached.',
+        moves: [
+          { name: 'Horn Gouge', cost: ['Fire', 'Fire'], ap: 75, effect: 'Charges with three volcanic horns.' },
+          { name: 'Magma Stampede', cost: ['Fire', 'Fire', 'Normal'], ap: 135, effect: 'Crushes the target in a tidal wave of magma.' },
+          { name: 'Caldera Cataclysm', cost: ['Fire', 'Fire', 'Fire', 'Normal'], ap: 165, effect: 'Erupts with full caldera fury.' },
+        ],
+        flavor: 'Apex of Embercrag Caldera; its obsidian plates shrug off roaring lava.',
+        aiPrompt: 'massive three-horned obsidian fire rhinoceros apex creature with lava cracks, epic TCG art'
+      },
+      {
+        id: '004', name: 'Droplette', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '005', type: 'Water', hp: 70, retreat: 1,
+        ability: 'Tide Buoy: Floaty fins make retreating smooth and nimble.',
+        moves: [
+          { name: 'Bubble Jab', cost: ['Water'], ap: 25, effect: 'Fires pressurized water droplets.' },
+          { name: 'Splash Flip', cost: ['Water', 'Normal'], ap: 45, effect: 'Spins to whip a cold spray.' },
+          { name: 'Aqua Jet', cost: ['Water', 'Water'], ap: 65, effect: 'Darts forward wrapped in rushing surf.' },
+        ],
+        flavor: 'Playful reef swimmer that blows shimmering bubbles to signal friends.',
+        aiPrompt: 'cute agile blue water otter creature with fin ears and ocean bubbles, vibrant TCG art'
+      },
+      {
+        id: '005', name: 'Brinecrab', stage: 'Stage 2', evolvesFrom: '004', evolvesTo: '006', type: 'Water', hp: 115, retreat: 2,
+        ability: 'Surge Evolution: Search for #006 Abyssalord when played as an evolution.',
+        moves: [
+          { name: 'Pincer Snap', cost: ['Water', 'Normal'], ap: 55, effect: 'Clamps hard with reinforced claws.' },
+          { name: 'Tidal Slam', cost: ['Water', 'Water'], ap: 85, effect: 'Crashes down with reef-shaking force.' },
+          { name: 'Whirlpool Crush', cost: ['Water', 'Water', 'Normal'], ap: 110, effect: 'Pulls the foe into a spinning current.' },
+        ],
+        flavor: 'Shell-plated guardian of tidal caves whose pincers crack coral stone.',
+        aiPrompt: 'heavily armored blue-cyan crab warrior with giant claws and sea spray, TCG illustration'
+      },
+      {
+        id: '006', name: 'Abyssalord', stage: 'Stage 3', evolvesFrom: '005', evolvesTo: null, type: 'Water', hp: 160, retreat: 3,
+        ability: 'Trench Lantern: Glowing lures steady its aim in deep waters.',
+        moves: [
+          { name: 'Coral Vice', cost: ['Water', 'Water'], ap: 70, effect: 'Grips tightly with abyssal fins.' },
+          { name: 'Hydro Crush', cost: ['Water', 'Water', 'Normal'], ap: 130, effect: 'Summons an overwhelming deep-sea surge.' },
+          { name: 'Maelstrom Sovereign', cost: ['Water', 'Water', 'Water', 'Normal'], ap: 160, effect: 'Spins a roaring ocean vortex.' },
+        ],
+        flavor: 'Ruler of the Coralshoal trench whose bioluminescent fins light the abyss.',
+        aiPrompt: 'colossal deep sea leviathan dragon with glowing cyan bioluminescent fins, epic TCG art'
+      },
+      {
+        id: '007', name: 'Pebblit', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '008', type: 'Ground', hp: 80, retreat: 2,
+        ability: 'Stone Root: Anchors firmly against knockback.',
+        moves: [
+          { name: 'Gravel Flick', cost: ['Ground'], ap: 25, effect: 'Hurls sharp canyon pebbles.' },
+          { name: 'Dirt Tackle', cost: ['Ground', 'Normal'], ap: 50, effect: 'Rams headlong into the opponent.' },
+          { name: 'Rock Roll', cost: ['Ground', 'Ground'], ap: 70, effect: 'Rolls into a heavy boulder strike.' },
+        ],
+        flavor: 'Camouflages among canyon stones until its amber eyes blink open.',
+        aiPrompt: 'stocky rock armadillo creature with earthy sandstone armor plates, vibrant TCG art'
+      },
+      {
+        id: '008', name: 'Cragodon', stage: 'Stage 2', evolvesFrom: '007', evolvesTo: '009', type: 'Ground', hp: 125, retreat: 3,
+        ability: 'Surge Evolution: Search for #009 Tectonox when played as an evolution.',
+        moves: [
+          { name: 'Basalt Bash', cost: ['Ground', 'Normal'], ap: 60, effect: 'Smashes with heavy stone shoulders.' },
+          { name: 'Quake Stomp', cost: ['Ground', 'Ground'], ap: 90, effect: 'Shakes the arena floor beneath the foe.' },
+          { name: 'Canyon Breaker', cost: ['Ground', 'Ground', 'Normal'], ap: 115, effect: 'Splits stone with a thunderous slam.' },
+        ],
+        flavor: 'Every step from Cragodon sends tremors rolling across the mesa.',
+        aiPrompt: 'powerful horned stone dinosaur creature with jagged rock spine, dynamic TCG art'
+      },
+      {
+        id: '009', name: 'Tectonox', stage: 'Stage 3', evolvesFrom: '008', evolvesTo: null, type: 'Ground', hp: 180, retreat: 4,
+        ability: 'Continental Shelf: Naturally sturdy titan of the earth.',
+        moves: [
+          { name: 'Boulder Toss', cost: ['Ground', 'Ground'], ap: 75, effect: 'Hurls a massive monolith.' },
+          { name: 'Fault Line', cost: ['Ground', 'Ground', 'Normal'], ap: 120, effect: 'Rips a seismic fissure across the field.' },
+          { name: 'Tectonic Shift', cost: ['Ground', 'Ground', 'Ground', 'Normal'], ap: 155, effect: 'Unleashes earth-shattering mountain force.' },
+        ],
+        flavor: 'A walking mountain range whose back supports ancient highland moss.',
+        aiPrompt: 'gigantic mountain colossus behemoth made of dark granite and glowing amber fissures, TCG art'
+      },
+      {
+        id: '010', name: 'Sporeling', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '011', type: 'Poison', hp: 70, retreat: 1,
+        ability: 'Fen Mist: Shrouds itself in violet swamp spores.',
+        moves: [
+          { name: 'Venom Spit', cost: ['Poison'], ap: 25, effect: 'Launches a sting of toxic dew.' },
+          { name: 'Spore Cloud', cost: ['Poison', 'Normal'], ap: 45, effect: 'Envelops the foe in stinging mist.' },
+          { name: 'Toxin Lash', cost: ['Poison', 'Poison'], ap: 65, effect: 'Strikes with violet vine-like tendrils.' },
+        ],
+        flavor: 'Drifts silently over Miasma Fen trailing sweet-smelling yet potent spores.',
+        aiPrompt: 'mystical purple toxic mushroom spirit creature with glowing spores in bog, TCG art'
+      },
+      {
+        id: '011', name: 'Blightfang', stage: 'Stage 2', evolvesFrom: '010', evolvesTo: '012', type: 'Poison', hp: 110, retreat: 2,
+        ability: 'Surge Evolution: Search for #012 Miasmaw when played as an evolution.',
+        moves: [
+          { name: 'Acid Bite', cost: ['Poison', 'Normal'], ap: 55, effect: 'Corrodes defenses with a sharp bite.' },
+          { name: 'Venom Slash', cost: ['Poison', 'Poison'], ap: 85, effect: 'Cuts deep with poisoned claws.' },
+          { name: 'Bog Barrage', cost: ['Poison', 'Poison', 'Normal'], ap: 110, effect: 'Sprays concentrated marsh venom.' },
+        ],
+        flavor: 'Stalks misty wetlands under moonlight, leaving glowing trails behind.',
+        aiPrompt: 'sleek venomous violet lynx predator with glowing toxic markings, TCG illustration'
+      },
+      {
+        id: '012', name: 'Miasmaw', stage: 'Stage 3', evolvesFrom: '011', evolvesTo: null, type: 'Poison', hp: 155, retreat: 3,
+        ability: 'Apex Toxin: Commands the murky depths of Miasma Fen.',
+        moves: [
+          { name: 'Noxious Fang', cost: ['Poison', 'Poison'], ap: 75, effect: 'Bites with potent marsh venom.' },
+          { name: 'Swamp Maw', cost: ['Poison', 'Poison', 'Normal'], ap: 125, effect: 'Snaps shut with crushing toxic force.' },
+          { name: 'Abyssal Plague', cost: ['Poison', 'Poison', 'Poison', 'Normal'], ap: 155, effect: 'Floods the arena with dark miasma.' },
+        ],
+        flavor: 'Ancient marsh hydra-serpent whose roar echoes across the bog.',
+        aiPrompt: 'menacing multi-headed toxic bog serpent dragon with purple aura, epic TCG art'
+      },
+      {
+        id: '013', name: 'Piplynx', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '014', type: 'Normal', hp: 70, retreat: 1,
+        ability: 'Quick Reflex: Agile footwork in any terrain.',
+        moves: [
+          { name: 'Scratch', cost: ['Normal'], ap: 25, effect: 'A swift claw swipe.' },
+          { name: 'Quick Pounce', cost: ['Normal', 'Normal'], ap: 50, effect: 'Springs forward with cat-like speed.' },
+          { name: 'Tail Whip Slam', cost: ['Normal', 'Normal'], ap: 65, effect: 'Flips to strike with a heavy tail.' },
+        ],
+        flavor: 'Curious meadow scout with tufted ears that swivel toward every sound.',
+        aiPrompt: 'adorable agile cream and silver lynx kitten in sunlit meadow, TCG illustration'
+      },
+      {
+        id: '014', name: 'Stridercat', stage: 'Stage 2', evolvesFrom: '013', evolvesTo: '015', type: 'Normal', hp: 110, retreat: 1,
+        ability: 'Surge Evolution: Search for #015 Valiantmane when played as an evolution.',
+        moves: [
+          { name: 'Raking Claw', cost: ['Normal', 'Normal'], ap: 55, effect: 'Slashes rapidly with sharp talons.' },
+          { name: 'Sonic Leap', cost: ['Normal', 'Normal', 'Normal'], ap: 90, effect: 'Bounds high and crashes down.' },
+          { name: 'Wild Rush', cost: ['Normal', 'Normal', 'Normal'], ap: 110, effect: 'Charges at blistering speed.' },
+        ],
+        flavor: 'Covers miles of open plains in seconds without breaking stride.',
+        aiPrompt: 'swift silver-maned cougar running across golden plains, dynamic TCG artwork'
+      },
+      {
+        id: '015', name: 'Valiantmane', stage: 'Stage 3', evolvesFrom: '014', evolvesTo: null, type: 'Normal', hp: 160, retreat: 2,
+        ability: 'King’s Roar: Inspires bold, fearless strikes.',
+        moves: [
+          { name: 'Lionheart Claw', cost: ['Normal', 'Normal'], ap: 75, effect: 'A powerful sweeping claw strike.' },
+          { name: ' Sovereign Roar', cost: ['Normal', 'Normal', 'Normal'], ap: 125, effect: 'A booming shockwave of pure force.' },
+          { name: 'Apex Stampede', cost: ['Normal', 'Normal', 'Normal', 'Normal'], ap: 155, effect: 'Charges with unstoppable momentum.' },
+        ],
+        flavor: 'Noble lion-griffin of Jorgia’s grasslands with a flowing silver mane.',
+        aiPrompt: 'majestic golden-maned lion sovereign with regal crest in sunlit plains, epic TCG art'
+      },
+      {
+        id: '016', name: 'Zephyrbird', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '017', type: 'Flying', hp: 70, retreat: 1,
+        ability: 'Air Current: Rides high winds effortlessly.',
+        moves: [
+          { name: 'Gust Peck', cost: ['Flying'], ap: 25, effect: 'Darts in with a brisk wingbeat.' },
+          { name: 'Wing Cutter', cost: ['Flying', 'Normal'], ap: 50, effect: 'Slices with razor-sharp feathers.' },
+          { name: 'Sky Dive', cost: ['Flying', 'Flying'], ap: 70, effect: 'Plunges from above at high speed.' },
+        ],
+        flavor: 'Rides updrafts above cliffside peaks, whistling clear notes in the wind.',
+        aiPrompt: 'sleek teal and white falcon chick soaring through mountain clouds, TCG art'
+      },
+      {
+        id: '017', name: 'Galehawk', stage: 'Stage 2', evolvesFrom: '016', evolvesTo: '018', type: 'Flying', hp: 110, retreat: 1,
+        ability: 'Surge Evolution: Search for #018 Tempestroc when played as an evolution.',
+        moves: [
+          { name: 'Razor Talons', cost: ['Flying', 'Normal'], ap: 60, effect: 'Strikes cleanly from a high glide.' },
+          { name: 'Whirlwind Wing', cost: ['Flying', 'Flying'], ap: 85, effect: 'Whips up fierce cutting gusts.' },
+          { name: 'Jet Stream', cost: ['Flying', 'Flying', 'Normal'], ap: 115, effect: 'Blasts forward like a high-altitude gale.' },
+        ],
+        flavor: 'Spots prey from clouds miles high before diving in a silver streak.',
+        aiPrompt: 'sharp-eyed sky hawk with windswept turquoise plumage and storm clouds, TCG art'
+      },
+      {
+        id: '018', name: 'Tempestroc', stage: 'Stage 3', evolvesFrom: '017', evolvesTo: null, type: 'Flying', hp: 160, retreat: 2,
+        ability: 'Sky Sovereign: Commands hurricanes across high peaks.',
+        moves: [
+          { name: 'Tempest Talon', cost: ['Flying', 'Flying'], ap: 75, effect: 'Sweeps down with storm-charged claws.' },
+          { name: 'Cyclone Plunge', cost: ['Flying', 'Flying', 'Normal'], ap: 130, effect: 'Drills into the foe inside a spinning cyclone.' },
+          { name: 'Skyfall Tempest', cost: ['Flying', 'Flying', 'Flying', 'Normal'], ap: 160, effect: 'Summons a roaring gale over the arena.' },
+        ],
+        flavor: 'Mythic storm-eagle whose wings stir gale winds across entire valleys.',
+        aiPrompt: 'colossal storm eagle roc with sweeping turquoise wings and lightning clouds, epic TCG art'
+      },
+      {
+        id: '019', name: 'Sparkkit', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '020', type: 'Electric', hp: 70, retreat: 1,
+        ability: 'Static Fur: Crackles with harmless static sparks.',
+        moves: [
+          { name: 'Jolt Nip', cost: ['Electric'], ap: 25, effect: 'Zaps with a quick static spark.' },
+          { name: 'Volt Dash', cost: ['Electric', 'Normal'], ap: 50, effect: 'Zips across the floor in a flash.' },
+          { name: 'Arc Tail', cost: ['Electric', 'Electric'], ap: 70, effect: 'Snaps a crackling electric tail.' },
+        ],
+        flavor: 'Stores electricity in its cheek pouches whenever storms roll over Voltridge.',
+        aiPrompt: 'energetic yellow electric fox kit with crackling lightning sparks, TCG art'
+      },
+      {
+        id: '020', name: 'Voltwolf', stage: 'Stage 2', evolvesFrom: '019', evolvesTo: '021', type: 'Electric', hp: 110, retreat: 1,
+        ability: 'Surge Evolution: Search for #021 Thundermammoth when played as an evolution.',
+        moves: [
+          { name: 'Shock Fang', cost: ['Electric', 'Normal'], ap: 60, effect: 'Bites with high-voltage arcs.' },
+          { name: 'Lightning Strike', cost: ['Electric', 'Electric'], ap: 90, effect: 'Calls down a sharp bolt of energy.' },
+          { name: 'Plasma Surge', cost: ['Electric', 'Electric', 'Normal'], ap: 115, effect: 'Surges forward wreathed in gold light.' },
+        ],
+        flavor: 'Howls before thunderstorms to draw bolts straight into its back spikes.',
+        aiPrompt: 'electric wolf with golden lightning mane and glowing yellow eyes, TCG art'
+      },
+      {
+        id: '021', name: 'Thundermammoth', stage: 'Stage 3', evolvesFrom: '020', evolvesTo: null, type: 'Electric', hp: 170, retreat: 3,
+        ability: 'Storm Tusks: Channels massive electrical charges.',
+        moves: [
+          { name: 'Volt Tusk', cost: ['Electric', 'Electric'], ap: 80, effect: 'Rams with crackling ivory-like arcs.' },
+          { name: 'Thunder Stomp', cost: ['Electric', 'Electric', 'Normal'], ap: 135, effect: 'Slams down with a booming thunderclap.' },
+          { name: 'Supercell Rampage', cost: ['Electric', 'Electric', 'Electric', 'Normal'], ap: 165, effect: 'Unleashes a storm-cloud discharge.' },
+        ],
+        flavor: 'Towering highland mammoth whose curved tusks hum with raw voltage.',
+        aiPrompt: 'massive electric mammoth with glowing golden tusks and storm aura, epic TCG art'
+      },
+      {
+        id: '022', name: 'Wyrmlet', stage: 'Stage 1', evolvesFrom: null, evolvesTo: '023', type: 'Dragon', hp: 80, retreat: 1,
+        ability: 'Star Scale: Scales shimmer with faint prism light.',
+        moves: [
+          { name: 'Dragon Claw', cost: ['Dragon'], ap: 30, effect: 'Swipes with draconic claws.' },
+          { name: 'Star Breath', cost: ['Dragon', 'Normal'], ap: 55, effect: 'Breathes a shimmering beam of light.' },
+          { name: 'Prism Tail', cost: ['Dragon', 'Dragon'], ap: 75, effect: 'Slams with a gem-tipped tail.' },
+        ],
+        flavor: 'Hatched near Prism Spire; its tiny wings refract morning light into rainbows.',
+        aiPrompt: 'small celestial dragon hatchling with iridescent purple and gold scales, TCG art'
+      },
+      {
+        id: '023', name: 'Drakonis', stage: 'Stage 2', evolvesFrom: '022', evolvesTo: '024', type: 'Dragon', hp: 130, retreat: 2,
+        ability: 'Surge Evolution: Search for #024 Astragon when played as an evolution.',
+        moves: [
+          { name: 'Astral Slash', cost: ['Dragon', 'Normal'], ap: 65, effect: 'Cuts through the air with starlight.' },
+          { name: 'Draco Flare', cost: ['Dragon', 'Dragon'], ap: 100, effect: 'Blasts violet-gold dragon fire.' },
+          { name: 'Nova Wing', cost: ['Dragon', 'Dragon', 'Normal'], ap: 125, effect: 'Strikes with sweeping starlit wings.' },
+        ],
+        flavor: 'Soars above Prism Spire at dusk, leaving trails of sparkling stardust.',
+        aiPrompt: 'majestic winged dragon with cosmic purple scales and glowing star crest, TCG art'
+      },
+      {
+        id: '024', name: 'Astragon', stage: 'Stage 3', evolvesFrom: '023', evolvesTo: null, type: 'Dragon', hp: 185, retreat: 2,
+        ability: 'Prism Refraction: Bends starlight into devastating AP.',
+        moves: [
+          { name: 'Starlight Pulse', cost: ['Dragon', 'Normal'], ap: 80, effect: 'Fires a concentrated beam of cosmic light.' },
+          { name: 'Event Horizon', cost: ['Dragon', 'Dragon', 'Normal'], ap: 145, effect: 'Collapses starlight into a crushing strike.' },
+          { name: 'Astral Singularity', cost: ['Dragon', 'Dragon', 'Dragon', 'Normal'], ap: 180, effect: 'Unleashes the full power of Prism Spire.' },
+        ],
+        flavor: 'Legend of Series 1: Evolution — a celestial dragon wreathed in prism aurora.',
+        aiPrompt: 'godlike cosmic prism dragon with nebula wings and radiant starlight, ultra rare TCG art'
+      },
+    ];
+
+    const PACK_TIERS = {
+      base: {
+        id: 'base',
+        name: 'Base Pack',
+        price: 50,
+        cardCount: 5,
+        badge: 'BASE PACK',
+        subtitle: 'STARTER & EVO MIX',
+        glyph: 'JG',
+        cardBg: 'from-indigo-900 via-purple-950 to-slate-950',
+        accentText: 'text-indigo-300',
+        desc: '5 cards. Evolution cards can drop here, with mostly Stage 1s and classic pulls.',
+        evoBonusLabel: 'Evo Rate: Standard',
+        weights: [
+          { rarity: 'Common', weight: 62 },
+          { rarity: 'Uncommon', weight: 24 },
+          { rarity: 'Rare Hollow', weight: 9 },
+          { rarity: 'Ultra Rare', weight: 3.5 },
+          { rarity: 'Shiny', weight: 1.1 },
+          { rarity: 'Prismatic Legendary', weight: 0.4 },
+        ],
+      },
+      evolution: {
+        id: 'evolution',
+        name: 'Evolution Pack',
+        price: 90,
+        cardCount: 5,
+        badge: 'EVOLUTION PACK',
+        subtitle: 'STAGE 2 & STAGE 3 FOCUS',
+        glyph: '🧬',
+        cardBg: 'from-cyan-900 via-indigo-950 to-slate-950',
+        accentText: 'text-cyan-300',
+        desc: '5 cards with a heavily boosted chance to pull Stage 2 & Stage 3 evolutions!',
+        evoBonusLabel: 'Evo Rate: High (Stage 2/3 Boost)',
+        weights: [
+          { rarity: 'Common', weight: 28 },
+          { rarity: 'Uncommon', weight: 40 },
+          { rarity: 'Rare Hollow', weight: 18 },
+          { rarity: 'Ultra Rare', weight: 9.5 },
+          { rarity: 'Shiny', weight: 3.2 },
+          { rarity: 'Prismatic Legendary', weight: 1.3 },
+        ],
+      },
+      guaranteed: {
+        id: 'guaranteed',
+        name: 'Guaranteed Pack',
+        price: 150,
+        cardCount: 5,
+        badge: 'GUARANTEED PACK',
+        subtitle: 'HOLLOW OR HIGHER + EVOS',
+        glyph: '✦',
+        cardBg: 'from-amber-900 via-rose-950 to-slate-950',
+        accentText: 'text-amber-300',
+        desc: '5 cards featuring high Stage 2/3 evolution odds and guaranteed Rare Hollow+ hits!',
+        evoBonusLabel: 'Evo Rate: Very High + Rare+ Hit',
+        weights: [
+          { rarity: 'Common', weight: 12 },
+          { rarity: 'Uncommon', weight: 36 },
+          { rarity: 'Rare Hollow', weight: 30 },
+          { rarity: 'Ultra Rare', weight: 14 },
+          { rarity: 'Shiny', weight: 5.5 },
+          { rarity: 'Prismatic Legendary', weight: 2.5 },
+        ],
+      },
+      legendary: {
+        id: 'legendary',
+        name: 'Legendary Pack',
+        price: 260,
+        cardCount: 5,
+        badge: 'LEGENDARY PACK',
+        subtitle: 'APEX EVOS & SHINY / PRISMATIC',
+        glyph: '👑',
+        cardBg: 'from-fuchsia-900 via-purple-950 to-amber-950',
+        accentText: 'text-fuchsia-300',
+        desc: '5 elite cards packed with Stage 3 Apex evolutions, Ultra Rares, Shinies & Prismatic Legendaries!',
+        evoBonusLabel: 'Evo Rate: Apex Stage 2/3 Surge',
+        weights: [
+          { rarity: 'Common', weight: 5 },
+          { rarity: 'Uncommon', weight: 25 },
+          { rarity: 'Rare Hollow', weight: 28 },
+          { rarity: 'Ultra Rare', weight: 22 },
+          { rarity: 'Shiny', weight: 11 },
+          { rarity: 'Prismatic Legendary', weight: 9 },
+        ],
+      },
+    };
+
+    const SLEEVE_ITEMS = [
+      { id: 'silver', name: 'Classic Silver', price: 0, badgeClass: 'sleeve-silver', desc: 'Clean metallic silver collector sleeve.' },
+      { id: 'gold', name: 'Astragon Gold', price: 110, badgeClass: 'sleeve-gold', desc: 'Radiant gold rim & warm collector aura.' },
+      { id: 'prism', name: 'Prism Spire', price: 190, badgeClass: 'sleeve-prism', desc: 'Iridescent violet & sky-blue prism border.' },
+    ];
+
+    const PLAYMAT_ITEMS = [
+      { id: 'obsidian', name: 'Obsidian Arena', price: 0, matClass: '', desc: 'Default dark studio opening mat.' },
+      { id: 'caldera', name: 'Embercrag Mat', price: 180, matClass: 'playmat-caldera', desc: 'Warm volcanic glow across the opening stage.' },
+      { id: 'prism', name: 'Prism Spire Mat', price: 320, matClass: 'playmat-prism', desc: 'Cosmic purple & starlight stage backdrop.' },
+    ];
+
+    const BACKGROUND_ITEMS = [
+      { id: 'midnight', name: 'Midnight Studio', price: 0, bodyClass: 'bg-theme-midnight', swatch: 'linear-gradient(135deg, #1e1b4b, #090d16)', desc: 'Classic deep indigo & obsidian collector backdrop.' },
+      { id: 'volcano', name: 'Embercrag Glow', price: 120, bodyClass: 'bg-theme-volcano', swatch: 'linear-gradient(135deg, #7c2d12, #1c0a05)', desc: 'Warm volcanic ember gradient inspired by Embercrag Caldera.' },
+      { id: 'ocean', name: 'Coralshoal Depths', price: 160, bodyClass: 'bg-theme-ocean', swatch: 'linear-gradient(135deg, #075985, #041e32)', desc: 'Deep ocean blue backdrop from Coralshoal Bay.' },
+      { id: 'nebula', name: 'Prism Spire Nebula', price: 260, bodyClass: 'bg-theme-nebula', swatch: 'linear-gradient(135deg, #581c87, #f472b6)', desc: 'Cosmic violet & starlight backdrop at Prism Spire.' },
+    ];
+
+    const RARITY_STYLES = {
+      'Common':              { frameClass: '',                pillClass: 'bg-slate-700/80 text-slate-200',         short: 'C',   sellPrice: 12 },
+      'Uncommon':            { frameClass: '',                pillClass: 'bg-emerald-500/20 text-emerald-300',     short: 'U',   sellPrice: 24 },
+      'Rare Hollow':         { frameClass: 'rarity-hollow',   pillClass: 'bg-purple-500/25 text-purple-200',       short: 'RH',  sellPrice: 55 },
+      'Ultra Rare':          { frameClass: 'rarity-ultra',    pillClass: 'bg-amber-500/25 text-amber-200',         short: 'UR',  sellPrice: 110 },
+      'Shiny':               { frameClass: 'rarity-shiny',    pillClass: 'bg-teal-400/25 text-teal-200',           short: 'SH',  sellPrice: 175 },
+      'Prismatic Legendary': { frameClass: 'rarity-prismatic',pillClass: 'bg-pink-500/30 text-pink-200',           short: 'PR★', sellPrice: 280 },
+    };
+
+    const RIVAL_TRAINERS = [
+      { name: 'Blaze Warden Kael', lineupIds: ['001', '002', '003'] },
+      { name: 'Tidecaller Maya', lineupIds: ['004', '005', '006'] },
+      { name: 'Cragmaster Torin', lineupIds: ['007', '008', '009'] },
+      { name: 'Stormseer Lyra', lineupIds: ['019', '020', '021'] },
+      { name: 'Prism Arbiter Vex', lineupIds: ['022', '023', '024'] },
+    ];
+
+    const STARTING_MONEY = 250;
+    const STORAGE_KEY = 'jorgemon_tcg_s1_state_v3';
+    const AI_CACHE_KEY = 'jorgemon_tcg_s1_ai_art_v1';
+
+    let appState = {
+      packsOpened: 0,
+      money: STARTING_MONEY,
+      collection: {},
+      ownedSleeves: ['silver'],
+      equippedSleeve: 'silver',
+      ownedPlaymats: ['obsidian'],
+      equippedPlaymat: 'obsidian',
+      ownedBackgrounds: ['midnight'],
+      equippedBackground: 'midnight',
+      catalysts: 0,
+      tutorialCompleted: false,
+      tiltEnabled: true,
+    };
+
+    let selectedPackTier = 'base';
+    let currentPackCards = [];
+    let revealedIndex = 0;
+    let inspectedCardObj = null;
+    let autoGenerateAI = true;
+    let soundEnabled = true;
+    let tutorialPackRipped = false;
+    let tutorialFeaturedCard = null;
+    let tutorialStep = 1;
+    let titleBattleIndex = 0;
+
+    // Live Battle State
+    let battleState = null;
+
+    const TITLE_CLASH_PAIRS = [
+      { leftId: '003', rightId: '006', moveLeft: 'Magma Stampede (135 AP)', moveRight: 'Hydro Crush (130 AP)', note: 'Ignisceros vs. Abyssalord — Fire & Water clash atop the cliffs!' },
+      { leftId: '024', rightId: '018', moveLeft: 'Event Horizon (145 AP)', moveRight: 'Cyclone Plunge (130 AP)', note: 'Astragon vs. Tempestroc — Cosmic Dragon vs. Storm Roc!' },
+      { leftId: '021', rightId: '009', moveLeft: 'Thunder Stomp (135 AP)', moveRight: 'Fault Line (120 AP)', note: 'Thundermammoth vs. Tectonox — High-voltage fur meets continental stone!' },
+      { leftId: '015', rightId: '012', moveLeft: 'Sovereign Roar (125 AP)', moveRight: 'Swamp Maw (125 AP)', note: 'Valiantmane vs. Miasmaw — Plains sovereign faces the marsh serpent!' },
+    ];
+
+    const aiArtCache = new Map();
+    const aiArtInFlight = new Set();
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function showToast(msg, variant = 'info') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.className = `pointer-events-none fixed right-5 bottom-5 z-[110] rounded-xl border px-4 py-3 text-xs font-bold shadow-2xl transition-all duration-300 sm:text-sm ${
+        variant === 'error'
+          ? 'border-rose-500/60 bg-rose-950/95 text-rose-100'
+          : 'border-indigo-500/50 bg-slate-900/95 text-white'
+      }`;
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-16', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+      });
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2600);
+    }
+
+    // ==================== WEB AUDIO SFX ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTearSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.16);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + 0.15);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+    }
+
+    function playHitSound(strong = false) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = strong ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(strong ? 220 : 165, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.008, now + 0.19);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    function playFlipSound(rarity = 'Common') {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notesMap = {
+        'Common': [392, 523.25],
+        'Uncommon': [440, 554.37, 659.25],
+        'Rare Hollow': [523.25, 659.25, 783.99],
+        'Ultra Rare': [587.33, 739.99, 880, 1174.66],
+        'Shiny': [659.25, 830.61, 987.77, 1318.5],
+        'Prismatic Legendary': [523.25, 659.25, 783.99, 1046.5, 1318.5],
+      };
+      const notes = notesMap[rarity] || notesMap.Common;
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = rarity === 'Common' ? 'triangle' : 'sine';
+        const start = now + idx * 0.055;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.14, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.3);
+      });
+    }
+
+    function spawnSparkles(x, y, color = '#fbbf24', count = 16) {
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'sparkle-dot';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 45 + Math.random() * 85;
+        const size = 5 + Math.random() * 6;
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.background = i % 2 === 0 ? color : '#ffffff';
+        dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 900);
+      }
+    }
+
+    // ==================== PERSISTENCE ====================
+    function loadPersistedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            appState = {
+              packsOpened: Number(parsed.packsOpened) || 0,
+              money: typeof parsed.money === 'number' && !Number.isNaN(parsed.money) ? parsed.money : STARTING_MONEY,
+              collection: parsed.collection && typeof parsed.collection === 'object' ? parsed.collection : {},
+              ownedSleeves: Array.isArray(parsed.ownedSleeves) && parsed.ownedSleeves.length ? parsed.ownedSleeves : ['silver'],
+              equippedSleeve: parsed.equippedSleeve || 'silver',
+              ownedPlaymats: Array.isArray(parsed.ownedPlaymats) && parsed.ownedPlaymats.length ? parsed.ownedPlaymats : ['obsidian'],
+              equippedPlaymat: parsed.equippedPlaymat || 'obsidian',
+              ownedBackgrounds: Array.isArray(parsed.ownedBackgrounds) && parsed.ownedBackgrounds.length ? parsed.ownedBackgrounds : ['midnight'],
+              equippedBackground: parsed.equippedBackground || 'midnight',
+              catalysts: Number(parsed.catalysts) || 0,
+              tutorialCompleted: Boolean(parsed.tutorialCompleted),
+              tiltEnabled: parsed.tiltEnabled !== undefined ? Boolean(parsed.tiltEnabled) : true,
+            };
+          }
+        }
+      } catch (e) {}
+
+      // Seed a starter collection if brand new so the player immediately has cards for Battle & Binder
+      if (Object.keys(appState.collection).length === 0 && appState.packsOpened === 0) {
+        ['001', '004', '007', '013', '019', '022'].forEach(id => {
+          const c = ROSTER.find(item => item.id === id);
+          if (c) {
+            appState.collection[`${c.id}_Common`] = { card: { ...c, rarity: 'Common' }, count: 1 };
+          }
+        });
+      }
+
+      try {
+        const rawAi = localStorage.getItem(AI_CACHE_KEY);
+        if (rawAi) {
+          const parsedAi = JSON.parse(rawAi);
+          if (parsedAi && typeof parsedAi === 'object') {
+            Object.entries(parsedAi).forEach(([k, v]) => {
+              if (typeof v === 'string' && v.startsWith('data:image/')) {
+                aiArtCache.set(k, v);
+              }
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function saveAICacheToStorage() {
+      try {
+        const obj = {};
+        let count = 0;
+        for (const [k, v] of aiArtCache.entries()) {
+          if (count >= 12) break;
+          obj[k] = v;
+          count++;
+        }
+        localStorage.setItem(AI_CACHE_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    // ==================== ARTWORK & CARD RENDERING ====================
+    function generateCreatureSVG(card) {
+      const meta = TYPE_META[card.type] || TYPE_META.Normal;
+      const isShiny = card.rarity === 'Shiny';
+      const isPrismatic = card.rarity === 'Prismatic Legendary';
+      const primary = isShiny ? '#2dd4bf' : isPrismatic ? '#f472b6' : meta.svgAccent;
+      const secondary = isShiny ? '#fde047' : isPrismatic ? '#38bdf8' : '#f8fafc';
+      const num = parseInt(card.id, 10) || 1;
+      const hasWings = card.type === 'Flying' || card.type === 'Dragon' || num % 5 === 0;
+      const hasHorns = card.type === 'Fire' || card.type === 'Ground' || card.type === 'Electric' || num % 3 === 0;
+
+      return `
+        <svg viewBox="0 0 240 150" class="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky_${card.id}_${card.rarity.replace(/\s+/g,'_')}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${meta.svgSky}" />
+              <stop offset="100%" stop-color="#090d16" />
+            </linearGradient>
+            <radialGradient id="aura_${card.id}_${card.rarity.replace(/\s+/g,'_')}" cx="50%" cy="55%" r="48%">
+              <stop offset="0%" stop-color="${primary}" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="${primary}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="240" height="150" fill="url(#sky_${card.id}_${card.rarity.replace(/\s+/g,'_')})" />
+          <ellipse cx="120" cy="84" rx="86" ry="52" fill="url(#aura_${card.id}_${card.rarity.replace(/\s+/g,'_')})" />
+          <path d="M0 118 Q60 100 120 116 T240 112 L240 150 L0 150 Z" fill="${meta.svgGround}" />
+          ${hasWings ? `
+            <path d="M95 76 L32 34 L54 78 L26 84 L86 96 Z" fill="${primary}" opacity="0.82" />
+            <path d="M145 76 L208 34 L186 78 L214 84 L154 96 Z" fill="${primary}" opacity="0.82" />
+          ` : ''}
+          <ellipse cx="120" cy="92" rx="34" ry="26" fill="${primary}" stroke="${secondary}" stroke-width="2.2" />
+          <circle cx="144" cy="70" r="20" fill="${primary}" stroke="${secondary}" stroke-width="2.2" />
+          ${hasHorns ? `
+            <polygon points="136,52 128,24 145,48" fill="${secondary}" />
+            <polygon points="150,52 158,26 157,52" fill="${secondary}" />
+          ` : `
+            <polygon points="134,54 126,34 143,50" fill="${secondary}" />
+          `}
+          <circle cx="151" cy="67" r="4.5" fill="#090d16" />
+          <circle cx="152.5" cy="65.5" r="1.7" fill="#ffffff" />
+          <path d="M88 94 Q64 78 74 56" fill="none" stroke="${primary}" stroke-width="6" stroke-linecap="round" />
+          <circle cx="74" cy="55" r="7" fill="${secondary}" opacity="0.9" />
+        </svg>
+      `;
+    }
+
+    function getArtKey(card) {
+      return `${card.id}__${card.rarity}`;
+    }
+
+    function renderArtBoxContent(card, compact = false) {
+      const key = getArtKey(card);
+      const cachedUrl = aiArtCache.get(key);
+      if (cachedUrl) {
+        return `<img src="${cachedUrl}" alt="${card.name}" class="h-full w-full object-cover" />`;
+      }
+      if (aiArtInFlight.has(key)) {
+        return `
+          <div class="relative flex h-full w-full items-center justify-center">
+            ${generateCreatureSVG(card)}
+            <div class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/65 backdrop-blur-[1px]">
+              <div class="h-5 w-5 animate-spin rounded-full border-2 border-amber-300 border-t-transparent"></div>
+              ${compact ? '' : '<span class="mt-1 text-[9px] font-extrabold tracking-wider text-amber-200 uppercase">AI Art...</span>'}
+            </div>
+          </div>
+        `;
+      }
+      return generateCreatureSVG(card);
+    }
+
+    async function requestAIArtForCard(card, force = false) {
+      const key = getArtKey(card);
+      if (!force && aiArtCache.has(key)) {
+        return aiArtCache.get(key);
+      }
+      if (aiArtInFlight.has(key)) return null;
+
+      aiArtInFlight.add(key);
+      refreshCardArtSlots(card);
+
+      const rarityAddon =
+        card.rarity === 'Prismatic Legendary' ? 'prismatic rainbow holographic aura, celestial god-tier TCG full art, ultra detailed' :
+        card.rarity === 'Shiny' ? 'rare shiny alternate color palette, sparkling cyan and gold foil accents, TCG art' :
+        card.rarity === 'Ultra Rare' ? 'radiant golden foil highlights, dramatic action pose, high-detail TCG card art' :
+        card.rarity === 'Rare Hollow' ? 'holographic shimmer accents, dynamic battle lighting, TCG art' :
+        'clean trading card game illustration, crisp creature silhouette';
+
+      const prompt = `Trading card game artwork of ${card.name}, a ${card.type}-type ${card.stage} creature. ${card.aiPrompt}. ${rarityAddon}. No text, no watermarks, no card borders.`;
+
+      try {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+        if (base64Data) {
+          const dataUrl = `data:image/png;base64,${base64Data}`;
+          aiArtCache.set(key, dataUrl);
+          saveAICacheToStorage();
+          return dataUrl;
+        }
+      } catch (err) {
+        // Fallback SVG remains visible gracefully
+      } finally {
+        aiArtInFlight.delete(key);
+        refreshCardArtSlots(card);
+      }
+      return null;
+    }
+
+    function refreshCardArtSlots(card) {
+      const key = getArtKey(card);
+      document.querySelectorAll(`[data-art-key="${key}"]`).forEach(el => {
+        const compact = el.dataset.artCompact === '1';
+        el.innerHTML = renderArtBoxContent(card, compact);
+      });
+      if (inspectedCardObj && getArtKey(inspectedCardObj) === key) {
+        const statusEl = document.getElementById('inspect-ai-status');
+        if (statusEl) {
+          statusEl.textContent = aiArtCache.has(key)
+            ? '✓ AI illustration active!'
+            : aiArtInFlight.has(key)
+              ? 'Generating AI illustration...'
+              : 'Using vector art fallback.';
+        }
+      }
+    }
+
+    function renderCostPips(costArr = []) {
+      return costArr.map(c => {
+        const m = TYPE_META[c] || TYPE_META.Normal;
+        return `<span class="inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black shadow ${m.pip}" title="${c} Shard">${m.icon}</span>`;
+      }).join('');
+    }
+
+    function createCardHTML(card, interactive = true) {
+      const meta = TYPE_META[card.type] || TYPE_META.Normal;
+      const rStyle = RARITY_STYLES[card.rarity] || RARITY_STYLES.Common;
+      const sleeveObj = SLEEVE_ITEMS.find(s => s.id === appState.equippedSleeve) || SLEEVE_ITEMS[0];
+      const artKey = getArtKey(card);
+      const movesHtml = (card.moves || []).slice(0, 3).map(mv => `
+        <div class="flex items-center justify-between gap-1 rounded bg-slate-900/80 px-1.5 py-0.5 text-[10px]">
+          <div class="flex min-w-0 items-center gap-1">
+            <span class="flex shrink-0 items-center gap-0.5">${renderCostPips(mv.cost)}</span>
+            <span class="truncate font-bold text-slate-100">${mv.name}</span>
+          </div>
+          <span class="shrink-0 font-display font-black text-amber-300">${mv.ap} AP</span>
+        </div>
+      `).join('');
+
+      return `
+        <div class="jorge-card ${rStyle.frameClass} ${sleeveObj.badgeClass || ''}"
+          ${interactive ? `onmousemove="tiltCard(event, this)" onmouseleave="resetCardTilt(this)" onclick='openInspectModal(${JSON.stringify(card).replace(/'/g, "&#39;")})'` : ''}>
+          <div class="holo-glare"></div>
+          <div class="card-inner bg-gradient-to-b ${meta.bg}">
+            <div class="flex items-center justify-between border-b border-white/10 bg-slate-950/75 px-2.5 py-1.5">
+              <div class="min-w-0">
+                <div class="text-[9px] font-extrabold tracking-wider text-slate-400 uppercase">#${card.id} • ${card.stage}${card.evolvesFrom ? ` (${card.evolvesFrom})` : ''}</div>
+                <div class="font-display truncate text-sm font-black text-white">${card.name}</div>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <span class="font-display text-xs font-black text-rose-300">${card.hp}HP</span>
+                <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold ring-1 ${meta.badge}">${meta.icon}</span>
+              </div>
+            </div>
+
+            <div data-art-key="${artKey}" data-art-compact="0" class="relative h-36 w-full shrink-0 overflow-hidden border-b border-white/10">
+              ${renderArtBoxContent(card, false)}
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between bg-slate-950/80 p-2">
+              <div class="space-y-1">${movesHtml}</div>
+              <div class="mt-1 flex items-center justify-between border-t border-white/10 pt-1 text-[9px] font-bold text-slate-300">
+                <span>WK: ${meta.weakness} +30</span>
+                <span class="rounded bg-white/10 px-1.5 py-0.5 text-amber-200">${card.rarity}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function tiltCard(e, el) {
+      if (!appState.tiltEnabled) return;
+      const rect = el.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotY = (x - 0.5) * 22;
+      const rotX = (0.5 - y) * 22;
+      el.style.transform = `perspective(900px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.03)`;
+      const glare = el.querySelector('.holo-glare');
+      if (glare) {
+        glare.style.setProperty('--mx', `${(x * 100).toFixed(0)}%`);
+        glare.style.setProperty('--my', `${(y * 100).toFixed(0)}%`);
+      }
+    }
+
+    function resetCardTilt(el) {
+      el.style.transform = '';
+    }
+
+    // ==================== PACK OPENING & ECONOMY ====================
+    function rollRarityForTier(tierKey) {
+      const tier = PACK_TIERS[tierKey] || PACK_TIERS.base;
+      const total = tier.weights.reduce((acc, item) => acc + item.weight, 0);
+      let roll = Math.random() * total;
+      for (const item of tier.weights) {
+        roll -= item.weight;
+        if (roll <= 0) return item.rarity;
+      }
+      return 'Common';
+    }
+
+    function pickCreatureForRarityAndTier(rarity, tierKey) {
+      const stage1 = ROSTER.filter(c => c.stage === 'Stage 1');
+      const stage2 = ROSTER.filter(c => c.stage === 'Stage 2');
+      const stage3 = ROSTER.filter(c => c.stage === 'Stage 3');
+
+      if (tierKey === 'evolution') {
+        const evoPool = [...stage2, ...stage2, ...stage3, ...stage3, ...stage1];
+        return pick(evoPool);
+      }
+      if (tierKey === 'guaranteed') {
+        const pool = rarity === 'Common' ? [...stage1, ...stage2] : [...stage2, ...stage3, ...stage3];
+        return pick(pool);
+      }
+      if (tierKey === 'legendary') {
+        const apexPool = [...stage3, ...stage3, ...stage2, ...stage1];
+        return pick(apexPool);
+      }
+      // Base pack: mostly Stage 1 & 2, occasionally Stage 3
+      if (rarity === 'Prismatic Legendary' || rarity === 'Shiny') return pick([...stage3, ...stage2]);
+      if (rarity === 'Ultra Rare' || rarity === 'Rare Hollow') return pick([...stage2, ...stage3, ...stage1]);
+      if (rarity === 'Uncommon') return pick([...stage2, ...stage1]);
+      return pick([...stage1, ...stage1, ...stage2]);
+    }
+
+    function selectPackTier(tierKey) {
+      if (!PACK_TIERS[tierKey]) return;
+      selectedPackTier = tierKey;
+      renderPackShopUI();
+      resetPackStage();
+    }
+
+    function renderPackShopUI() {
+      const grid = document.getElementById('pack-tier-grid');
+      const balance = Number(appState.money) || 0;
+      const balLabel = document.getElementById('shop-balance-label');
+      if (balLabel) balLabel.textContent = String(balance);
+
+      if (grid) {
+        grid.innerHTML = Object.values(PACK_TIERS).map(tier => {
+          const active = selectedPackTier === tier.id;
+          const canAfford = balance >= tier.price;
+          return `
+            <button type="button" onclick="selectPackTier('${tier.id}')"
+              class="rounded-2xl border p-4 text-left transition ${
+                active
+                  ? 'border-indigo-400 bg-indigo-950/60 ring-2 ring-indigo-400/50'
+                  : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-sm font-black text-white">${tier.glyph} ${tier.name}</span>
+                <span class="rounded-full px-2.5 py-0.5 text-xs font-extrabold ${canAfford ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                  $${tier.price}
+                </span>
+              </div>
+              <p class="mt-1 text-[11px] font-bold ${tier.accentText}">${tier.evoBonusLabel}</p>
+              <p class="mt-1 text-[11px] text-slate-400">${tier.desc}</p>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const tier = PACK_TIERS[selectedPackTier] || PACK_TIERS.base;
+      const packEl = document.getElementById('booster-pack');
+      if (packEl) {
+        packEl.className = `booster-pack flex flex-col justify-between overflow-hidden border border-indigo-400/60 bg-gradient-to-b ${tier.cardBg}`;
+      }
+      const topBadge = document.getElementById('pack-badge-top');
+      const subLabel = document.getElementById('pack-sub-label');
+      const glyphEl = document.getElementById('pack-center-glyph');
+      const priceTag = document.getElementById('pack-price-tag');
+      const oddsEl = document.getElementById('pack-odds-summary');
+      const ripBtn = document.getElementById('rip-btn');
+
+      if (topBadge) topBadge.textContent = `SERIES 1 • ${tier.badge}`;
+      if (subLabel) subLabel.textContent = tier.subtitle;
+      if (glyphEl) glyphEl.textContent = tier.glyph;
+      if (priceTag) priceTag.textContent = `$${tier.price} • ${tier.cardCount} CARDS`;
+      if (oddsEl) {
+        oddsEl.textContent = `${tier.evoBonusLabel} • Pulls Common, Uncommon, Rare Hollow, Ultra Rare, Shiny & Prismatic Legendary.`;
+      }
+      if (ripBtn) {
+        ripBtn.textContent = `Buy & Rip ${tier.name} ($${tier.price})`;
+        ripBtn.disabled = balance < tier.price;
+        ripBtn.className = balance >= tier.price
+          ? 'mt-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-7 py-3 font-display text-sm font-extrabold tracking-wide text-white shadow-lg shadow-indigo-600/30 transition hover:scale-105 hover:from-indigo-500 hover:to-pink-500 active:scale-95'
+          : 'mt-4 cursor-not-allowed rounded-xl bg-slate-800 px-7 py-3 font-display text-sm font-extrabold text-slate-500';
+      }
+    }
+
+    function buyPack(tierKey) {
+      const tier = PACK_TIERS[tierKey];
+      if (!tier) return false;
+      const balance = Number(appState.money) || 0;
+      if (balance < tier.price) {
+        showToast(`Need $${tier.price} for ${tier.name}! Sell cards in Binder or win a Battle.`, 'error');
+        return false;
+      }
+      appState.money = balance - tier.price;
+      saveState();
+      updateHeaderStats();
+      renderPackShopUI();
+      renderShopTab();
+      renderBackgroundsShop();
+      return true;
+    }
+
+    function ripPack() {
+      const packEl = document.getElementById('booster-pack');
+      if (!packEl || packEl.classList.contains('pack-ripped')) return;
+
+      const tier = PACK_TIERS[selectedPackTier] || PACK_TIERS.base;
+      if (!buyPack(tier.id)) return;
+
+      const rect = packEl.getBoundingClientRect();
+      spawnSparkles(rect.left + rect.width / 2, rect.top + 40, '#c084fc', 22);
+      playTearSound();
+      packEl.classList.add('pack-ripped');
+
+      const pulled = [];
+      for (let i = 0; i < tier.cardCount; i++) {
+        const rarity = rollRarityForTier(tier.id);
+        const baseCreature = pickCreatureForRarityAndTier(rarity, tier.id);
+        pulled.push({ ...baseCreature, rarity });
+      }
+
+      currentPackCards = pulled;
+      revealedIndex = 0;
+      appState.packsOpened += 1;
+
+      pulled.forEach(card => {
+        const key = `${card.id}_${card.rarity}`;
+        if (!appState.collection[key]) {
+          appState.collection[key] = { card, count: 1 };
+        } else {
+          appState.collection[key].count += 1;
+        }
+        if (autoGenerateAI) {
+          requestAIArtForCard(card, false);
+        }
+      });
+
+      saveState();
+      updateHeaderStats();
+
+      setTimeout(() => {
+        packEl.classList.remove('pack-ripped');
+        document.getElementById('pack-stage').classList.add('hidden');
+        document.getElementById('reveal-stage').classList.remove('hidden');
+        document.getElementById('reveal-stage').classList.add('flex');
+        renderRevealedCards();
+        playFlipSound(currentPackCards[0]?.rarity || 'Common');
+      }, 380);
+    }
+
+    function renderRevealedCards() {
+      const grid = document.getElementById('revealed-cards-grid');
+      const counter = document.getElementById('reveal-counter');
+      const nextBtn = document.getElementById('reveal-next-btn');
+      const allBtn = document.getElementById('reveal-all-btn');
+      if (!grid) return;
+
+      const shown = currentPackCards.slice(0, Math.max(1, revealedIndex + 1));
+      grid.innerHTML = shown.map(card => createCardHTML(card, true)).join('');
+      applyCosmeticsToDOM();
+
+      if (counter) counter.textContent = `Card ${shown.length} of ${currentPackCards.length}`;
+      const done = shown.length >= currentPackCards.length;
+      if (nextBtn) nextBtn.classList.toggle('hidden', done);
+      if (allBtn) allBtn.classList.toggle('hidden', done);
+    }
+
+    function revealNextCard() {
+      if (revealedIndex + 1 < currentPackCards.length) {
+        revealedIndex += 1;
+        renderRevealedCards();
+        playFlipSound(currentPackCards[revealedIndex]?.rarity || 'Common');
+      }
+    }
+
+    function revealAllCards() {
+      revealedIndex = currentPackCards.length - 1;
+      renderRevealedCards();
+      playFlipSound('Ultra Rare');
+    }
+
+    function resetPackStage() {
+      currentPackCards = [];
+      revealedIndex = 0;
+      const rev = document.getElementById('reveal-stage');
+      const pStage = document.getElementById('pack-stage');
+      if (rev) {
+        rev.classList.add('hidden');
+        rev.classList.remove('flex');
+      }
+      if (pStage) pStage.classList.remove('hidden');
+    }
+
+    // ==================== SHOP, SLEEVES, BACKGROUNDS & BINDER ====================
+    function buyOrEquipSleeve(sleeveId) {
+      const item = SLEEVE_ITEMS.find(s => s.id === sleeveId);
+      if (!item) return;
+      if (appState.ownedSleeves.includes(sleeveId)) {
+        appState.equippedSleeve = sleeveId;
+        saveState();
+        applyCosmeticsToDOM();
+        renderShopTab();
+        showToast(`Equipped ${item.name} sleeve!`);
+        return;
+      }
+      const balance = Number(appState.money) || 0;
+      if (balance < item.price) {
+        showToast(`Need $${item.price} for ${item.name} sleeve!`, 'error');
+        return;
+      }
+      appState.money = balance - item.price;
+      appState.ownedSleeves.push(sleeveId);
+      appState.equippedSleeve = sleeveId;
+      saveState();
+      updateHeaderStats();
+      applyCosmeticsToDOM();
+      renderPackShopUI();
+      renderShopTab();
+      renderBackgroundsShop();
+      playFlipSound('Rare Hollow');
+      showToast(`Unlocked & equipped ${item.name} sleeve!`);
+    }
+
+    function buyCatalyst() {
+      const cost = 75;
+      const balance = Number(appState.money) || 0;
+      if (balance < cost) {
+        showToast(`Need $${cost} for a Surge Catalyst!`, 'error');
+        return;
+      }
+      appState.money = balance - cost;
+      appState.catalysts = (appState.catalysts || 0) + 1;
+      saveState();
+      updateHeaderStats();
+      renderPackShopUI();
+      renderShopTab();
+      renderBackgroundsShop();
+      playFlipSound('Rare Hollow');
+      showToast('Purchased +1 Surge Catalyst!');
+    }
+
+    function renderShopTab() {
+      const balance = Number(appState.money) || 0;
+      const balEl = document.getElementById('shop-tab-balance');
+      if (balEl) balEl.textContent = `$${balance}`;
+
+      const packsGrid = document.getElementById('shop-packs-grid');
+      if (packsGrid) {
+        packsGrid.innerHTML = Object.values(PACK_TIERS).map(tier => {
+          const canAfford = balance >= tier.price;
+          return `
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-display text-base font-black text-white">${tier.glyph} ${tier.name}</span>
+                  <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-extrabold text-emerald-300">$${tier.price}</span>
+                </div>
+                <p class="mt-1 text-xs font-bold ${tier.accentText}">${tier.evoBonusLabel}</p>
+                <p class="mt-1.5 text-xs text-slate-400">${tier.desc}</p>
+              </div>
+              <button type="button" onclick="selectPackTier('${tier.id}'); switchTab('open'); ripPack();"
+                class="mt-4 w-full rounded-xl py-2.5 text-xs font-extrabold transition ${
+                  canAfford
+                    ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                    : 'cursor-not-allowed bg-slate-800 text-slate-500'
+                }">
+                ${canAfford ? `Buy & Rip ($${tier.price})` : `Need $${tier.price - balance} More`}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const itemsGrid = document.getElementById('shop-items-grid');
+      if (itemsGrid) {
+        const sleeveCards = SLEEVE_ITEMS.map(s => {
+          const owned = appState.ownedSleeves.includes(s.id);
+          const equipped = appState.equippedSleeve === s.id;
+          const canAfford = balance >= s.price;
+          return `
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-display text-sm font-black text-white">${s.name} Sleeve</span>
+                  <span class="text-xs font-extrabold text-amber-300">${s.price === 0 ? 'FREE' : `$${s.price}`}</span>
+                </div>
+                <p class="mt-1.5 text-xs text-slate-400">${s.desc}</p>
+              </div>
+              <button type="button" onclick="buyOrEquipSleeve('${s.id}')"
+                class="mt-4 w-full rounded-xl py-2 text-xs font-extrabold transition ${
+                  equipped
+                    ? 'bg-emerald-600/30 text-emerald-200 ring-1 ring-emerald-400/50'
+                    : owned
+                      ? 'bg-slate-800 text-white hover:bg-slate-700'
+                      : canAfford
+                        ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                        : 'cursor-not-allowed bg-slate-800 text-slate-500'
+                }">
+                ${equipped ? '✓ Equipped' : owned ? 'Equip Sleeve' : canAfford ? `Buy ($${s.price})` : `Need $${s.price - balance}`}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        const catCard = `
+          <div class="flex flex-col justify-between rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-display text-sm font-black text-amber-200">🧬 Surge Catalyst</span>
+                <span class="text-xs font-extrabold text-emerald-300">$75</span>
+              </div>
+              <p class="mt-1.5 text-xs text-slate-300">
+                Stock up on Surge Catalysts (Owned: <strong>${appState.catalysts || 0}</strong>) for high-stage evolution strategies.
+              </p>
+            </div>
+            <button type="button" onclick="buyCatalyst()"
+              class="mt-4 w-full rounded-xl py-2 text-xs font-extrabold transition ${
+                balance >= 75
+                  ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                  : 'cursor-not-allowed bg-slate-800 text-slate-500'
+              }">
+              ${balance >= 75 ? 'Buy Surge Catalyst ($75)' : `Need $${75 - balance} More`}
+            </button>
+          </div>
+        `;
+
+        itemsGrid.innerHTML = sleeveCards + catCard;
+      }
+    }
+
+    function sellCardKey(key, qty = 1) {
+      const entry = appState.collection[key];
+      if (!entry || entry.count < qty) return;
+      const rStyle = RARITY_STYLES[entry.card.rarity] || RARITY_STYLES.Common;
+      const earned = rStyle.sellPrice * qty;
+      entry.count -= qty;
+      if (entry.count <= 0) {
+        delete appState.collection[key];
+      }
+      appState.money = (Number(appState.money) || 0) + earned;
+      saveState();
+      updateHeaderStats();
+      renderPackShopUI();
+      renderShopTab();
+      renderBackgroundsShop();
+      renderBinder();
+      playFlipSound('Uncommon');
+      showToast(`Sold ${qty}x ${entry.card.name} for +$${earned}!`);
+    }
+
+    function sellAllDuplicates() {
+      let totalEarned = 0;
+      let totalSold = 0;
+      Object.entries(appState.collection).forEach(([key, entry]) => {
+        if (entry && entry.count > 1) {
+          const dupes = entry.count - 1;
+          const rStyle = RARITY_STYLES[entry.card.rarity] || RARITY_STYLES.Common;
+          totalEarned += dupes * rStyle.sellPrice;
+          totalSold += dupes;
+          entry.count = 1;
+        }
+      });
+      if (totalSold === 0) {
+        showToast('No duplicate cards to sell!');
+        return;
+      }
+      appState.money = (Number(appState.money) || 0) + totalEarned;
+      saveState();
+      updateHeaderStats();
+      renderPackShopUI();
+      renderShopTab();
+      renderBackgroundsShop();
+      renderBinder();
+      playFlipSound('Rare Hollow');
+      showToast(`Sold ${totalSold} duplicate card(s) for +$${totalEarned}!`);
+    }
+
+    function renderBinder() {
+      const grid = document.getElementById('binder-grid');
+      const emptyEl = document.getElementById('binder-empty');
+      if (!grid) return;
+
+      const q = (document.getElementById('binder-search')?.value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('binder-type-filter')?.value || 'ALL';
+      const rarityFilter = document.getElementById('binder-rarity-filter')?.value || 'ALL';
+
+      const entries = Object.entries(appState.collection)
+        .filter(([, entry]) => entry && entry.count > 0)
+        .map(([key, entry]) => ({ key, ...entry }))
+        .filter(({ card }) => {
+          if (typeFilter !== 'ALL' && card.type !== typeFilter) return false;
+          if (rarityFilter !== 'ALL' && card.rarity !== rarityFilter) return false;
+          if (q) {
+            const hay = `${card.id} ${card.name} ${card.type} ${card.stage} ${card.rarity} ${(card.moves || []).map(m => m.name).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.card.id.localeCompare(b.card.id));
+
+      if (entries.length === 0) {
+        grid.innerHTML = '';
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        return;
+      }
+      if (emptyEl) emptyEl.classList.add('hidden');
+
+      grid.innerHTML = entries.map(({ key, card, count }) => {
+        const meta = TYPE_META[card.type] || TYPE_META.Normal;
+        const rStyle = RARITY_STYLES[card.rarity] || RARITY_STYLES.Common;
+        const topMove = (card.moves && card.moves[card.moves.length - 1]) || { name: 'Strike', ap: 40 };
+        return `
+          <div class="binder-card-frame ${rStyle.frameClass} flex flex-col justify-between">
+            <div onclick='openInspectModal(${JSON.stringify(card).replace(/'/g, "&#39;")})'
+              class="cursor-pointer rounded-lg bg-gradient-to-b ${meta.bg} p-2.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold text-slate-300">#${card.id} • ${card.stage}</span>
+                <span class="rounded-full bg-slate-950/75 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">x${count}</span>
+              </div>
+              <div class="mt-0.5 flex items-center justify-between">
+                <span class="font-display text-base font-black text-white">${card.name}</span>
+                <span class="font-display text-xs font-black text-rose-300">${card.hp} HP</span>
+              </div>
+              <div data-art-key="${getArtKey(card)}" data-art-compact="1" class="mt-2 h-28 w-full overflow-hidden rounded-lg border border-white/10">
+                ${renderArtBoxContent(card, true)}
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[10px] font-bold text-slate-200">
+                <span class="truncate">${topMove.name}</span>
+                <span class="font-display text-amber-300">${topMove.ap} AP</span>
+              </div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between gap-1 px-1 pb-0.5 text-[10px]">
+              <span class="font-bold text-slate-300">${card.rarity}</span>
+              <button type="button" onclick="sellCardKey('${key}', 1)" class="rounded-lg bg-emerald-500/20 px-2.5 py-1 font-extrabold text-emerald-300 ring-1 ring-emerald-400/40 transition hover:bg-emerald-500/35">
+                Sell +$${rStyle.sellPrice}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== PLAYABLE JORGEMON TCG BATTLE ENGINE ====================
+    function getMoveCostTotal(move) {
+      return Array.isArray(move.cost) ? move.cost.length : 1;
+    }
+
+    function makeBattleInstance(card, shards = 1) {
+      return {
+        uid: `${card.id}_${Math.random().toString(36).slice(2, 7)}`,
+        card: { ...card },
+        hp: card.hp,
+        maxHp: card.hp,
+        shards,
+        burned: false,
+      };
+    }
+
+    function startNewBattle(showMsg = false) {
+      const rivalPreset = pick(RIVAL_TRAINERS);
+      const rivalCards = rivalPreset.lineupIds
+        .map(id => ROSTER.find(c => c.id === id))
+        .filter(Boolean);
+
+      const ownedPool = Object.values(appState.collection)
+        .filter(e => e && e.count > 0)
+        .flatMap(e => Array.from({ length: Math.min(e.count, 2) }, () => ({ ...e.card })));
+
+      const fallbackStarter = ROSTER.filter(c => c.stage === 'Stage 1');
+      const deckPool = ownedPool.length >= 5 ? ownedPool : [...ownedPool, ...fallbackStarter];
+
+      const shuffled = [...deckPool].sort(() => Math.random() - 0.5);
+      const stage1First = shuffled.filter(c => c.stage === 'Stage 1');
+      const firstActiveCard = stage1First[0] || shuffled[0] || ROSTER[0];
+      const remainingDeck = shuffled.filter(c => c !== firstActiveCard);
+
+      const initialHand = remainingDeck.splice(0, 4);
+      const benchSeed = remainingDeck.splice(0, 1);
+
+      battleState = {
+        rivalName: rivalPreset.name,
+        turn: 1,
+        playerTurn: true,
+        shardsAttachedThisTurn: false,
+        playerKOs: 0,
+        rivalKOs: 0,
+        active: makeBattleInstance(firstActiveCard, 1),
+        bench: benchSeed.map(c => makeBattleInstance(c, 0)),
+        hand: initialHand,
+        deck: remainingDeck,
+        rivalActive: makeBattleInstance(rivalCards[0] || ROSTER[0], 1),
+        rivalBench: rivalCards.slice(1).map(c => makeBattleInstance(c, 1)),
+        log: [
+          `Battle began against <strong>${rivalPreset.name}</strong>!`,
+          `<strong>${firstActiveCard.name}</strong> enters the Active slot with 1 Shard attached.`
+        ],
+      };
+
+      renderBattleUI();
+      if (showMsg) {
+        showToast(`New battle started vs. ${rivalPreset.name}!`);
+      }
+    }
+
+    function addBattleLog(msg) {
+      if (!battleState) return;
+      battleState.log.unshift(msg);
+      if (battleState.log.length > 24) battleState.log.length = 24;
+    }
+
+    function attachShardAction() {
+      if (!battleState || !battleState.playerTurn || !battleState.active) return;
+      if (battleState.shardsAttachedThisTurn) {
+        showToast('You already attached a Shard this turn!', 'error');
+        return;
+      }
+      battleState.active.shards += 1;
+      battleState.shardsAttachedThisTurn = true;
+      addBattleLog(`✦ Attached 1 Shard to <strong>${battleState.active.card.name}</strong> (Total Shards: ${battleState.active.shards}).`);
+      playFlipSound('Uncommon');
+      renderBattleUI();
+    }
+
+    function drawHandCardAction() {
+      if (!battleState || !battleState.playerTurn) return;
+      if (battleState.hand.length >= 7) {
+        showToast('Hand is full (max 7 cards).', 'error');
+        return;
+      }
+      const nextCard = battleState.deck.length > 0 ? battleState.deck.shift() : { ...pick(ROSTER), rarity: 'Common' };
+      battleState.hand.push(nextCard);
+      addBattleLog(`🃏 Drew <strong>${nextCard.name}</strong> into hand.`);
+      playFlipSound('Common');
+      renderBattleUI();
+    }
+
+    function playCardFromHand(handIdx) {
+      if (!battleState || !battleState.playerTurn) return;
+      const card = battleState.hand[handIdx];
+      if (!card) return;
+
+      // Check if it can evolve Player Active or Bench
+      const canEvolveActive = battleState.active && battleState.active.card.evolvesTo === card.id;
+      const benchEvoIdx = battleState.bench.findIndex(b => b.card.evolvesTo === card.id);
+
+      if (canEvolveActive) {
+        const prev = battleState.active;
+        const hpBoost = Math.max(20, card.hp - prev.card.hp);
+        battleState.active = {
+          uid: `${card.id}_${Date.now()}`,
+          card: { ...card },
+          maxHp: card.hp,
+          hp: Math.min(card.hp, prev.hp + hpBoost),
+          shards: prev.shards,
+          burned: false,
+        };
+        battleState.hand.splice(handIdx, 1);
+        addBattleLog(`🧬 Evolved <strong>${prev.card.name}</strong> into <strong>${card.name}</strong> (${card.hp} HP)!`);
+        playFlipSound('Rare Hollow');
+        renderBattleUI();
+        return;
+      }
+
+      if (benchEvoIdx !== -1) {
+        const prev = battleState.bench[benchEvoIdx];
+        const hpBoost = Math.max(20, card.hp - prev.card.hp);
+        battleState.bench[benchEvoIdx] = {
+          uid: `${card.id}_${Date.now()}`,
+          card: { ...card },
+          maxHp: card.hp,
+          hp: Math.min(card.hp, prev.hp + hpBoost),
+          shards: prev.shards,
+          burned: false,
+        };
+        battleState.hand.splice(handIdx, 1);
+        addBattleLog(`🧬 Benched <strong>${prev.card.name}</strong> evolved into <strong>${card.name}</strong>!`);
+        playFlipSound('Rare Hollow');
+        renderBattleUI();
+        return;
+      }
+
+      if (!battleState.active) {
+        battleState.active = makeBattleInstance(card, 0);
+        battleState.hand.splice(handIdx, 1);
+        addBattleLog(`▶ Placed <strong>${card.name}</strong> into Active slot!`);
+        playFlipSound('Common');
+        renderBattleUI();
+        return;
+      }
+
+      if (battleState.bench.length < 3) {
+        battleState.bench.push(makeBattleInstance(card, 0));
+        battleState.hand.splice(handIdx, 1);
+        addBattleLog(`📥 Benched <strong>${card.name}</strong> (${card.hp} HP).`);
+        playFlipSound('Common');
+        renderBattleUI();
+        return;
+      }
+
+      showToast('Bench is full (3/3) and no matching evolution in play!', 'error');
+    }
+
+    function promoteBenchToActive(benchIdx) {
+      if (!battleState || !battleState.playerTurn) return;
+      const chosen = battleState.bench[benchIdx];
+      if (!chosen) return;
+
+      if (!battleState.active) {
+        battleState.active = chosen;
+        battleState.bench.splice(benchIdx, 1);
+        addBattleLog(`⚡ <strong>${chosen.card.name}</strong> moved into the Active slot!`);
+        renderBattleUI();
+        return;
+      }
+
+      const retreatCost = battleState.active.card.retreat || 1;
+      if (battleState.active.shards < retreatCost) {
+        showToast(`Need ${retreatCost} Shard(s) on Active to retreat (has ${battleState.active.shards}).`, 'error');
+        return;
+      }
+
+      battleState.active.shards -= retreatCost;
+      const oldActive = battleState.active;
+      battleState.active = chosen;
+      battleState.bench[benchIdx] = oldActive;
+      addBattleLog(`🔄 Retreated <strong>${oldActive.card.name}</strong> (-${retreatCost} Shard) for <strong>${chosen.card.name}</strong>!`);
+      playFlipSound('Uncommon');
+      renderBattleUI();
+    }
+
+    function calculateDamage(attackerInst, defenderInst, move) {
+      const atkMeta = TYPE_META[attackerInst.card.type] || TYPE_META.Normal;
+      const defMeta = TYPE_META[defenderInst.card.type] || TYPE_META.Normal;
+      let dmg = Number(move.ap) || 20;
+
+      if (defMeta.weakness === attackerInst.card.type) {
+        dmg += 30;
+      }
+      if (defMeta.resistance === attackerInst.card.type) {
+        dmg = Math.max(10, dmg - 20);
+      }
+      if (attackerInst.card.id === '003' && attackerInst.shards >= 3) {
+        dmg += 15;
+      }
+      return dmg;
+    }
+
+    function executePlayerMove(moveIdx) {
+      if (!battleState || !battleState.playerTurn || !battleState.active || !battleState.rivalActive) return;
+      const moves = battleState.active.card.moves || [];
+      const move = moves[moveIdx];
+      if (!move) return;
+
+      const costNeeded = getMoveCostTotal(move);
+      if (battleState.active.shards < costNeeded) {
+        showToast(`Need ${costNeeded} Shard(s) for ${move.name} (has ${battleState.active.shards}).`, 'error');
+        return;
+      }
+
+      const dmg = calculateDamage(battleState.active, battleState.rivalActive, move);
+      const defMeta = TYPE_META[battleState.rivalActive.card.type] || TYPE_META.Normal;
+      const isWeak = defMeta.weakness === battleState.active.card.type;
+
+      battleState.rivalActive.hp = Math.max(0, battleState.rivalActive.hp - dmg);
+      addBattleLog(
+        `⚔️ <strong>${battleState.active.card.name}</strong> used <strong>${move.name}</strong> for <strong>${dmg} AP</strong>${isWeak ? ' <span class="text-amber-300">(Weakness +30!)</span>' : ''}!`
+      );
+      playHitSound(dmg >= 90 || isWeak);
+
+      const leftEl = document.getElementById('player-active-slot');
+      if (leftEl) {
+        leftEl.classList.remove('attack-lunge');
+        void leftEl.offsetWidth;
+        leftEl.classList.add('attack-lunge');
+      }
+
+      if (battleState.rivalActive.hp <= 0) {
+        handleRivalKO();
+        return;
+      }
+
+      endPlayerTurn();
+    }
+
+    function handleRivalKO() {
+      battleState.playerKOs += 1;
+      const koName = battleState.rivalActive.card.name;
+      addBattleLog(`💥 Knocked out rival <strong>${koName}</strong>! (Your KOs: ${battleState.playerKOs}/3)`);
+
+      if (battleState.playerKOs >= 3) {
+        const reward = 120;
+        appState.money = (Number(appState.money) || 0) + reward;
+        saveState();
+        updateHeaderStats();
+        renderPackShopUI();
+        renderShopTab();
+        renderBackgroundsShop();
+        addBattleLog(`🏆 <strong>VICTORY!</strong> You defeated ${battleState.rivalName} and earned <strong>+$${reward}</strong>!`);
+        playFlipSound('Prismatic Legendary');
+        showToast(`Victory! Earned +$${reward} Cash!`);
+        renderBattleUI();
+        return;
+      }
+
+      if (battleState.rivalBench.length > 0) {
+        battleState.rivalActive = battleState.rivalBench.shift();
+        addBattleLog(`▶ ${battleState.rivalName} sent out <strong>${battleState.rivalActive.card.name}</strong>!`);
+      } else {
+        const replacement = pick(ROSTER.filter(c => c.stage !== 'Stage 1'));
+        battleState.rivalActive = makeBattleInstance(replacement, 2);
+        addBattleLog(`▶ ${battleState.rivalName} summoned <strong>${replacement.name}</strong>!`);
+      }
+
+      endPlayerTurn();
+    }
+
+    function endPlayerTurn() {
+      if (!battleState) return;
+      if (battleState.playerKOs >= 3) {
+        renderBattleUI();
+        return;
+      }
+
+      battleState.playerTurn = false;
+      renderBattleUI();
+
+      setTimeout(() => {
+        if (!battleState || battleState.playerKOs >= 3) return;
+
+        // Rival turn: attach shard & pick strongest affordable move
+        if (battleState.rivalActive) {
+          battleState.rivalActive.shards += 1;
+          const affordable = (battleState.rivalActive.card.moves || [])
+            .filter(m => battleState.rivalActive.shards >= getMoveCostTotal(m));
+          const chosenMove = affordable.length > 0
+            ? affordable[affordable.length - 1]
+            : (battleState.rivalActive.card.moves || [{ name: 'Tackle', ap: 30 }])[0];
+
+          if (battleState.active) {
+            const dmg = calculateDamage(battleState.rivalActive, battleState.active, chosenMove);
+            battleState.active.hp = Math.max(0, battleState.active.hp - dmg);
+            addBattleLog(`🔥 Rival <strong>${battleState.rivalActive.card.name}</strong> used <strong>${chosenMove.name}</strong> for <strong>${dmg} AP</strong>!`);
+            playHitSound(dmg >= 80);
+
+            if (battleState.active.hp <= 0) {
+              battleState.rivalKOs += 1;
+              addBattleLog(`💫 Your <strong>${battleState.active.card.name}</strong> was knocked out! (Rival KOs: ${battleState.rivalKOs}/3)`);
+
+              if (battleState.rivalKOs >= 3) {
+                const consolation = 35;
+                appState.money = (Number(appState.money) || 0) + consolation;
+                saveState();
+                updateHeaderStats();
+                renderPackShopUI();
+                renderShopTab();
+                renderBackgroundsShop();
+                addBattleLog(`⚡ Rival won the match, but you earned <strong>+$${consolation}</strong> experience Cash. Click New Match to try again!`);
+                battleState.active = null;
+                battleState.playerTurn = true;
+                renderBattleUI();
+                return;
+              }
+
+              if (battleState.bench.length > 0) {
+                battleState.active = battleState.bench.shift();
+                addBattleLog(`▶ Promoted <strong>${battleState.active.card.name}</strong> to Active!`);
+              } else {
+                const drawReplacement = battleState.hand.shift() || { ...pick(ROSTER.filter(c => c.stage === 'Stage 1')), rarity: 'Common' };
+                battleState.active = makeBattleInstance(drawReplacement, 1);
+                addBattleLog(`▶ Sent <strong>${drawReplacement.name}</strong> into the Active slot!`);
+              }
+            }
+          }
+        }
+
+        battleState.turn += 1;
+        battleState.playerTurn = true;
+        battleState.shardsAttachedThisTurn = false;
+        const drawn = battleState.deck.length > 0 ? battleState.deck.shift() : { ...pick(ROSTER), rarity: 'Common' };
+        if (battleState.hand.length < 7) {
+          battleState.hand.push(drawn);
+          addBattleLog(`🌅 Turn ${battleState.turn} begins! Drew <strong>${drawn.name}</strong>.`);
+        } else {
+          addBattleLog(`🌅 Turn ${battleState.turn} begins!`);
+        }
+
+        renderBattleUI();
+      }, 520);
+    }
+
+    function renderBattleFighterSlot(inst, labelSide) {
+      if (!inst) {
+        return `<div class="w-full py-6 text-center text-xs font-bold text-slate-400">No Active Jorgemon — play or promote one!</div>`;
+      }
+      const meta = TYPE_META[inst.card.type] || TYPE_META.Normal;
+      const pct = Math.max(0, Math.min(100, Math.round((inst.hp / inst.maxHp) * 100)));
+      const hpColor = pct > 50 ? 'bg-emerald-400' : pct > 25 ? 'bg-amber-400' : 'bg-rose-500';
+      const shardPips = Array.from({ length: inst.shards }, () => `<span class="inline-block h-3 w-3 rounded-full bg-amber-300 ring-1 ring-amber-500"></span>`).join('');
+
+      return `
+        <div class="h-28 w-36 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-slate-900">
+          ${generateCreatureSVG({ ...inst.card, rarity: 'Rare Hollow' })}
+        </div>
+        <div class="w-full flex-1 space-y-2 text-left">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-display text-lg font-black text-white">${inst.card.name}</span>
+              <span class="ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${meta.badge}">${meta.icon} ${inst.card.type}</span>
+              <span class="ml-1 text-[10px] font-bold text-slate-400">${inst.card.stage}</span>
+            </div>
+            <span class="font-display text-sm font-black text-white">${inst.hp} / ${inst.maxHp} HP</span>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div class="h-full ${hpColor} transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">${labelSide === 'player' ? 'Shards:' : 'Rival Shards:'}</span>
+              <span class="font-display text-amber-300">${inst.shards}</span>
+              <span class="flex items-center gap-1">${shardPips}</span>
+            </div>
+            <span class="text-slate-400">Weak: ${meta.weakness} (+30) • Retreat: ${inst.card.retreat || 1}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBattleUI() {
+      if (!battleState) return;
+      const turnEl = document.getElementById('battle-turn-num');
+      const statusBadge = document.getElementById('battle-status-badge');
+      const prizeTracker = document.getElementById('battle-prize-tracker');
+      const rivalNameEl = document.getElementById('rival-name-label');
+      const rivalBenchEl = document.getElementById('rival-bench-count');
+      const shardStatusEl = document.getElementById('shard-status-text');
+      const playerShardsLabel = document.getElementById('player-shards-label');
+      const benchCountEl = document.getElementById('bench-slot-count');
+      const handCountEl = document.getElementById('battle-hand-count');
+
+      if (turnEl) turnEl.textContent = String(battleState.turn);
+      if (statusBadge) {
+        statusBadge.textContent = battleState.playerKOs >= 3 ? 'Match Won!' : battleState.playerTurn ? 'Your Turn' : 'Rival Turn...';
+        statusBadge.className = battleState.playerKOs >= 3
+          ? 'rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-300'
+          : battleState.playerTurn
+            ? 'rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300'
+            : 'rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-300';
+      }
+      if (prizeTracker) {
+        prizeTracker.textContent = `KOs: You ${battleState.playerKOs} — Rival ${battleState.rivalKOs} (First to 3 KOs wins $120!)`;
+      }
+      if (rivalNameEl) rivalNameEl.textContent = battleState.rivalName;
+      if (rivalBenchEl) rivalBenchEl.textContent = `Rival Bench: ${battleState.rivalBench.length} ready`;
+      if (shardStatusEl) shardStatusEl.textContent = battleState.shardsAttachedThisTurn ? '0/1 left' : '1/1 this turn';
+      if (playerShardsLabel) playerShardsLabel.textContent = `Attached Shards: ${battleState.active ? battleState.active.shards : 0}`;
+      if (benchCountEl) benchCountEl.textContent = `${battleState.bench.length} / 3`;
+      if (handCountEl) handCountEl.textContent = String(battleState.hand.length);
+
+      const btnAttach = document.getElementById('btn-attach-shard');
+      const btnDraw = document.getElementById('btn-draw-card');
+      const btnEnd = document.getElementById('btn-end-turn');
+      const matchOver = battleState.playerKOs >= 3;
+      if (btnAttach) btnAttach.disabled = !battleState.playerTurn || matchOver || battleState.shardsAttachedThisTurn || !battleState.active;
+      if (btnDraw) btnDraw.disabled = !battleState.playerTurn || matchOver || battleState.hand.length >= 7;
+      if (btnEnd) btnEnd.disabled = !battleState.playerTurn || matchOver;
+
+      const rivalSlot = document.getElementById('rival-active-slot');
+      const playerSlot = document.getElementById('player-active-slot');
+      if (rivalSlot) rivalSlot.innerHTML = renderBattleFighterSlot(battleState.rivalActive, 'rival');
+      if (playerSlot) playerSlot.innerHTML = renderBattleFighterSlot(battleState.active, 'player');
+
+      const benchGrid = document.getElementById('player-bench-grid');
+      if (benchGrid) {
+        const slots = [0, 1, 2].map(idx => {
+          const b = battleState.bench[idx];
+          if (!b) {
+            return `<div class="flex h-20 items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-900/40 text-[11px] font-semibold text-slate-500">Empty Bench Slot</div>`;
+          }
+          const m = TYPE_META[b.card.type] || TYPE_META.Normal;
+          return `
+            <button type="button" onclick="promoteBenchToActive(${idx})"
+              class="flex h-20 flex-col justify-between rounded-xl border border-slate-700 bg-slate-900/90 p-2.5 text-left transition hover:border-emerald-400">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-xs font-black text-white">${m.icon} ${b.card.name}</span>
+                <span class="text-[10px] font-bold text-emerald-300">${b.hp}/${b.maxHp} HP</span>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>Shards: ${b.shards}</span>
+                <span class="font-bold text-sky-300">Click to Promote</span>
+              </div>
+            </button>
+          `;
+        });
+        benchGrid.innerHTML = slots.join('');
+      }
+
+      const movesList = document.getElementById('battle-moves-list');
+      if (movesList) {
+        if (!battleState.active || matchOver) {
+          movesList.innerHTML = `<p class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-xs text-slate-400">${matchOver ? 'Match complete! Click "New Match" to play another duel.' : 'Play or promote a Jorgemon to attack.'}</p>`;
+        } else {
+          movesList.innerHTML = (battleState.active.card.moves || []).map((mv, idx) => {
+            const costReq = getMoveCostTotal(mv);
+            const canUse = battleState.playerTurn && battleState.active.shards >= costReq;
+            const previewDmg = battleState.rivalActive ? calculateDamage(battleState.active, battleState.rivalActive, mv) : mv.ap;
+            return `
+              <button type="button" onclick="executePlayerMove(${idx})" ${canUse ? '' : 'disabled'}
+                class="flex w-full items-center justify-between gap-2 rounded-xl border p-3 text-left transition ${
+                  canUse
+                    ? 'border-rose-500/40 bg-rose-950/35 hover:border-rose-400 hover:bg-rose-900/45'
+                    : 'cursor-not-allowed border-slate-800 bg-slate-900/50 opacity-55'
+                }">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="flex items-center gap-0.5">${renderCostPips(mv.cost)}</span>
+                    <span class="font-display text-sm font-black text-white">${mv.name}</span>
+                  </div>
+                  <p class="mt-0.5 truncate text-[11px] text-slate-300">${mv.effect}</p>
+                </div>
+                <div class="shrink-0 text-right">
+                  <div class="font-display text-base font-black text-amber-300">${previewDmg} AP</div>
+                  <div class="text-[10px] font-bold text-slate-400">Cost: ${costReq} Shard${costReq > 1 ? 's' : ''}</div>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      const logEl = document.getElementById('battle-log');
+      if (logEl) {
+        logEl.innerHTML = battleState.log.map(line => `<div class="border-b border-slate-800/60 pb-1 text-slate-200">${line}</div>`).join('');
+      }
+
+      const handGrid = document.getElementById('battle-hand-grid');
+      if (handGrid) {
+        if (battleState.hand.length === 0) {
+          handGrid.innerHTML = `<p class="col-span-full text-xs text-slate-400">Your hand is empty — click "Draw Card" above!</p>`;
+        } else {
+          handGrid.innerHTML = battleState.hand.map((card, idx) => {
+            const m = TYPE_META[card.type] || TYPE_META.Normal;
+            const isEvoForActive = battleState.active && battleState.active.card.evolvesTo === card.id;
+            const isEvoForBench = battleState.bench.some(b => b.card.evolvesTo === card.id);
+            const actionLabel = (isEvoForActive || isEvoForBench)
+              ? '🧬 Evolve!'
+              : !battleState.active
+                ? '▶ Set Active'
+                : '📥 Play to Bench';
+            const topMove = (card.moves && card.moves[card.moves.length - 1]) || { name: 'Strike', ap: 40 };
+
+            return `
+              <div class="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/90 p-3">
+                <div>
+                  <div class="flex items-center justify-between text-[10px] font-extrabold">
+                    <span class="text-slate-400">${card.stage}</span>
+                    <span class="text-rose-300">${card.hp} HP</span>
+                  </div>
+                  <div class="font-display mt-0.5 text-sm font-black text-white">${m.icon} ${card.name}</div>
+                  <div class="mt-1 text-[10px] text-amber-300 font-bold">${topMove.name} (${topMove.ap} AP)</div>
+                </div>
+                <button type="button" onclick="playCardFromHand(${idx})" ${battleState.playerTurn && !matchOver ? '' : 'disabled'}
+                  class="mt-2.5 w-full rounded-lg bg-indigo-600 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-indigo-500 disabled:opacity-40">
+                  ${actionLabel}
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    // ==================== INSPECTION MODAL & COSMETICS ====================
+    function openInspectModal(card) {
+      inspectedCardObj = card;
+      const modal = document.getElementById('inspect-modal');
+      const mount = document.getElementById('inspect-card-mount');
+      if (!modal || !mount) return;
+
+      mount.innerHTML = createCardHTML(card, false);
+      applyCosmeticsToDOM();
+
+      const meta = TYPE_META[card.type] || TYPE_META.Normal;
+      const rStyle = RARITY_STYLES[card.rarity] || RARITY_STYLES.Common;
+      const key = `${card.id}_${card.rarity}`;
+      const count = appState.collection[key]?.count || 1;
+
+      const rPill = document.getElementById('inspect-rarity-pill');
+      const cPill = document.getElementById('inspect-count-pill');
+      if (rPill) {
+        rPill.textContent = card.rarity;
+        rPill.className = `rounded-full px-3 py-0.5 text-xs font-extrabold uppercase ${rStyle.pillClass}`;
+      }
+      if (cPill) cPill.textContent = `Owned: x${count} • Sell Value: $${rStyle.sellPrice}`;
+
+      document.getElementById('inspect-name').textContent = `#${card.id} ${card.name}`;
+      document.getElementById('inspect-subtitle').textContent = `${card.stage} • ${meta.icon} ${card.type} Type • ${card.hp} HP${card.evolvesFrom ? ` • Evolves from #${card.evolvesFrom}` : ''}`;
+      document.getElementById('inspect-flavor').textContent = `“${card.flavor}”`;
+      document.getElementById('inspect-ability').textContent = card.ability;
+
+      document.getElementById('inspect-moves').innerHTML = (card.moves || []).map(mv => `
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="flex items-center gap-0.5">${renderCostPips(mv.cost)}</span>
+              <span class="font-display text-sm font-extrabold text-white">${mv.name}</span>
+            </div>
+            <span class="font-display text-sm font-black text-amber-300">${mv.ap} AP</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-400">${mv.effect}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('inspect-weakness').textContent = `${meta.weakness} (+30 AP)`;
+      document.getElementById('inspect-resistance').textContent = meta.resistance === 'None' ? 'None' : `${meta.resistance} (-20 AP)`;
+      document.getElementById('inspect-retreat').textContent = `${card.retreat || 1} Shard${(card.retreat || 1) > 1 ? 's' : ''}`;
+
+      const sellBtn = document.getElementById('inspect-sell-one-btn');
+      if (sellBtn) {
+        sellBtn.textContent = `Sell 1 Copy (+$${rStyle.sellPrice})`;
+        sellBtn.disabled = !appState.collection[key] || appState.collection[key].count <= 0;
+      }
+
+      const aiStatus = document.getElementById('inspect-ai-status');
+      if (aiStatus) {
+        aiStatus.textContent = aiArtCache.has(getArtKey(card)) ? '✓ AI illustration active!' : 'Click "Generate AI Art" to synthesize custom art.';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function sellInspectedCard(qty = 1) {
+      if (!inspectedCardObj) return;
+      const key = `${inspectedCardObj.id}_${inspectedCardObj.rarity}`;
+      sellCardKey(key, qty);
+      if (!appState.collection[key] || appState.collection[key].count <= 0) {
+        closeInspectModal();
+      } else {
+        openInspectModal(inspectedCardObj);
+      }
+    }
+
+    async function triggerManualAIArt() {
+      if (!inspectedCardObj) return;
+      const statusEl = document.getElementById('inspect-ai-status');
+      if (statusEl) statusEl.textContent = 'Generating AI illustration...';
+      const url = await requestAIArtForCard(inspectedCardObj, true);
+      if (statusEl) {
+        statusEl.textContent = url ? '✓ AI illustration active!' : 'Using fallback artwork.';
+      }
+    }
+
+    function closeInspectModal() {
+      const modal = document.getElementById('inspect-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      inspectedCardObj = null;
+    }
+
+    function handleModalBackdropClick(e) {
+      if (e.target.id === 'inspect-modal') closeInspectModal();
+    }
+
+    function openConfirmReset() {
+      const m = document.getElementById('confirm-modal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirm-modal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function confirmResetCollection() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(AI_CACHE_KEY);
+      aiArtCache.clear();
+      appState = {
+        packsOpened: 0,
+        money: STARTING_MONEY,
+        collection: {},
+        ownedSleeves: ['silver'],
+        equippedSleeve: 'silver',
+        ownedPlaymats: ['obsidian'],
+        equippedPlaymat: 'obsidian',
+        ownedBackgrounds: ['midnight'],
+        equippedBackground: 'midnight',
+        catalysts: 0,
+        tutorialCompleted: false,
+        tiltEnabled: true,
+      };
+      loadPersistedData();
+      saveState();
+      updateHeaderStats();
+      applyCosmeticsToDOM();
+      renderPackShopUI();
+      renderShopTab();
+      renderBackgroundsShop();
+      renderBinder();
+      startNewBattle(false);
+      closeConfirmModal();
+      showToast('Save reset to $250 starting Cash!');
+    }
+
+    function applyCosmeticsToDOM() {
+      const bgObj = BACKGROUND_ITEMS.find(b => b.id === appState.equippedBackground) || BACKGROUND_ITEMS[0];
+      BACKGROUND_ITEMS.forEach(b => document.body.classList.remove(b.bodyClass));
+      if (bgObj && bgObj.bodyClass) {
+        document.body.classList.add(bgObj.bodyClass);
+      }
+
+      const matObj = PLAYMAT_ITEMS.find(m => m.id === appState.equippedPlaymat) || PLAYMAT_ITEMS[0];
+      const matBox = document.getElementById('arena-playmat-box');
+      if (matBox) {
+        matBox.className = `flex flex-col items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/40 p-6 text-center shadow-xl backdrop-blur-sm transition sm:p-10 ${matObj.matClass}`;
+      }
+
+      const sleeveObj = SLEEVE_ITEMS.find(s => s.id === appState.equippedSleeve) || SLEEVE_ITEMS[0];
+      document.querySelectorAll('.jorge-card').forEach(cardEl => {
+        SLEEVE_ITEMS.forEach(s => {
+          if (s.badgeClass) cardEl.classList.remove(s.badgeClass);
+        });
+        if (sleeveObj.badgeClass) {
+          cardEl.classList.add(sleeveObj.badgeClass);
+        }
+      });
+    }
+
+    function buyOrEquipBackground(bgId) {
+      const item = BACKGROUND_ITEMS.find(b => b.id === bgId);
+      if (!item) return;
+      if (appState.ownedBackgrounds.includes(bgId)) {
+        appState.equippedBackground = bgId;
+        saveState();
+        applyCosmeticsToDOM();
+        renderBackgroundsShop();
+        playFlipSound('Rare Hollow');
+        showToast(`Equipped ${item.name} background!`);
+        return;
+      }
+      const balance = Number(appState.money) || 0;
+      if (balance < item.price) {
+        showToast(`Need $${item.price} for ${item.name} background!`, 'error');
+        return;
+      }
+      appState.money = balance - item.price;
+      appState.ownedBackgrounds.push(bgId);
+      appState.equippedBackground = bgId;
+      saveState();
+      updateHeaderStats();
+      applyCosmeticsToDOM();
+      renderPackShopUI();
+      renderShopTab();
+      renderBackgroundsShop();
+      playFlipSound('Ultra Rare');
+      showToast(`Unlocked & equipped ${item.name} background!`);
+    }
+
+    function renderBackgroundsShop() {
+      const grid = document.getElementById('backgrounds-shop-grid');
+      if (!grid) return;
+      const balance = Number(appState.money) || 0;
+      const balEl = document.getElementById('bg-shop-balance');
+      if (balEl) balEl.textContent = `$${balance}`;
+
+      grid.innerHTML = BACKGROUND_ITEMS.map(bg => {
+        const owned = appState.ownedBackgrounds.includes(bg.id);
+        const equipped = appState.equippedBackground === bg.id;
+        const canAfford = balance >= bg.price;
+        return `
+          <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+            <div>
+              <div class="h-12 w-full rounded-xl border border-white/10" style="background:${bg.swatch}"></div>
+              <div class="mt-2.5 flex items-center justify-between">
+                <span class="font-display text-sm font-black text-white">${bg.name}</span>
+                <span class="text-xs font-extrabold text-amber-300">${bg.price === 0 ? 'FREE' : `$${bg.price}`}</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-400">${bg.desc}</p>
+            </div>
+            <button type="button" onclick="buyOrEquipBackground('${bg.id}')"
+              class="mt-3 w-full rounded-xl py-2 text-xs font-extrabold transition ${
+                equipped
+                  ? 'bg-emerald-600/30 text-emerald-200 ring-1 ring-emerald-400/50'
+                  : owned
+                    ? 'bg-slate-800 text-white hover:bg-slate-700'
+                    : canAfford
+                      ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                      : 'cursor-not-allowed bg-slate-800 text-slate-500'
+              }">
+              ${equipped ? '✓ Active Background' : owned ? 'Equip Background' : canAfford ? `Buy ($${bg.price})` : `Need $${bg.price - balance}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateHeaderStats() {
+      const uniqueIds = new Set(
+        Object.values(appState.collection)
+          .filter(e => e && e.count > 0)
+          .map(e => e.card.id)
+      ).size;
+
+      const badge = document.getElementById('nav-unique-badge');
+      const packsEl = document.getElementById('stat-packs');
+      const moneyEl = document.getElementById('stat-money');
+      if (badge) badge.textContent = `${uniqueIds}/${ROSTER.length}`;
+      if (packsEl) packsEl.textContent = String(appState.packsOpened);
+      if (moneyEl) moneyEl.textContent = String(Number(appState.money) || 0);
+    }
+
+    function toggleAutoAI(checked) {
+      autoGenerateAI = Boolean(checked);
+      syncSettingsCheckboxes();
+    }
+
+    function setSoundEnabled(enabled) {
+      soundEnabled = Boolean(enabled);
+      const btn = document.getElementById('sound-toggle');
+      if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+      syncSettingsCheckboxes();
+    }
+
+    function toggleSound() {
+      setSoundEnabled(!soundEnabled);
+    }
+
+    function setTiltEnabled(enabled) {
+      appState.tiltEnabled = Boolean(enabled);
+      saveState();
+      syncSettingsCheckboxes();
+    }
+
+    function syncSettingsCheckboxes() {
+      const sCb = document.getElementById('setting-sound-checkbox');
+      const aCb = document.getElementById('setting-ai-checkbox');
+      const tCb = document.getElementById('setting-tilt-checkbox');
+      const autoTop = document.getElementById('auto-ai-toggle');
+      if (sCb) sCb.checked = soundEnabled;
+      if (aCb) aCb.checked = autoGenerateAI;
+      if (autoTop) autoTop.checked = autoGenerateAI;
+      if (tCb) tCb.checked = Boolean(appState.tiltEnabled);
+    }
+
+    function switchTab(tab) {
+      ['battle', 'open', 'shop', 'binder', 'tutorial', 'menu'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        if (view) view.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          const activeClass = t === 'battle'
+            ? 'rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white transition sm:text-sm'
+            : 'rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition sm:text-sm';
+          const inactiveClass = t === 'tutorial'
+            ? 'rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-slate-800 hover:text-amber-200 sm:text-sm'
+            : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm';
+          btn.className = t === tab ? activeClass : inactiveClass;
+        }
+      });
+
+      if (tab === 'battle') renderBattleUI();
+      if (tab === 'open') {
+        renderPackShopUI();
+        applyCosmeticsToDOM();
+      }
+      if (tab === 'shop') renderShopTab();
+      if (tab === 'binder') renderBinder();
+      if (tab === 'tutorial') renderTutorialUI();
+      if (tab === 'menu') {
+        renderBackgroundsShop();
+        syncSettingsCheckboxes();
+      }
+    }
+
+    // ==================== TUTORIAL & TITLE SCREEN ====================
+    function renderTutorialUI() {
+      const stepNum = document.getElementById('tut-step-num');
+      const stepTag = document.getElementById('tut-step-tag');
+      const stepTitle = document.getElementById('tut-step-title');
+      const helperSpeech = document.getElementById('tut-helper-speech');
+
+      const stepMeta = {
+        1: { tag: 'Step 1 • Ripping Packs', title: 'Step 1: Open Your Free Starter Pack', speech: '“Welcome to Jorgemon! Tap the free starter pack below to rip it open—when you’re ready, we’ll sleeve your pull!”' },
+        2: { tag: 'Step 2 • Card Sleeves', title: 'Step 2: Sleeve Your Jorgemon Card', speech: '“Nice pulls! Pick a sleeve below to protect your card and add a collector border glow.”' },
+        3: { tag: 'Step 3 • Battle & AP', title: 'Step 3: Battle, Evolutions & Cash', speech: '“Attach Shards, evolve creatures, hit Weakness for +30 AP, and earn Cash from knockouts or selling duplicates!”' },
+        4: { tag: 'Step 4 • Ready to Play', title: 'Step 4: Ready for the Jorgemon Arena', speech: '“You’re all set, Trainer! Jump into a Jorgemon Battle or open booster packs.”' },
+      };
+
+      const info = stepMeta[tutorialStep] || stepMeta[1];
+      if (stepNum) stepNum.textContent = String(tutorialStep);
+      if (stepTag) stepTag.textContent = info.tag;
+      if (stepTitle) stepTitle.textContent = info.title;
+      if (helperSpeech) helperSpeech.textContent = info.speech;
+
+      [1, 2, 3, 4].forEach(n => {
+        const panel = document.getElementById(`tut-step-${n}`);
+        if (panel) panel.classList.toggle('hidden', n !== tutorialStep);
+        const dot = document.getElementById(`tut-dot-${n}`);
+        if (dot) {
+          dot.className = n === tutorialStep
+            ? 'rounded-xl border border-amber-400/60 bg-amber-400/20 px-2 py-2 text-amber-200'
+            : 'rounded-xl border border-slate-800 bg-slate-950/60 px-2 py-2 text-slate-400 hover:text-slate-200';
+        }
+      });
+
+      if (tutorialStep === 2) {
+        const featured = tutorialFeaturedCard || { ...ROSTER[0], rarity: 'Rare Hollow' };
+        const mount = document.getElementById('tut-featured-card-mount');
+        if (mount) mount.innerHTML = createCardHTML(featured, false);
+
+        const choices = document.getElementById('tut-sleeve-choices');
+        if (choices) {
+          choices.innerHTML = SLEEVE_ITEMS.map(s => {
+            const isEquipped = appState.equippedSleeve === s.id;
+            return `
+              <button type="button" onclick="equipTutorialSleeve('${s.id}')"
+                class="rounded-xl border p-2.5 text-left transition ${
+                  isEquipped
+                    ? 'border-emerald-400 bg-emerald-950/50 ring-1 ring-emerald-400/50'
+                    : 'border-slate-800 bg-slate-900/80 hover:border-slate-600'
+                }">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-white">${s.name}</span>
+                  <span class="text-[10px] font-bold ${isEquipped ? 'text-emerald-300' : 'text-sky-300'}">${isEquipped ? '✓ Sleeved' : 'Free Trial'}</span>
+                </div>
+                <p class="mt-0.5 text-[10px] text-slate-400">${s.desc}</p>
+              </button>
+            `;
+          }).join('');
+        }
+
+        const sleeveObj = SLEEVE_ITEMS.find(s => s.id === appState.equippedSleeve) || SLEEVE_ITEMS[0];
+        const statusEl = document.getElementById('tut-sleeve-status');
+        if (statusEl) statusEl.textContent = `✓ ${featured.name} is sleeved in ${sleeveObj.name}!`;
+      }
+    }
+
+    function goToTutorialStep(step) {
+      tutorialStep = Math.max(1, Math.min(4, Number(step) || 1));
+      renderTutorialUI();
+    }
+
+    function prevTutorialStep() {
+      goToTutorialStep(tutorialStep - 1);
+    }
+
+    function ripTutorialPack() {
+      const packEl = document.getElementById('tut-booster-pack');
+      if (packEl && packEl.classList.contains('pack-ripped')) return;
+
+      const rect = packEl ? packEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 200, width: 100 };
+      spawnSparkles(rect.left + rect.width / 2, rect.top + 30, '#fde047', 24);
+      playTearSound();
+      if (packEl) packEl.classList.add('pack-ripped');
+
+      const starterPool = ROSTER.filter(c => c.stage === 'Stage 1');
+      const pulled = [
+        { ...ROSTER[0], rarity: 'Common' },
+        { ...ROSTER[3], rarity: 'Common' },
+        { ...ROSTER[6], rarity: 'Common' },
+        { ...pick(starterPool), rarity: 'Rare Hollow' },
+      ];
+
+      tutorialFeaturedCard = pulled[3];
+      tutorialPackRipped = true;
+      appState.packsOpened += 1;
+      pulled.forEach(card => {
+        const key = `${card.id}_${card.rarity}`;
+        if (!appState.collection[key]) {
+          appState.collection[key] = { card, count: 1 };
+        } else {
+          appState.collection[key].count += 1;
+        }
+      });
+
+      saveState();
+      updateHeaderStats();
+
+      setTimeout(() => {
+        if (packEl) packEl.classList.remove('pack-ripped');
+        playFlipSound('Rare Hollow');
+        tutorialStep = 2;
+        renderTutorialUI();
+        showToast('Pulled 4 starter cards! Now pick a sleeve.');
+      }, 420);
+    }
+
+    function equipTutorialSleeve(sleeveId) {
+      if (!appState.ownedSleeves.includes(sleeveId)) {
+        appState.ownedSleeves.push(sleeveId);
+      }
+      appState.equippedSleeve = sleeveId;
+      saveState();
+      updateHeaderStats();
+      applyCosmeticsToDOM();
+      renderShopTab();
+      renderTutorialUI();
+      playFlipSound('Rare Hollow');
+      const sleeveObj = SLEEVE_ITEMS.find(s => s.id === sleeveId);
+      if (sleeveObj) showToast(`Equipped ${sleeveObj.name} sleeve!`);
+    }
+
+    function renderTitleBattle() {
+      const leftBox = document.getElementById('title-fighter-left');
+      const rightBox = document.getElementById('title-fighter-right');
+      const capEl = document.getElementById('title-battle-caption');
+      if (!leftBox || !rightBox) return;
+
+      const pair = TITLE_CLASH_PAIRS[titleBattleIndex % TITLE_CLASH_PAIRS.length];
+      const leftCard = ROSTER.find(c => c.id === pair.leftId) || ROSTER[2];
+      const rightCard = ROSTER.find(c => c.id === pair.rightId) || ROSTER[5];
+      const leftMeta = TYPE_META[leftCard.type] || TYPE_META.Fire;
+      const rightMeta = TYPE_META[rightCard.type] || TYPE_META.Water;
+
+      leftBox.innerHTML = `
+        <div class="mb-1.5 flex w-full items-center justify-between text-[10px] font-extrabold">
+          <span class="rounded bg-white/10 px-1.5 py-0.5 text-white">${leftMeta.icon} ${leftCard.type}</span>
+          <span class="text-rose-300">${leftCard.hp} HP</span>
+        </div>
+        <div class="h-28 w-full overflow-hidden rounded-xl border border-white/10">
+          ${generateCreatureSVG({ ...leftCard, rarity: 'Ultra Rare' })}
+        </div>
+        <div class="mt-2 font-display text-sm font-black text-white">${leftCard.name}</div>
+        <div class="mt-0.5 text-[10px] font-bold text-amber-300">${pair.moveLeft}</div>
+      `;
+
+      rightBox.innerHTML = `
+        <div class="mb-1.5 flex w-full items-center justify-between text-[10px] font-extrabold">
+          <span class="rounded bg-white/10 px-1.5 py-0.5 text-white">${rightMeta.icon} ${rightCard.type}</span>
+          <span class="text-rose-300">${rightCard.hp} HP</span>
+        </div>
+        <div class="h-28 w-full overflow-hidden rounded-xl border border-white/10">
+          ${generateCreatureSVG({ ...rightCard, rarity: 'Rare Hollow' })}
+        </div>
+        <div class="mt-2 font-display text-sm font-black text-white">${rightCard.name}</div>
+        <div class="mt-0.5 text-[10px] font-bold text-sky-300">${pair.moveRight}</div>
+      `;
+
+      if (capEl) capEl.textContent = pair.note;
+    }
+
+    function shuffleTitleBattle() {
+      titleBattleIndex = (titleBattleIndex + 1) % TITLE_CLASH_PAIRS.length;
+      renderTitleBattle();
+      playFlipSound('Rare Hollow');
+    }
+
+    function openTitleScreen() {
+      const titleEl = document.getElementById('title-screen');
+      if (titleEl) {
+        titleEl.classList.remove('hidden');
+        renderTitleBattle();
+      }
+    }
+
+    function enterGameWithLoading(targetTab = 'battle') {
+      const titleEl = document.getElementById('title-screen');
+      if (titleEl) titleEl.classList.add('hidden');
+      switchTab(targetTab);
+      initLoadingScreen('Entering Jorgemon Arena...');
+    }
+
+    function initLoadingScreen(labelText = 'Loading Jorgemon Arena • Pack Simulator • Foil Studio') {
+      const screen = document.getElementById('loading-screen');
+      const bar = document.getElementById('loading-bar');
+      const statusEl = document.getElementById('loading-status-text');
+      if (!screen || !bar) return;
+
+      if (statusEl) statusEl.textContent = labelText;
+      bar.style.width = '18%';
+      screen.classList.remove('fade-out');
+
+      setTimeout(() => { bar.style.width = '68%'; }, 120);
+      setTimeout(() => { bar.style.width = '100%'; }, 300);
+      setTimeout(() => { screen.classList.add('fade-out'); }, 480);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeInspectModal();
+        closeConfirmModal();
+      }
+    });
+
+    loadPersistedData();
+    updateHeaderStats();
+    applyCosmeticsToDOM();
+    renderPackShopUI();
+    renderShopTab();
+    renderBackgroundsShop();
+    renderTutorialUI();
+    syncSettingsCheckboxes();
+    renderTitleBattle();
+    startNewBattle(false);
+    switchTab('battle');
+    initLoadingScreen();
+  </script>
+</body>
+</html>
