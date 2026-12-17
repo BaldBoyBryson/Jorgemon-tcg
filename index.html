@@ -413,6 +413,9 @@
         <button id="tab-battle" type="button" onclick="switchTab('battle')" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition sm:text-sm">
           Battle Arena
         </button>
+        <button id="tab-team" type="button" onclick="switchTab('team')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
+          Team <span id="team-count-badge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[11px] text-sky-300">0/4</span>
+        </button>
         <button id="tab-open" type="button" onclick="switchTab('open')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:text-sm">
           Open Packs
         </button>
@@ -494,53 +497,66 @@
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold tracking-wider text-indigo-300 uppercase">Your Active Jorgemon</span>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btn-retreat-active" onclick="retreatActiveJorgemon()" class="rounded-lg border border-amber-400/40 bg-amber-950/40 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition hover:bg-amber-900/50 disabled:opacity-40">
-                ↩ Retreat to Bench
-              </button>
-              <button type="button" id="btn-end-turn" onclick="endPlayerTurn()" class="rounded-lg bg-indigo-600 px-3.5 py-1 text-xs font-extrabold text-white transition hover:bg-indigo-500 disabled:opacity-40">
-                End Turn →
-              </button>
-            </div>
+          <div class="rounded-xl border border-amber-400/30 bg-amber-950/30 px-3 py-2 text-xs font-bold text-amber-200">
+            Rival Prizes Left: <span id="rival-prizes-left" class="font-black text-white">3</span>
           </div>
-          <div id="player-active-slot" class="grid items-center gap-4 md:grid-cols-12"></div>
+          <button type="button" onclick="switchTab('team')" class="rounded-xl border border-sky-400/40 bg-sky-950/40 px-3.5 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-900/50">
+            🛡️ Edit Team
+          </button>
+          <button type="button" onclick="startNewBattle(true)" class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-700">
+            ↻ New Match
+          </button>
         </div>
-
-        <!-- Shard Power-Up & Player Bench -->
-        <div class="mt-4 grid gap-4 lg:grid-cols-12">
-          <div class="rounded-2xl border border-amber-400/25 bg-slate-950/75 p-4 lg:col-span-5">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display text-sm font-black text-amber-300 uppercase">⚡ Element Shard Power-Ups</h3>
-              <span class="text-[11px] text-slate-400">Click to attach (+AP)</span>
-            </div>
-            <p class="mt-1 text-[11px] text-slate-400">
-              All attacks are free! Attaching a Shard boosts AP: <strong>+20 AP</strong> if matching the move/creature type, <strong>+10 AP</strong> otherwise.
-            </p>
-            <div id="battle-shard-dock" class="mt-3 flex flex-wrap gap-2"></div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4 lg:col-span-7">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display text-sm font-black text-sky-300 uppercase">🛡️ Your Bench (Up to 3)</h3>
-              <span class="text-[11px] text-slate-400">Click a Bench card to promote or evolve</span>
-            </div>
-            <div id="player-bench-grid" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3"></div>
-          </div>
-        </div>
-
-        <!-- Hand & Battle Log -->
-        <div class="mt-4 grid gap-4 lg:grid-cols-12">
-          <div class="rounded-2xl border border-slate-800 bg-slate-950/75 p-4 lg:col-span-8">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display text-sm font-black text-emerald-300 uppercase">🃏 Your Hand</h3>
-              <span class="text-[11px] text-slate-400">Play Stage 1 to Active/Bench • Evolve matching lines</span>
-            </div>
-            <div id="player-hand-grid" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3"></div>
-          </div>
-
+      </div>
           <div class="rounded-2xl border border-slate-800 bg-slate-950/85 p-4 lg:col-span-4">
             <h3 class="font-display text-sm font-black text-slate-200 uppercase">📜 Battle Log</h3>
             <div id="battle-log-list" class="mt-2.5 max-h-48 space-y-1.5 overflow-y-auto pr-1 text-xs text-slate-300"></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TEAM BUILDER ==================== -->
+    <section id="view-team" class="hidden space-y-6">
+      <div class="rounded-3xl border border-sky-500/30 bg-slate-900/80 p-5 shadow-2xl backdrop-blur-md sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-500/15 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-sky-300 uppercase ring-1 ring-sky-400/40">
+              🛡️ Battle Squad Builder • Up to 4 Jorgemon
+            </span>
+            <h2 class="font-display mt-1.5 text-2xl font-black text-white sm:text-3xl">
+              Choose Your Battle Team
+            </h2>
+            <p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
+              Slot 1 leads as your <strong>Active Jorgemon</strong>; Slots 2–4 join your <strong>Bench</strong>. Pick cards from your collection below!
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="autoFillBestTeam()" class="rounded-xl border border-amber-400/40 bg-amber-950/40 px-3.5 py-2 text-xs font-extrabold text-amber-200 transition hover:bg-amber-900/50">
+              ✨ Auto-Pick Strongest
+            </button>
+            <button type="button" onclick="applyTeamAndBattle()" class="rounded-xl bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-500 px-5 py-2.5 font-display text-xs font-black text-white shadow-lg transition hover:scale-105">
+              ⚔️ Save &amp; Battle
+            </button>
+          </div>
+        </div>
+
+        <!-- Current Squad Slots (1 Active + 3 Bench) -->
+        <div class="mt-5">
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-amber-300 uppercase">Active Squad (<span id="team-squad-count">0</span>/4)</h3>
+            <span class="text-[11px] text-slate-400">Click "Set Lead" to make a teammate your Active starter</span>
+          </div>
+          <div id="team-active-squad-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+        </div>
+
+        <!-- Available Collection Pool -->
+        <div class="mt-7">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-sm font-black text-emerald-300 uppercase">Your Available Jorgemon</h3>
+            <input id="team-pool-search" type="text" oninput="renderTeamBuilder()" placeholder="Filter by name or type..." class="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div id="team-pool-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
         </div>
       </div>
     </section>
@@ -865,6 +881,9 @@
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="switchTab('battle')" class="rounded-2xl bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-500 px-7 py-3.5 font-display text-sm font-black text-white shadow-xl shadow-rose-500/25 transition hover:scale-105 active:scale-95">
               ⚔️ Play Battle
+            </button>
+            <button type="button" onclick="switchTab('team')" class="rounded-2xl border border-sky-400/45 bg-sky-950/50 px-5 py-3.5 font-display text-sm font-extrabold text-sky-200 transition hover:bg-sky-900/60">
+              🛡️ Choose Team
             </button>
             <button type="button" onclick="switchTab('open')" class="rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 px-5 py-3.5 font-display text-sm font-extrabold text-white shadow-lg transition hover:scale-105 active:scale-95">
               📦 Open Packs
@@ -1260,6 +1279,7 @@
       freeBasePacks: 0,
       tutorialChestClaimed: false,
       starterId: null,
+      battleTeam: [],
       collection: {},
       ownedSleeves: ['silver'],
       equippedSleeve: 'silver',
@@ -1688,6 +1708,7 @@
         freeBasePacks: 0,
         tutorialChestClaimed: false,
         starterId: null,
+        battleTeam: ['001', '004', '007'],
         collection: seed,
         ownedSleeves: ['silver'],
         equippedSleeve: 'silver',
@@ -1724,6 +1745,7 @@
           freeBasePacks: Number(parsed.freeBasePacks) || 0,
           tutorialChestClaimed: Boolean(parsed.tutorialChestClaimed),
           starterId: parsed.starterId || null,
+          battleTeam: Array.isArray(parsed.battleTeam) ? parsed.battleTeam.slice(0, 4) : ['001', '004', '007'],
           collection: parsed.collection && typeof parsed.collection === 'object' && Object.keys(parsed.collection).length > 0
             ? parsed.collection
             : base.collection,
@@ -1745,6 +1767,7 @@
       updateHeaderStats();
       applyCosmeticsToDOM();
       renderSaveSlotsUI();
+      renderTeamBuilder();
       renderPackShopUI();
       renderShopTab();
       renderBackgroundsShop();
@@ -1808,12 +1831,17 @@
       if (!creature) return;
 
       appState.starterId = creature.id;
+      const currentTeam = Array.isArray(appState.battleTeam) ? [...appState.battleTeam] : [];
+      const filteredTeam = currentTeam.filter(id => id !== creature.id);
+      appState.battleTeam = [creature.id, ...filteredTeam].slice(0, 4);
+
       const key = `${creature.id}_Rare Hollow`;
       if (!appState.collection[key]) {
         appState.collection[key] = { card: { ...creature, rarity: 'Rare Hollow' }, count: 1 };
       }
       saveState();
       updateHeaderStats();
+      renderTeamBuilder();
       renderTutorialUI();
       renderBinder();
       startNewBattle(false);
@@ -1906,6 +1934,7 @@
 
     function updateHeaderStats() {
       const balance = Number(appState.money) || 0;
+      const freeCount = Number(appState.freeBasePacks) || 0;
       const moneyEl = document.getElementById('stat-money');
       const packsEl = document.getElementById('stat-packs');
       const shopBal = document.getElementById('shop-balance-badge');
@@ -1921,58 +1950,15 @@
 
       const badge = document.getElementById('binder-count-badge');
       const totalEl = document.getElementById('binder-total-copies');
+      const teamBadge = document.getElementById('team-count-badge');
       if (badge) badge.textContent = `${uniqueIds}/${ROSTER.length}`;
       if (totalEl) totalEl.textContent = String(totalCopies);
-
-      const sleeveObj = SLEEVE_ITEMS.find(s => s.id === appState.equippedSleeve) || SLEEVE_ITEMS[0];
-      const bgObj = BACKGROUND_ITEMS.find(b => b.id === appState.equippedBackground) || BACKGROUND_ITEMS[0];
-      const menuMoney = document.getElementById('menu-money');
-      const menuDex = document.getElementById('menu-dex');
-      const menuSleeve = document.getElementById('menu-sleeve');
-      const menuPlaymat = document.getElementById('menu-playmat');
-      const menuCatalysts = document.getElementById('menu-catalysts');
-      if (menuMoney) menuMoney.textContent = `$${balance}`;
-      if (menuDex) menuDex.textContent = `${uniqueIds} / ${ROSTER.length}`;
-      if (menuSleeve) menuSleeve.textContent = sleeveObj.name;
-      if (menuPlaymat) menuPlaymat.textContent = bgObj.name;
-      if (menuCatalysts) menuCatalysts.textContent = `Surge Catalysts: ${appState.catalysts || 0}`;
-    }
-
-    function selectPackTier(tierId) {
-      if (!PACK_TIERS[tierId]) return;
-      selectedPackTier = tierId;
-      renderPackShopUI();
-      playFlipSound('Uncommon');
-    }
-
-    function renderPackShopUI() {
-      const grid = document.getElementById('pack-tier-grid');
-      const tier = PACK_TIERS[selectedPackTier] || PACK_TIERS.base;
-      const balance = Number(appState.money) || 0;
-
-      if (grid) {
-        grid.innerHTML = Object.values(PACK_TIERS).map(t => {
-          const active = t.id === selectedPackTier;
-          const canAfford = balance >= t.price;
-          return `
-            <button type="button" onclick="selectPackTier('${t.id}')"
-              class="rounded-2xl border p-4 text-left transition ${
-                active
-                  ? 'border-amber-400 bg-slate-900/95 ring-2 ring-amber-400/50'
-                  : 'border-slate-800 bg-slate-950/70 hover:border-slate-600'
-              }">
-              <div class="flex items-center justify-between gap-2">
-                <span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold ${t.accentText}">${t.badge}</span>
-                <span class="font-display text-base font-black ${canAfford ? 'text-emerald-300' : 'text-rose-300'}">$${t.price}</span>
-              </div>
-              <div class="font-display mt-2 text-base font-black text-white">${t.name}</div>
-              <p class="mt-1 text-[11px] leading-snug text-slate-400">${t.desc}</p>
-              <div class="mt-2.5 text-[10px] font-bold text-indigo-300">${t.oddsText}</div>
-            </button>
-          `;
-        }).join('');
+      if (teamBadge) {
+        const validTeamCount = (appState.battleTeam || []).filter(id => ROSTER.some(c => c.id === id)).length;
+        teamBadge.textContent = `${validTeamCount}/4`;
       }
 
+      const tier = PACK_TIERS[selectedPackTier] || PACK_TIERS.base;
       const packEl = document.getElementById('booster-pack');
       if (packEl) {
         packEl.className = `booster-pack flex flex-col justify-between overflow-hidden border border-amber-300/60 bg-gradient-to-b ${tier.packGradient}`;
@@ -1982,7 +1968,6 @@
       const cta = document.getElementById('pack-cta-label');
       const buyBtn = document.getElementById('buy-open-btn');
       const freeBadge = document.getElementById('free-base-packs-badge');
-      const freeCount = Number(appState.freeBasePacks) || 0;
       const isFreeBase = tier.id === 'base' && freeCount > 0;
       if (pill) pill.textContent = isFreeBase ? `BASE PACK • FREE (${freeCount} LEFT)` : `${tier.name.toUpperCase()} • $${tier.price}`;
       if (sub) sub.textContent = `SERIES 1 • ${tier.cardsCount} CARDS`;
@@ -1994,130 +1979,111 @@
       }
     }
 
-    function openPack() {
-      const tier = PACK_TIERS[selectedPackTier] || PACK_TIERS.base;
-      const balance = Number(appState.money) || 0;
-      const usingFreePack = tier.id === 'base' && (Number(appState.freeBasePacks) || 0) > 0;
-      if (!usingFreePack && balance < tier.price) {
-        showToast(`Need $${tier.price} for ${tier.name}! Sell duplicates in Binder or win a Battle.`, 'error');
-        return;
-      }
-
-      const packEl = document.getElementById('booster-pack');
-      if (packEl && packEl.classList.contains('pack-ripped')) return;
-
-      if (usingFreePack) {
-        appState.freeBasePacks = Math.max(0, (Number(appState.freeBasePacks) || 0) - 1);
-      } else {
-        appState.money = balance - tier.price;
-      }
-      appState.packsOpened += 1;
-
-      const rect = packEl ? packEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 200, width: 100 };
-      spawnSparkles(rect.left + rect.width / 2, rect.top + 30, '#fde047', 24);
-      playTearSound();
-      if (packEl) packEl.classList.add('pack-ripped');
-
-      const stageEntries = Object.entries(tier.stageWeights).map(([stage, weight]) => ({ stage, weight }));
-      const pulled = [];
-      for (let i = 0; i < tier.cardsCount; i++) {
-        const pickedStage = weightedPick(stageEntries).stage;
-        const pool = ROSTER.filter(c => c.stage === pickedStage);
-        const creature = pick(pool.length ? pool : ROSTER);
-        let rarity = weightedPick(tier.weights).rarity;
-        if (tier.id === 'guaranteed' && i === tier.cardsCount - 1 && (rarity === 'Common' || rarity === 'Uncommon')) {
-          rarity = 'Rare Hollow';
-        }
-        pulled.push({ ...creature, rarity });
-      }
-
-      pulled.forEach(card => {
-        const key = `${card.id}_${card.rarity}`;
-        if (!appState.collection[key]) appState.collection[key] = { card, count: 1 };
-        else appState.collection[key].count += 1;
-      });
-
-      currentPackCards = pulled;
-      saveState();
-      updateHeaderStats();
+    function selectPackTier(tierId) {
+      if (!PACK_TIERS[tierId]) return;
+      selectedPackTier = tierId;
       renderPackShopUI();
-      renderShopTab();
-      renderBinder();
-
-      setTimeout(() => {
-        if (packEl) packEl.classList.remove('pack-ripped');
-        const resultsArea = document.getElementById('pack-results-area');
-        const cardsGrid = document.getElementById('cards-grid');
-        const revBtn = document.getElementById('reveal-all-btn');
-        if (resultsArea) resultsArea.classList.remove('hidden');
-        if (revBtn) revBtn.classList.remove('hidden');
-        if (cardsGrid) cardsGrid.innerHTML = pulled.map(c => createCardHTML(c, true)).join('');
-        showToast(`Opened ${tier.name}! Click cards to flip and reveal.`);
-      }, 420);
+      playFlipSound('Uncommon');
     }
 
-    function buyOrEquipSleeve(sleeveId) {
-      const item = SLEEVE_ITEMS.find(s => s.id === sleeveId);
-      if (!item) return;
+    function renderPackShopUI() {
+      updateHeaderStats();
+      const grid = document.getElementById('pack-tier-grid');
+      if (!grid) return;
+
+      const balance = Number(appState.money) || 0;
+      const freeCount = Number(appState.freeBasePacks) || 0;
+
+      grid.innerHTML = Object.values(PACK_TIERS).map(tier => {
+        const isSelected = tier.id === selectedPackTier;
+        const isFreeBase = tier.id === 'base' && freeCount > 0;
+        const canAfford = isFreeBase || balance >= tier.price;
+
+        return `
+          <div onclick="selectPackTier('${tier.id}')"
+            class="cursor-pointer rounded-2xl border p-3.5 transition ${
+              isSelected
+                ? 'border-amber-400 bg-slate-900/95 ring-2 ring-amber-400/45 shadow-lg'
+                : 'border-slate-800 bg-slate-950/75 hover:border-slate-600'
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-black tracking-wider ${tier.accentText} uppercase">${tier.badge}</span>
+              <span class="font-display text-sm font-black ${isFreeBase ? 'text-emerald-300' : canAfford ? 'text-white' : 'text-rose-300'}">
+                ${isFreeBase ? `FREE (${freeCount})` : `$${tier.price}`}
+              </span>
+            </div>
+            <div class="font-display mt-2 text-base font-black text-white">${tier.name}</div>
+            <p class="mt-1 text-[11px] leading-snug text-slate-400">${tier.desc}</p>
+            <div class="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 text-[10px] font-bold text-slate-300">
+              <span>${tier.oddsText}</span>
+              <span class="${isSelected ? 'text-amber-300' : 'text-slate-400'}">${isSelected ? '✓ Selected' : 'Select'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyOrEquipSleeveInShop(sleeveId) {
+      const sleeve = SLEEVE_ITEMS.find(s => s.id === sleeveId);
+      if (!sleeve) return;
       if (appState.ownedSleeves.includes(sleeveId)) {
         appState.equippedSleeve = sleeveId;
         saveState();
         applyCosmeticsToDOM();
         updateHeaderStats();
         renderShopTab();
-        showToast(`Equipped ${item.name} sleeve!`);
+        renderTutorialUI();
+        playFlipSound('Rare Hollow');
+        showToast(`Equipped ${sleeve.name} sleeve!`);
         return;
       }
       const balance = Number(appState.money) || 0;
-      if (balance < item.price) {
-        showToast(`Need $${item.price} for ${item.name}!`, 'error');
+      if (balance < sleeve.price) {
+        showToast(`Need $${sleeve.price} for ${sleeve.name}!`, 'error');
         return;
       }
-      appState.money = balance - item.price;
+      appState.money = balance - sleeve.price;
       appState.ownedSleeves.push(sleeveId);
       appState.equippedSleeve = sleeveId;
       saveState();
       applyCosmeticsToDOM();
       updateHeaderStats();
-      renderPackShopUI();
       renderShopTab();
-      renderBackgroundsShop();
-      playFlipSound('Rare Hollow');
-      showToast(`Unlocked & equipped ${item.name}!`);
+      playFlipSound('Ultra Rare');
+      showToast(`Unlocked & equipped ${sleeve.name}!`);
     }
 
-    function buyOrEquipPlaymat(matId) {
-      const item = PLAYMAT_ITEMS.find(m => m.id === matId);
-      if (!item) return;
+    function buyOrEquipPlaymatInShop(matId) {
+      const mat = PLAYMAT_ITEMS.find(m => m.id === matId);
+      if (!mat) return;
       if (appState.ownedPlaymats.includes(matId)) {
         appState.equippedPlaymat = matId;
         saveState();
         applyCosmeticsToDOM();
         updateHeaderStats();
         renderShopTab();
-        showToast(`Equipped ${item.name}!`);
+        playFlipSound('Rare Hollow');
+        showToast(`Equipped ${mat.name}!`);
         return;
       }
       const balance = Number(appState.money) || 0;
-      if (balance < item.price) {
-        showToast(`Need $${item.price} for ${item.name}!`, 'error');
+      if (balance < mat.price) {
+        showToast(`Need $${mat.price} for ${mat.name}!`, 'error');
         return;
       }
-      appState.money = balance - item.price;
+      appState.money = balance - mat.price;
       appState.ownedPlaymats.push(matId);
       appState.equippedPlaymat = matId;
       saveState();
       applyCosmeticsToDOM();
       updateHeaderStats();
-      renderPackShopUI();
       renderShopTab();
-      renderBackgroundsShop();
-      playFlipSound('Rare Hollow');
-      showToast(`Unlocked & equipped ${item.name}!`);
+      playFlipSound('Ultra Rare');
+      showToast(`Unlocked & equipped ${mat.name}!`);
     }
 
-    function buyCatalyst() {
-      const price = 150;
+    function buyCatalystInShop() {
+      const price = 75;
       const balance = Number(appState.money) || 0;
       if (balance < price) {
         showToast(`Need $${price} for a Surge Catalyst!`, 'error');
@@ -2128,32 +2094,33 @@
       saveState();
       updateHeaderStats();
       renderShopTab();
-      renderPackShopUI();
       playFlipSound('Ultra Rare');
-      showToast('Purchased 1 Surge Catalyst!');
+      showToast('Purchased +1 Surge Catalyst!');
     }
 
     function renderShopTab() {
+      updateHeaderStats();
       const balance = Number(appState.money) || 0;
+      const freeCount = Number(appState.freeBasePacks) || 0;
+
       const packsGrid = document.getElementById('supply-packs-grid');
       if (packsGrid) {
-        packsGrid.innerHTML = Object.values(PACK_TIERS).map(t => {
-          const canAfford = balance >= t.price;
+        packsGrid.innerHTML = Object.values(PACK_TIERS).map(tier => {
+          const isFreeBase = tier.id === 'base' && freeCount > 0;
+          const canAfford = isFreeBase || balance >= tier.price;
           return `
-            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
               <div>
-                <div class="flex items-center justify-between">
-                  <span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold ${t.accentText}">${t.badge}</span>
-                  <span class="font-display text-base font-black text-emerald-300">$${t.price}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black ${tier.accentText} uppercase">${tier.badge}</span>
+                  <span class="font-display text-sm font-black text-emerald-300">${isFreeBase ? `FREE (${freeCount})` : `$${tier.price}`}</span>
                 </div>
-                <div class="font-display mt-2 text-lg font-black text-white">${t.name}</div>
-                <p class="mt-1 text-xs text-slate-400">${t.desc}</p>
+                <div class="font-display mt-2 text-base font-black text-white">${tier.name}</div>
+                <p class="mt-1 text-xs text-slate-400">${tier.desc}</p>
               </div>
-              <button type="button" onclick="selectPackTier('${t.id}'); switchTab('open')"
-                class="mt-4 w-full rounded-xl py-2 text-xs font-extrabold transition ${
-                  canAfford ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-                }">
-                Go to ${t.name} →
+              <button type="button" onclick="selectPackTier('${tier.id}'); switchTab('open'); openPack();" ${!canAfford ? 'disabled' : ''}
+                class="mt-4 w-full rounded-xl bg-indigo-600 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500">
+                ${isFreeBase ? 'Open Free Pack' : canAfford ? `Buy & Open ($${tier.price})` : `Need $${tier.price - balance}`}
               </button>
             </div>
           `;
@@ -2167,16 +2134,16 @@
           const equipped = appState.equippedSleeve === s.id;
           const canAfford = balance >= s.price;
           return `
-            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
               <div>
-                <div class="h-10 w-full rounded-xl border border-white/15" style="background:${s.swatch}"></div>
-                <div class="mt-2.5 flex items-center justify-between">
-                  <span class="font-display text-sm font-black text-white">${s.name}</span>
-                  <span class="text-xs font-extrabold text-amber-300">${s.price === 0 ? 'FREE' : `$${s.price}`}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="h-4 w-4 rounded-full border border-white/30" style="background:${s.swatch}"></span>
+                  <span class="font-display text-xs font-black text-amber-300">${s.price === 0 ? 'FREE' : `$${s.price}`}</span>
                 </div>
-                <p class="mt-0.5 text-xs text-slate-400">${s.desc}</p>
+                <div class="font-display mt-2 text-sm font-black text-white">${s.name}</div>
+                <p class="mt-1 text-xs text-slate-400">${s.desc}</p>
               </div>
-              <button type="button" onclick="buyOrEquipSleeve('${s.id}')"
+              <button type="button" onclick="buyOrEquipSleeveInShop('${s.id}')"
                 class="mt-3 w-full rounded-xl py-2 text-xs font-extrabold transition ${
                   equipped ? 'bg-emerald-500 text-slate-950' : owned ? 'bg-sky-600 text-white hover:bg-sky-500' : canAfford ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-slate-800 text-slate-500'
                 }">
@@ -2194,7 +2161,7 @@
           const equipped = appState.equippedPlaymat === m.id;
           const canAfford = balance >= m.price;
           return `
-            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5">
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5">
               <div>
                 <div class="flex items-center justify-between gap-1">
                   <span class="font-display text-sm font-black text-white">${m.name}</span>
@@ -2202,11 +2169,11 @@
                 </div>
                 <p class="mt-1 text-[11px] text-slate-400">${m.desc}</p>
               </div>
-              <button type="button" onclick="buyOrEquipPlaymat('${m.id}')"
+              <button type="button" onclick="buyOrEquipPlaymatInShop('${m.id}')"
                 class="mt-3 w-full rounded-xl py-1.5 text-xs font-extrabold transition ${
                   equipped ? 'bg-emerald-500 text-slate-950' : owned ? 'bg-sky-600 text-white hover:bg-sky-500' : canAfford ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-slate-800 text-slate-500'
                 }">
-                ${equipped ? '✓ Active' : owned ? 'Equip' : `Buy ($${m.price})`}
+                ${equipped ? '✓ Active' : owned ? 'Equip' : canAfford ? `Buy ($${m.price})` : `Need $${m.price - balance}`}
               </button>
             </div>
           `;
@@ -2216,18 +2183,90 @@
       const gearGrid = document.getElementById('supply-gear-grid');
       if (gearGrid) {
         gearGrid.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
             <div>
-              <div class="font-display text-base font-black text-white">⚡ Surge Catalyst</div>
-              <p class="mt-0.5 text-xs text-slate-400">Owned: <strong class="text-amber-300">${appState.catalysts || 0}</strong> • Boosts collector progress &amp; evolution readiness.</p>
+              <div class="font-display text-sm font-black text-white">⚡ Surge Catalyst (Owned: ${appState.catalysts || 0})</div>
+              <p class="mt-0.5 text-xs text-slate-400">Collector evolution catalyst for your trainer profile.</p>
             </div>
-            <button type="button" onclick="buyCatalyst()"
-              class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950 transition hover:bg-amber-400">
-              Buy ($150)
+            <button type="button" onclick="buyCatalystInShop()" ${balance < 75 ? 'disabled' : ''}
+              class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-slate-950 transition hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500">
+              Buy ($75)
             </button>
           </div>
         `;
       }
+    }
+
+    function openPack() {
+      const packEl = document.getElementById('booster-pack');
+      if (packEl && packEl.classList.contains('pack-ripped')) return;
+
+      const tier = PACK_TIERS[selectedPackTier] || PACK_TIERS.base;
+      const freeCount = Number(appState.freeBasePacks) || 0;
+      const usingFreeBase = tier.id === 'base' && freeCount > 0;
+      const balance = Number(appState.money) || 0;
+
+      if (!usingFreeBase && balance < tier.price) {
+        showToast(`Need $${tier.price} to open ${tier.name}! Sell cards in Binder or win battles.`, 'error');
+        return;
+      }
+
+      if (usingFreeBase) {
+        appState.freeBasePacks = freeCount - 1;
+      } else {
+        appState.money = balance - tier.price;
+      }
+      appState.packsOpened += 1;
+
+      const stageEntries = Object.entries(tier.stageWeights || { 'Stage 1': 100 }).map(([stage, weight]) => ({ stage, weight }));
+      const pulled = [];
+
+      for (let i = 0; i < tier.cardsCount; i++) {
+        let rarity = weightedPick(tier.weights).rarity;
+        if (tier.id === 'guaranteed' && i === tier.cardsCount - 1) {
+          const rarePlus = ['Rare Hollow', 'Ultra Rare', 'Shiny', 'Prismatic Legendary'];
+          if (!rarePlus.includes(rarity)) rarity = 'Rare Hollow';
+        }
+        const chosenStage = weightedPick(stageEntries).stage;
+        const pool = ROSTER.filter(c => c.stage === chosenStage);
+        const baseCreature = pick(pool.length ? pool : ROSTER);
+        pulled.push({ ...baseCreature, rarity });
+      }
+
+      currentPackCards = pulled;
+      pulled.forEach(card => {
+        const key = `${card.id}_${card.rarity}`;
+        if (!appState.collection[key]) {
+          appState.collection[key] = { card, count: 1 };
+        } else {
+          appState.collection[key].count += 1;
+        }
+      });
+
+      saveState();
+      updateHeaderStats();
+      renderPackShopUI();
+      renderTeamBuilder();
+      renderBinder();
+
+      const rect = packEl ? packEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 260, width: 120 };
+      spawnSparkles(rect.left + rect.width / 2, rect.top + 40, '#fde047', 24);
+      playTearSound();
+      if (packEl) packEl.classList.add('pack-ripped');
+
+      setTimeout(() => {
+        if (packEl) packEl.classList.remove('pack-ripped');
+        const resultsArea = document.getElementById('pack-results-area');
+        const cardsGrid = document.getElementById('cards-grid');
+        const revBtn = document.getElementById('reveal-all-btn');
+        if (resultsArea) resultsArea.classList.remove('hidden');
+        if (revBtn) revBtn.classList.remove('hidden');
+        if (cardsGrid) {
+          cardsGrid.innerHTML = pulled.map(card => `<div class="pop-reveal">${createCardHTML(card, true)}</div>`).join('');
+          applyCosmeticsToDOM();
+        }
+        showToast(usingFreeBase ? 'Opened a Free Base Pack! Tap cards to flip.' : `Opened ${tier.name}! Tap cards to flip.`);
+      }, 420);
     }
 
     function buyOrEquipBackground(bgId) {
@@ -2239,6 +2278,7 @@
         applyCosmeticsToDOM();
         updateHeaderStats();
         renderBackgroundsShop();
+        playFlipSound('Rare Hollow');
         showToast(`Equipped ${item.name} background!`);
         return;
       }
@@ -2253,8 +2293,10 @@
       saveState();
       applyCosmeticsToDOM();
       updateHeaderStats();
-      renderBackgroundsShop();
+      renderPackShopUI();
       renderShopTab();
+      renderBackgroundsShop();
+      playFlipSound('Ultra Rare');
       showToast(`Unlocked & equipped ${item.name} background!`);
     }
 
@@ -2270,14 +2312,14 @@
         const equipped = appState.equippedBackground === bg.id;
         const canAfford = balance >= bg.price;
         return `
-          <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5">
+          <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5">
             <div>
-              <div class="h-12 w-full rounded-xl border border-white/15" style="background:${bg.swatch}"></div>
-              <div class="mt-2 flex items-center justify-between">
+              <div class="h-11 w-full rounded-xl border border-white/15" style="background:${bg.swatch}"></div>
+              <div class="mt-2.5 flex items-center justify-between gap-1">
                 <span class="font-display text-sm font-black text-white">${bg.name}</span>
-                <span class="text-xs font-extrabold text-amber-300">${bg.price === 0 ? 'FREE' : `$${bg.price}`}</span>
+                <span class="text-[11px] font-extrabold text-amber-300">${bg.price === 0 ? 'FREE' : `$${bg.price}`}</span>
               </div>
-              <p class="mt-0.5 text-[11px] text-slate-400">${bg.desc}</p>
+              <p class="mt-1 text-[11px] text-slate-400">${bg.desc}</p>
             </div>
             <button type="button" onclick="buyOrEquipBackground('${bg.id}')"
               class="mt-3 w-full rounded-xl py-1.5 text-xs font-extrabold transition ${
@@ -2290,77 +2332,23 @@
       }).join('');
     }
 
-    function renderBinder() {
-      const grid = document.getElementById('binder-grid');
-      if (!grid) return;
-      const q = (document.getElementById('binder-search')?.value || '').trim().toLowerCase();
-      const tFilter = document.getElementById('binder-type-filter')?.value || 'ALL';
-      const rFilter = document.getElementById('binder-rarity-filter')?.value || 'ALL';
-
-      const entries = Object.entries(appState.collection)
-        .filter(([, entry]) => entry && entry.count > 0)
-        .filter(([, entry]) => {
-          const c = entry.card;
-          if (tFilter !== 'ALL' && c.type !== tFilter) return false;
-          if (rFilter !== 'ALL' && c.rarity !== rFilter) return false;
-          if (q) {
-            const moveMatch = (c.moves || []).some(m => m.name.toLowerCase().includes(q));
-            if (!c.name.toLowerCase().includes(q) && !c.id.includes(q) && !moveMatch) return false;
-          }
-          return true;
-        });
-
-      if (!entries.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/50 p-10 text-center text-sm text-slate-400">No matching Jorgemon cards in your Binder yet.</div>`;
-        return;
-      }
-
-      grid.innerHTML = entries.map(([key, entry]) => {
-        const c = entry.card;
-        const meta = TYPE_META[c.type] || TYPE_META.Normal;
-        const rMeta = RARITY_META[c.rarity] || RARITY_META.Common;
-        return `
-          <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 shadow-lg">
-            <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${meta.badge}">${meta.icon} ${c.type}</span>
-                <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold ${rMeta.pill}">x${entry.count}</span>
-              </div>
-              <div onclick='openInspectModal(${JSON.stringify(c).replace(/'/g, "&apos;")})' class="mt-2.5 h-28 w-full cursor-pointer overflow-hidden rounded-xl border border-white/10">
-                ${generateCreatureSVG(c)}
-              </div>
-              <div class="mt-2 flex items-baseline justify-between gap-1">
-                <span class="font-display text-base font-black text-white">${c.name}</span>
-                <span class="text-[10px] font-bold text-slate-400">${c.stage} • ${c.hp} HP</span>
-              </div>
-              <div class="mt-0.5 text-[10px] font-bold text-amber-300">${c.rarity}</div>
-            </div>
-
-            <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
-              <button type="button" onclick="sellCardCopy('${key}')" class="w-full rounded-xl border border-emerald-500/40 bg-emerald-950/40 py-1.5 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-900/60">
-                Sell 1 (+$${rMeta.sellValue})
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function sellCardCopy(key) {
+    function sellSingleCard(key) {
       const entry = appState.collection[key];
       if (!entry || entry.count <= 0) return;
       const rMeta = RARITY_META[entry.card.rarity] || RARITY_META.Common;
+      const value = rMeta.sellValue || 15;
       entry.count -= 1;
-      appState.money = (Number(appState.money) || 0) + rMeta.sellValue;
       if (entry.count <= 0) delete appState.collection[key];
+      appState.money = (Number(appState.money) || 0) + value;
       saveState();
       updateHeaderStats();
       renderPackShopUI();
       renderShopTab();
       renderBackgroundsShop();
+      renderTeamBuilder();
       renderBinder();
       playFlipSound('Uncommon');
-      showToast(`Sold ${entry.card.name} for +$${rMeta.sellValue}!`);
+      showToast(`Sold ${entry.card.name} for +$${value}!`);
     }
 
     function sellAllDuplicates() {
@@ -2368,15 +2356,16 @@
       let soldCount = 0;
       Object.entries(appState.collection).forEach(([key, entry]) => {
         if (entry && entry.count > 1) {
-          const extra = entry.count - 1;
+          const extras = entry.count - 1;
           const rMeta = RARITY_META[entry.card.rarity] || RARITY_META.Common;
-          earned += extra * rMeta.sellValue;
-          soldCount += extra;
+          earned += extras * (rMeta.sellValue || 15);
+          soldCount += extras;
           entry.count = 1;
+          appState.collection[key] = entry;
         }
       });
-      if (soldCount === 0) {
-        showToast('No duplicate copies to sell right now!', 'error');
+      if (soldCount <= 0) {
+        showToast('No duplicate copies to sell right now!');
         return;
       }
       appState.money = (Number(appState.money) || 0) + earned;
@@ -2385,9 +2374,242 @@
       renderPackShopUI();
       renderShopTab();
       renderBackgroundsShop();
+      renderTeamBuilder();
       renderBinder();
       playFlipSound('Rare Hollow');
-      showToast(`Sold ${soldCount} duplicate card(s) for +$${earned}!`);
+      showToast(`Sold ${soldCount} duplicate card${soldCount === 1 ? '' : 's'} for +$${earned}!`);
+    }
+
+    function renderBinder() {
+      const grid = document.getElementById('binder-grid');
+      if (!grid) return;
+
+      const q = (document.getElementById('binder-search')?.value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('binder-type-filter')?.value || 'ALL';
+      const rarityFilter = document.getElementById('binder-rarity-filter')?.value || 'ALL';
+
+      const items = Object.entries(appState.collection)
+        .filter(([, entry]) => entry && entry.count > 0 && entry.card)
+        .filter(([, entry]) => {
+          const c = entry.card;
+          if (typeFilter !== 'ALL' && c.type !== typeFilter) return false;
+          if (rarityFilter !== 'ALL' && (c.rarity || 'Common') !== rarityFilter) return false;
+          if (!q) return true;
+          const moveMatch = (c.moves || []).some(m => m.name.toLowerCase().includes(q));
+          return c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || moveMatch;
+        });
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center text-sm text-slate-400">No matching cards in your Binder yet. Open packs or complete the tutorial!</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(([key, entry]) => {
+        const c = entry.card;
+        const meta = TYPE_META[c.type] || TYPE_META.Normal;
+        const rMeta = RARITY_META[c.rarity] || RARITY_META.Common;
+        const sellVal = rMeta.sellValue || 15;
+        return `
+          <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 shadow-lg">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${meta.badge}">${meta.icon} ${c.type}</span>
+                <span class="text-[10px] font-black text-amber-300">x${entry.count} • ${c.rarity || 'Common'}</span>
+              </div>
+              <div onclick='openInspectModal(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="mt-2.5 h-28 w-full cursor-pointer overflow-hidden rounded-xl border border-white/10">
+                ${generateCreatureSVG(c)}
+              </div>
+              <div class="font-display mt-2 text-base font-black text-white">${c.name}</div>
+              <div class="text-[11px] text-slate-400">#${c.id} • ${c.stage} • ${c.hp} HP</div>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+              <button type="button" onclick='openInspectModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'
+                class="flex-1 rounded-xl bg-slate-800 py-1.5 text-xs font-bold text-white transition hover:bg-slate-700">
+                Inspect
+              </button>
+              <button type="button" onclick="sellSingleCard('${key}')"
+                class="rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-3 py-1.5 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-900/60">
+                Sell +$${sellVal}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TEAM BUILDER ====================
+    function getOwnedCreatureList() {
+      const seen = new Map();
+      Object.values(appState.collection || {}).forEach(entry => {
+        if (!entry || entry.count <= 0 || !entry.card) return;
+        const existing = seen.get(entry.card.id);
+        if (!existing) {
+          seen.set(entry.card.id, { card: entry.card, totalCount: entry.count });
+        } else {
+          existing.totalCount += entry.count;
+        }
+      });
+      return Array.from(seen.values());
+    }
+
+    function addCreatureToTeam(creatureId) {
+      const team = Array.isArray(appState.battleTeam) ? [...appState.battleTeam] : [];
+      if (team.includes(creatureId)) {
+        showToast('That Jorgemon is already on your team!');
+        return;
+      }
+      if (team.length >= 4) {
+        showToast('Team is full (max 4 Jorgemon)! Remove one first.', 'error');
+        return;
+      }
+      team.push(creatureId);
+      appState.battleTeam = team;
+      saveState();
+      updateHeaderStats();
+      renderTeamBuilder();
+      playFlipSound('Uncommon');
+      const c = ROSTER.find(item => item.id === creatureId);
+      if (c) showToast(`Added ${c.name} to your team!`);
+    }
+
+    function removeCreatureFromTeam(creatureId) {
+      const team = (appState.battleTeam || []).filter(id => id !== creatureId);
+      appState.battleTeam = team;
+      saveState();
+      updateHeaderStats();
+      renderTeamBuilder();
+      playFlipSound('Common');
+    }
+
+    function setLeadCreatureOnTeam(creatureId) {
+      const team = (appState.battleTeam || []).filter(id => id !== creatureId);
+      appState.battleTeam = [creatureId, ...team].slice(0, 4);
+      saveState();
+      updateHeaderStats();
+      renderTeamBuilder();
+      playFlipSound('Rare Hollow');
+      const c = ROSTER.find(item => item.id === creatureId);
+      if (c) showToast(`${c.name} is now your Active Lead!`);
+    }
+
+    function autoFillBestTeam() {
+      const owned = getOwnedCreatureList()
+        .map(item => item.card)
+        .sort((a, b) => {
+          const maxApA = Math.max(...(a.moves || []).map(m => m.ap || 0), 0);
+          const maxApB = Math.max(...(b.moves || []).map(m => m.ap || 0), 0);
+          return (b.hp + maxApB * 1.4) - (a.hp + maxApA * 1.4);
+        });
+
+      const chosen = [];
+      if (appState.starterId && owned.some(c => c.id === appState.starterId)) {
+        chosen.push(appState.starterId);
+      }
+      owned.forEach(c => {
+        if (chosen.length < 4 && !chosen.includes(c.id)) {
+          chosen.push(c.id);
+        }
+      });
+
+      appState.battleTeam = chosen;
+      saveState();
+      updateHeaderStats();
+      renderTeamBuilder();
+      playFlipSound('Rare Hollow');
+      showToast(`Auto-picked ${chosen.length} strong Jorgemon for your team!`);
+    }
+
+    function applyTeamAndBattle() {
+      startNewBattle(true);
+      switchTab('battle');
+    }
+
+    function renderTeamBuilder() {
+      const squadGrid = document.getElementById('team-active-squad-grid');
+      const poolGrid = document.getElementById('team-pool-grid');
+      const squadCountEl = document.getElementById('team-squad-count');
+      if (!squadGrid || !poolGrid) return;
+
+      const teamIds = (appState.battleTeam || []).filter(id => ROSTER.some(c => c.id === id)).slice(0, 4);
+      if (squadCountEl) squadCountEl.textContent = String(teamIds.length);
+
+      squadGrid.innerHTML = [0, 1, 2, 3].map(slotIdx => {
+        const creatureId = teamIds[slotIdx];
+        const card = creatureId ? ROSTER.find(c => c.id === creatureId) : null;
+        const roleLabel = slotIdx === 0 ? '⚡ ACTIVE LEAD' : `🛡️ BENCH #${slotIdx}`;
+
+        if (!card) {
+          return `
+            <div class="flex min-h-[190px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-700 bg-slate-950/50 p-4 text-center">
+              <span class="text-[10px] font-extrabold tracking-wider text-slate-500 uppercase">${roleLabel}</span>
+              <p class="mt-2 text-xs font-semibold text-slate-400">Empty Slot</p>
+              <p class="mt-0.5 text-[10px] text-slate-500">Pick a Jorgemon below</p>
+            </div>
+          `;
+        }
+
+        const meta = TYPE_META[card.type] || TYPE_META.Normal;
+        const topMove = (card.moves && card.moves[card.moves.length - 1]) || { name: 'Strike', ap: 45 };
+        return `
+          <div class="flex flex-col justify-between rounded-2xl border ${slotIdx === 0 ? 'border-amber-400/70 bg-amber-950/20' : 'border-slate-700 bg-slate-950/85'} p-3.5 shadow-lg">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ${slotIdx === 0 ? 'bg-amber-400/20 text-amber-200 ring-1 ring-amber-400/50' : 'bg-sky-500/15 text-sky-200 ring-1 ring-sky-400/40'}">${roleLabel}</span>
+                <span class="text-[10px] font-bold text-rose-300">${card.hp} HP</span>
+              </div>
+              <div class="mt-2 h-24 w-full overflow-hidden rounded-xl border border-white/10">
+                ${generateCreatureSVG({ ...card, rarity: 'Rare Hollow' })}
+              </div>
+              <div class="font-display mt-2 text-sm font-black text-white">${card.name}</div>
+              <div class="text-[10px] text-slate-400">${meta.icon} ${card.type} • ${topMove.name} (${topMove.ap} AP)</div>
+            </div>
+            <div class="mt-3 flex items-center gap-1.5">
+              ${slotIdx > 0 ? `<button type="button" onclick="setLeadCreatureOnTeam('${card.id}')" class="flex-1 rounded-lg bg-amber-500/90 py-1.5 text-[10px] font-black text-slate-950 hover:bg-amber-400">Set Lead</button>` : ''}
+              <button type="button" onclick="removeCreatureFromTeam('${card.id}')" class="flex-1 rounded-lg border border-rose-500/40 bg-rose-950/40 py-1.5 text-[10px] font-extrabold text-rose-200 hover:bg-rose-900/60">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const q = (document.getElementById('team-pool-search')?.value || '').trim().toLowerCase();
+      const ownedList = getOwnedCreatureList().filter(({ card }) => {
+        if (!q) return true;
+        return card.name.toLowerCase().includes(q) || card.type.toLowerCase().includes(q) || card.stage.toLowerCase().includes(q);
+      });
+
+      if (!ownedList.length) {
+        poolGrid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-950/60 p-8 text-center text-xs text-slate-400">No matching cards in your collection. Open packs to pull more Jorgemon!</div>`;
+        return;
+      }
+
+      poolGrid.innerHTML = ownedList.map(({ card, totalCount }) => {
+        const inTeam = teamIds.includes(card.id);
+        const meta = TYPE_META[card.type] || TYPE_META.Normal;
+        const topMove = (card.moves && card.moves[card.moves.length - 1]) || { name: 'Strike', ap: 45 };
+        return `
+          <div class="flex flex-col justify-between rounded-2xl border ${inTeam ? 'border-emerald-400/60 bg-emerald-950/20' : 'border-slate-800 bg-slate-950/80'} p-3">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${meta.badge}">${meta.icon} ${card.type}</span>
+                <span class="text-[10px] font-bold text-slate-400">x${totalCount} • ${card.hp} HP</span>
+              </div>
+              <div class="mt-2 h-24 w-full overflow-hidden rounded-xl border border-white/10">
+                ${generateCreatureSVG(card)}
+              </div>
+              <div class="font-display mt-2 text-sm font-black text-white">${card.name}</div>
+              <div class="text-[10px] text-amber-300">${card.stage} • ${topMove.name} (${topMove.ap} AP)</div>
+            </div>
+            <button type="button" onclick="${inTeam ? `removeCreatureFromTeam('${card.id}')` : `addCreatureToTeam('${card.id}')`}"
+              class="mt-3 w-full rounded-xl py-1.5 text-xs font-extrabold transition ${
+                inTeam
+                  ? 'border border-emerald-400/50 bg-emerald-500/20 text-emerald-200 hover:bg-rose-950/50 hover:text-rose-200'
+                  : 'bg-sky-600 text-white hover:bg-sky-500'
+              }">
+              ${inTeam ? '✓ On Team (Remove)' : '+ Add to Team'}
+            </button>
+          </div>
+        `;
+      }).join('');
     }
 
     // ==================== TURN-BASED BATTLE ARENA ====================
@@ -2416,12 +2638,18 @@
       const starterBase = ROSTER.find(c => c.id === appState.starterId) || ROSTER[0];
       const stage1Pool = ROSTER.filter(c => c.stage === 'Stage 1');
 
-      const playerPool = ownedCards.length >= 2
+      const configuredTeam = (appState.battleTeam || [])
+        .map(id => ROSTER.find(c => c.id === id))
+        .filter(Boolean)
+        .slice(0, 4);
+
+      const fallbackPool = ownedCards.length >= 2
         ? ownedCards
         : [starterBase, pick(stage1Pool), pick(stage1Pool), pick(stage1Pool)];
 
-      const firstPick = ownedCards.find(c => c.id === starterBase.id) || playerPool[0];
-      const benchCandidates = playerPool.filter(c => c !== firstPick).slice(0, 3);
+      const squadSource = configuredTeam.length > 0 ? configuredTeam : fallbackPool;
+      const firstPick = squadSource[0] || starterBase;
+      const benchCandidates = squadSource.slice(1, 4);
       const handCandidates = ROSTER.filter(c => c.stage === 'Stage 1' || c.stage === 'Stage 2').sort(() => Math.random() - 0.5).slice(0, 4);
       const rivalCandidates = ROSTER.filter(c => c.stage === 'Stage 1' || c.stage === 'Stage 2').sort(() => Math.random() - 0.5).slice(0, 3);
 
@@ -3105,7 +3333,7 @@
     }
 
     function switchTab(tab) {
-      ['battle', 'open', 'shop', 'binder', 'tutorial', 'menu'].forEach(t => {
+      ['battle', 'team', 'open', 'shop', 'binder', 'tutorial', 'menu'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         if (view) view.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
@@ -3123,6 +3351,7 @@
       });
 
       if (tab === 'battle') renderBattleUI();
+      if (tab === 'team') renderTeamBuilder();
       if (tab === 'open') {
         renderPackShopUI();
         applyCosmeticsToDOM();
@@ -3202,8 +3431,8 @@
       localStorage.removeItem(getSlotKey(activeSaveSlot));
       appState = buildDefaultStateForSlot(activeSaveSlot);
       saveState();
-      updateHeaderStats();
-      applyCosmeticsToDOM();
+      renderSaveSlotsUI();
+      renderTeamBuilder();
       renderPackShopUI();
       renderShopTab();
       renderBackgroundsShop();
@@ -3249,6 +3478,7 @@
     updateHeaderStats();
     applyCosmeticsToDOM();
     renderSaveSlotsUI();
+    renderTeamBuilder();
     renderPackShopUI();
     renderShopTab();
     renderBackgroundsShop();
