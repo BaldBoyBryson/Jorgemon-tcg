@@ -3412,15 +3412,35 @@
     }
 
     // ==================== 80-FLOOR BATTLE TOWER ====================
+    function ensureTowerState() {
+      if (!appState || typeof appState !== 'object') return;
+      const rawFloor = Number(appState.towerFloor);
+      appState.towerFloor = Number.isFinite(rawFloor) ? Math.max(1, Math.min(80, Math.round(rawFloor))) : 1;
+      if (!Array.isArray(appState.towerBadges)) {
+        appState.towerBadges = [];
+      } else {
+        appState.towerBadges = Array.from(new Set(
+          appState.towerBadges
+            .map(Number)
+            .filter(n => Number.isInteger(n) && n >= 10 && n <= 80 && n % 10 === 0)
+        )).sort((a, b) => a - b);
+      }
+      if (!Array.isArray(towerLog) || towerLog.length === 0) {
+        towerLog = ['Welcome to the 80-Floor Battle Tower! Every 10th floor features a Tower Trainer and awards a Trainer Badge.'];
+      }
+    }
+
     function getTowerFloorOpponent(floorNum) {
-      const floor = Math.max(1, Math.min(80, Number(floorNum) || 1));
+      const floor = Math.max(1, Math.min(80, Math.round(Number(floorNum) || 1)));
       const isTrainerFloor = floor % 10 === 0;
       const badgeInfo = TOWER_TRAINER_BADGES.find(b => b.floor === floor) || null;
       const stageFilter = floor >= 60 ? 'Stage 3' : floor >= 25 ? 'Stage 2' : 'Stage 1';
       const pool = ROSTER.filter(c => c.stage === stageFilter);
-      const creature = pool[(floor * 7) % pool.length] || ROSTER[0];
-      const scaledHp = Math.round(creature.hp * (0.9 + floor * 0.025));
-      const scaledAp = Math.round(((creature.moves && creature.moves[0]?.ap) || 35) * (0.9 + floor * 0.018));
+      const creature = (pool.length ? pool[(floor * 7) % pool.length] : ROSTER[0]) || ROSTER[0];
+      const baseHp = Number(creature.hp) || 80;
+      const baseMoveAp = Math.max(25, ...((creature.moves || []).map(m => Number(m.ap) || 35)));
+      const scaledHp = Math.round(baseHp * (0.85 + floor * 0.022));
+      const scaledAp = Math.round(baseMoveAp * (0.85 + floor * 0.016));
 
       return {
         floor,
@@ -3435,68 +3455,86 @@
     }
 
     function getPlayerSquadPower() {
-      const teamIds = (appState.battleTeam || []).filter(id => ROSTER.some(c => c.id === id));
-      const ids = teamIds.length ? teamIds : ['001', '004', '007'];
+      const rawTeam = Array.isArray(appState.battleTeam) ? appState.battleTeam : [];
+      const validIds = rawTeam.filter(id => ROSTER.some(c => c.id === id));
+      const ids = validIds.length ? validIds : ['001', '004', '007'];
+
       return ids.reduce((sum, id) => {
         const c = ROSTER.find(item => item.id === id) || ROSTER[0];
-        const lv = getCreatureLevel(c.id);
-        const topAp = Math.max(...(c.moves || [{ ap: 40 }]).map(m => m.ap || 40));
-        return sum + c.hp + topAp * 1.5 + lv * 5;
+        const lv = typeof getCreatureLevel === 'function' ? getCreatureLevel(c.id) : 1;
+        const topAp = Math.max(30, ...((c.moves || []).map(m => Number(m.ap) || 40)));
+        return sum + (Number(c.hp) || 80) + topAp * 1.6 + lv * 6;
       }, 0);
     }
 
     function challengeTowerFloor() {
-      const floor = Math.max(1, Math.min(80, Number(appState.towerFloor) || 1));
-      const opp = getTowerFloorOpponent(floor);
-      const playerPower = getPlayerSquadPower();
-      const enemyPower = opp.scaledHp + opp.scaledAp * 2.1 + (opp.isTrainerFloor ? 45 : 0);
-      const won = playerPower >= enemyPower * 0.62;
+      try {
+        ensureTowerState();
+        const floor = appState.towerFloor;
+        const opp = getTowerFloorOpponent(floor);
+        const playerPower = getPlayerSquadPower();
+        const enemyPower = opp.scaledHp + opp.scaledAp * 1.85 + (opp.isTrainerFloor ? 35 : 0);
+        const won = playerPower >= enemyPower * 0.58;
 
-      if (won) {
-        appState.money = (Number(appState.money) || 0) + opp.cashReward;
-        let earnedBadgeText = '';
+        if (won) {
+          appState.money = (Number(appState.money) || 0) + opp.cashReward;
+          let earnedBadgeText = '';
 
-        if (opp.isTrainerFloor && opp.badgeInfo) {
-          if (!appState.towerBadges.includes(opp.floor)) {
-            appState.towerBadges.push(opp.floor);
-            earnedBadgeText = ` Earned the ${opp.badgeInfo.icon} ${opp.badgeInfo.badgeName}!`;
-            playFlipSound('Prismatic Legendary');
+          if (opp.isTrainerFloor && opp.badgeInfo) {
+            if (!appState.towerBadges.includes(opp.floor)) {
+              appState.towerBadges.push(opp.floor);
+              appState.towerBadges.sort((a, b) => a - b);
+              earnedBadgeText = ` Earned the ${opp.badgeInfo.icon} ${opp.badgeInfo.badgeName}!`;
+              playFlipSound('Prismatic Legendary');
+            } else {
+              playFlipSound('Ultra Rare');
+            }
           } else {
-            playFlipSound('Ultra Rare');
+            playFlipSound('Rare Hollow');
           }
-        } else {
-          playFlipSound('Rare Hollow');
-        }
 
-        if (appState.towerFloor < 80) {
-          appState.towerFloor += 1;
+          if (appState.towerFloor < 80) {
+            appState.towerFloor += 1;
+          }
+
+          towerLog.unshift(`🗼 Cleared Floor ${floor} vs ${opp.trainerName} (${opp.creature.name})! +$${opp.cashReward}.${earnedBadgeText}`);
+          if (towerLog.length > 24) towerLog.pop();
+
+          saveState();
+          updateHeaderStats();
+          renderBattleTower();
+          showToast(`Floor ${floor} cleared! +$${opp.cashReward}${earnedBadgeText}`);
+        } else {
+          appState.money = (Number(appState.money) || 0) + 15;
+          towerLog.unshift(`💫 Defeated on Floor ${floor} by ${opp.trainerName}'s ${opp.creature.name}. Add stronger Jorgemon in Team or open packs & retry! (+$15)`);
+          if (towerLog.length > 24) towerLog.pop();
+
+          saveState();
+          updateHeaderStats();
+          renderBattleTower();
+          playFlipSound('Uncommon');
+          showToast(`Defeated on Floor ${floor} — upgrade your Team and retry!`, 'error');
         }
-        saveState();
-        updateHeaderStats();
-        renderBattleTower();
-        towerLog.unshift(`🗼 Cleared Floor ${floor} vs ${opp.trainerName} (${opp.creature.name})! +$${opp.cashReward}.${earnedBadgeText}`);
-        if (towerLog.length > 24) towerLog.pop();
-        showToast(`Floor ${floor} cleared! +$${opp.cashReward}${earnedBadgeText}`);
-      } else {
-        appState.money = (Number(appState.money) || 0) + 15;
-        saveState();
-        updateHeaderStats();
-        renderBattleTower();
-        towerLog.unshift(`💫 Defeated on Floor ${floor} by ${opp.trainerName}'s ${opp.creature.name}. Strengthen your Team or open packs & try again! (+$15 consolation)`);
-        if (towerLog.length > 24) towerLog.pop();
-        showToast(`Defeated on Floor ${floor} — upgrade your Team and retry!`, 'error');
+      } catch (err) {
+        showToast('Could not run floor battle — please try again.', 'error');
       }
     }
 
     function resetTowerFloorToOne() {
+      ensureTowerState();
       appState.towerFloor = 1;
+      towerLog.unshift('↺ Returned to Floor 1 of the Battle Tower (earned Trainer Badges remain intact).');
+      if (towerLog.length > 24) towerLog.pop();
       saveState();
       updateHeaderStats();
       renderBattleTower();
+      playFlipSound('Uncommon');
       showToast('Returned to Tower Floor 1 (Badges kept).');
     }
 
     function renderBattleTower() {
+      ensureTowerState();
+
       const titleEl = document.getElementById('tower-floor-title');
       const subEl = document.getElementById('tower-floor-subtitle');
       const badgesCountEl = document.getElementById('tower-badges-count');
@@ -3506,10 +3544,11 @@
       const logList = document.getElementById('tower-log-list');
       const floorBadge = document.getElementById('tower-floor-badge');
 
-      const floor = Math.max(1, Math.min(80, Number(appState.towerFloor) || 1));
+      const floor = appState.towerFloor;
       const opp = getTowerFloorOpponent(floor);
       const meta = TYPE_META[opp.creature.type] || TYPE_META.Normal;
-      const badgesOwned = Array.isArray(appState.towerBadges) ? appState.towerBadges : [];
+      const badgesOwned = appState.towerBadges;
+      const nextTrainerFloor = floor % 10 === 0 ? floor : Math.min(80, Math.ceil(floor / 10) * 10);
 
       if (floorBadge) floorBadge.textContent = `${floor}/80`;
       if (badgesCountEl) badgesCountEl.textContent = String(badgesOwned.length);
@@ -3522,7 +3561,7 @@
       if (subEl) {
         subEl.innerHTML = opp.isTrainerFloor && opp.badgeInfo
           ? `Trainer Floor! Defeat <strong>${opp.trainerName}</strong> to claim the <strong>${opp.badgeInfo.icon} ${opp.badgeInfo.badgeName}</strong> and <strong>+$${opp.badgeInfo.reward}</strong>!`
-          : `Climb toward the next Trainer battle at <strong>Floor ${Math.ceil(floor / 10) * 10}</strong> to earn a Trainer Badge.`;
+          : `Climb toward the next Trainer battle at <strong>Floor ${nextTrainerFloor}</strong> to earn a Trainer Badge.`;
       }
 
       if (badgesGrid) {
@@ -3532,7 +3571,7 @@
             <div class="rounded-xl border p-2.5 text-center ${
               unlocked
                 ? 'border-amber-400/70 bg-amber-950/45 shadow-md'
-                : 'border-slate-800 bg-slate-900/60 opacity-60'
+                : 'border-slate-800 bg-slate-900/60 opacity-65'
             }">
               <div class="text-xl">${unlocked ? b.icon : '🔒'}</div>
               <div class="font-display mt-1 text-[11px] font-black text-white">Fl. ${b.floor}</div>
