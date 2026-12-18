@@ -834,6 +834,10 @@
         clearInterval(iv);
         state.loading = null;
         if (nextScreen) state.screen = nextScreen;
+        const cur = currentSave();
+        if (cur && cur.tutorialDone && (state.screen === 'cutscene' || state.screen === 'tut_pack' || state.screen === 'tut_battle')) {
+          state.screen = 'mode';
+        }
         if (afterFn) afterFn();
         render();
       }, 650);
@@ -842,6 +846,10 @@
     function render() {
       const app = document.getElementById('app');
       if (!app) return;
+      const curSave = currentSave();
+      if (curSave && curSave.tutorialDone && (state.screen === 'cutscene' || state.screen === 'tut_pack' || state.screen === 'tut_battle')) {
+        state.screen = 'mode';
+      }
       if (state.loading) {
         app.innerHTML = `
           <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
@@ -945,7 +953,7 @@
                     </div>
                   </div>
                   <div class="flex gap-2">
-                    <button onclick="Sound.click(); activeSlot=${slot}; navigateWithLoading('${s.tutorialDone ? 'mode' : 'cutscene'}', 'Loading ${s.name}...');" class="btn-gold flex-1 py-2.5 rounded-xl text-xs">
+                      <button onclick="Sound.click(); activeSlot=${slot}; const cur = saves[${slot}]; if (cur) { cur.tutorialDone = true; cur.freeBasePacks = Math.max(cur.freeBasePacks || 0, 5); persistAllSaves(saves); } state.openingPack = null; state.battle = null; state.screen = 'mode'; navigateWithLoading('mode', 'Loading ${s.name}...');" class="btn-gold flex-1 py-2.5 rounded-xl text-xs">
                       Play
                     </button>
                     <button onclick="deleteSave(${slot})" class="px-3.5 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-500/30">
@@ -989,7 +997,9 @@
     function confirmTrainerName() {
       const input = document.getElementById('trainer-name-input');
       const name = (input ? input.value : '').trim() || 'Trainer';
-      saves[activeSlot] = createNewSave(name);
+      const fresh = createNewSave(name);
+      fresh.tutorialDone = false;
+      saves[activeSlot] = fresh;
       saveGame();
       Sound.click();
       state.screen = 'cutscene';
@@ -1537,7 +1547,8 @@
       if (b.eHp <= 0) {
         const s = currentSave();
         s.money += b.reward; s.wins = (s.wins || 0) + 1;
-        if (b.isTutorial) { s.tutorialDone = true; showToast('Tutorial Complete! +5 Free Base Packs & $50!', '#fde047'); }
+        s.tutorialDone = true;
+        if (b.isTutorial) { showToast('Tutorial Complete! +5 Free Base Packs & $50!', '#fde047'); }
         else showToast(`Victory! Earned $${b.reward}!`, '#34d399');
         Sound.win(); FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 55);
         saveGame(); checkAchievements();
