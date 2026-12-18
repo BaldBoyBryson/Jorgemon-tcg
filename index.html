@@ -983,34 +983,39 @@
     ========================================================================= */
     function rollRarityForPack(packId, isLastCard = false) {
       const r = Math.random() * 100;
+
+      // Shiny Pack: Legendary Shiny+ only, but Universal & Mythic Shiny are super rare
       if (packId === 'shiny') {
-        if (r < 28) return 'Legendary Shiny';
-        if (r < 54) return 'Shiny';
-        if (r < 74) return 'Ultra Rare';
-        if (r < 88) return 'Mythic';
-        if (r < 96) return 'Mythic Shiny';
-        return 'Universal';
+        if (r < 48)    return 'Legendary Shiny'; // 48%
+        if (r < 78)    return 'Shiny';           // 30%
+        if (r < 91)    return 'Ultra Rare';      // 13%
+        if (r < 97.5)  return 'Mythic';          // 6.5%
+        if (r < 99.6)  return 'Mythic Shiny';    // 2.1%
+        return 'Universal';                      // 0.4%
       }
+
+      // Guaranteed Pack: last slot is always Legendary+
       if (packId === 'guaranteed' && isLastCard) {
-        if (r < 35) return 'Legendary';
-        if (r < 58) return 'Legendary Shiny';
-        if (r < 75) return 'Shiny';
-        if (r < 88) return 'Ultra Rare';
-        if (r < 95) return 'Mythic';
-        if (r < 98.5) return 'Mythic Shiny';
-        return 'Universal';
+        if (r < 62)    return 'Legendary';       // 62%
+        if (r < 82)    return 'Legendary Shiny'; // 20%
+        if (r < 91.5)  return 'Shiny';           // 9.5%
+        if (r < 96.5)  return 'Ultra Rare';      // 5.0%
+        if (r < 98.9)  return 'Mythic';          // 2.4%
+        if (r < 99.85) return 'Mythic Shiny';    // 0.95%
+        return 'Universal';                      // 0.15%
       }
-      // Base & Evolution standard rarity curve
-      if (r < 42) return 'Common';
-      if (r < 68) return 'Rare';
-      if (r < 84) return 'Epic';
-      if (r < 92) return 'Legendary';
-      if (r < 95.5) return 'Legendary Shiny';
-      if (r < 97.5) return 'Shiny';
-      if (r < 98.8) return 'Ultra Rare';
-      if (r < 99.5) return 'Mythic';
-      if (r < 99.85) return 'Mythic Shiny';
-      return 'Universal';
+
+      // Base & Evolution standard rarity curve (much tougher for true endgame chase)
+      if (r < 54)     return 'Common';           // 54%
+      if (r < 80)     return 'Rare';             // 26%
+      if (r < 92)     return 'Epic';             // 12%
+      if (r < 96.5)   return 'Legendary';        // 4.5%
+      if (r < 98.2)   return 'Legendary Shiny';  // 1.7%
+      if (r < 99.1)   return 'Shiny';            // 0.9%
+      if (r < 99.65)  return 'Ultra Rare';       // 0.55%
+      if (r < 99.9)   return 'Mythic';           // 0.25%
+      if (r < 99.985) return 'Mythic Shiny';     // 0.085%
+      return 'Universal';                        // 0.015% (~1 in 6,667 cards!)
     }
 
     function generatePackCards(packId) {
