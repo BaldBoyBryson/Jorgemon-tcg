@@ -754,31 +754,31 @@
     function rollRarityForPack(packId, slotIdx) {
       const roll = Math.random() * 100;
       if (packId === 'shiny') {
-        if (roll < 0.4)  return 'Universal';
-        if (roll < 2.5)  return 'Mythic Shiny';
-        if (roll < 9.0)  return 'Mythic';
-        if (roll < 22.0) return 'Ultra Rare';
-        if (roll < 52.0) return 'Shiny';
+        if (roll < 1.50) return 'Universal';
+        if (roll < 6.00) return 'Mythic Shiny';
+        if (roll < 16.0) return 'Mythic';
+        if (roll < 34.0) return 'Ultra Rare';
+        if (roll < 60.0) return 'Shiny';
         return 'Legendary Shiny';
       }
       if (packId === 'guaranteed' && slotIdx === 4) {
-        if (roll < 0.15) return 'Universal';
-        if (roll < 1.10) return 'Mythic Shiny';
-        if (roll < 4.0)  return 'Mythic';
-        if (roll < 10.0) return 'Ultra Rare';
-        if (roll < 22.0) return 'Shiny';
-        if (roll < 38.0) return 'Legendary Shiny';
+        if (roll < 0.03) return 'Universal';
+        if (roll < 0.18) return 'Mythic Shiny';
+        if (roll < 0.80) return 'Mythic';
+        if (roll < 2.50) return 'Ultra Rare';
+        if (roll < 6.50) return 'Shiny';
+        if (roll < 14.0) return 'Legendary Shiny';
         return 'Legendary';
       }
-      if (roll < 0.015) return 'Universal';
-      if (roll < 0.10)  return 'Mythic Shiny';
-      if (roll < 0.35)  return 'Mythic';
-      if (roll < 1.0)   return 'Ultra Rare';
-      if (roll < 2.2)   return 'Shiny';
-      if (roll < 4.2)   return 'Legendary Shiny';
-      if (roll < 8.5)   return 'Legendary';
-      if (roll < 21.0)  return 'Epic';
-      if (roll < 48.0)  return 'Rare';
+      if (roll < 0.001) return 'Universal';
+      if (roll < 0.006) return 'Mythic Shiny';
+      if (roll < 0.025) return 'Mythic';
+      if (roll < 0.09)  return 'Ultra Rare';
+      if (roll < 0.40)  return 'Shiny';
+      if (roll < 1.10)  return 'Legendary Shiny';
+      if (roll < 2.80)  return 'Legendary';
+      if (roll < 8.50)  return 'Epic';
+      if (roll < 28.0)  return 'Rare';
       return 'Common';
     }
 
@@ -788,9 +788,11 @@
         const rarityId = rollRarityForPack(packId, i);
         let pool = JORGEDEX.filter(j => j.rarity === rarityId);
         if (packId === 'evolution' && Math.random() < 0.72) {
-          const evoPool = JORGEDEX.filter(j => j.stageIdx >= 1);
+          const evoPool = pool.filter(j => j.stageIdx >= 1);
           if (evoPool.length) pool = evoPool;
         }
+        // Fallback strictly to matching lower/common pools so rarities never collapse into one card
+        if (!pool.length) pool = JORGEDEX.filter(j => j.rarity === 'Common');
         if (!pool.length) pool = JORGEDEX;
         cards.push(pool[Math.floor(Math.random() * pool.length)]);
       }
@@ -846,36 +848,50 @@
     function render() {
       const app = document.getElementById('app');
       if (!app) return;
-      const curSave = currentSave();
-      if (curSave && curSave.tutorialDone && (state.screen === 'cutscene' || state.screen === 'tut_pack' || state.screen === 'tut_battle')) {
-        state.screen = 'mode';
-      }
-      if (state.loading) {
+      try {
+        const curSave = currentSave();
+        if (curSave && curSave.tutorialDone && (state.screen === 'cutscene' || state.screen === 'tut_pack' || state.screen === 'tut_battle')) {
+          state.screen = 'mode';
+        }
+        if (state.loading) {
+          app.innerHTML = `
+            <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
+              <div class="text-6xl animate-bounce">🃏</div>
+              <div class="font-display text-3xl font-black title-shimmer">${state.loading.label}</div>
+              <div class="w-full max-w-md h-3.5 bg-slate-900 rounded-full overflow-hidden border border-white/15 shadow-inner">
+                <div id="load-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-200 to-orange-500 transition-all duration-150" style="width:${state.loading.progress}%"></div>
+              </div>
+              <div class="glass px-5 py-3 rounded-2xl border border-amber-400/30 text-xs text-amber-200 max-w-md">
+                ${state.loading.tip}
+              </div>
+            </div>
+          `;
+          return;
+        }
+        if (state.screen === 'intro') return renderOpeningIntro(app);
+        if (state.screen === 'saves') return renderSaveSelect(app);
+        if (state.screen === 'name') return renderNameSelect(app);
+        if (state.screen === 'cutscene') return renderCutscene(app);
+        if (state.screen === 'tut_pack') return renderPackOpening(app, true);
+        if (state.screen === 'tut_battle') return renderBattleScreen(app, true);
+        if (state.screen === 'battle') return renderBattleScreen(app, false);
+        if (state.screen === 'mode') return renderModeSelect(app);
+        if (state.screen === 'hub') {
+          if (state.openingPack && !state.openingPack.isTutorial) return renderPackOpening(app, false);
+          return renderHub(app);
+        }
+      } catch (err) {
+        console.error('Render error:', err);
+        state.openingPack = null;
+        state.battle = null;
+        state.screen = currentSave() ? 'mode' : 'intro';
         app.innerHTML = `
-          <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
-            <div class="text-6xl animate-bounce">🃏</div>
-            <div class="font-display text-3xl font-black title-shimmer">${state.loading.label}</div>
-            <div class="w-full max-w-md h-3.5 bg-slate-900 rounded-full overflow-hidden border border-white/15 shadow-inner">
-              <div id="load-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-200 to-orange-500 transition-all duration-150" style="width:${state.loading.progress}%"></div>
-            </div>
-            <div class="glass px-5 py-3 rounded-2xl border border-amber-400/30 text-xs text-amber-200 max-w-md">
-              ${state.loading.tip}
-            </div>
+          <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-4">
+            <div class="text-5xl">⚠️</div>
+            <div class="font-display text-2xl font-black text-amber-300">Recovered from a hiccup</div>
+            <button onclick="render()" class="btn-gold px-6 py-2.5 rounded-xl text-xs">Reload Screen</button>
           </div>
         `;
-        return;
-      }
-      if (state.screen === 'intro') return renderOpeningIntro(app);
-      if (state.screen === 'saves') return renderSaveSelect(app);
-      if (state.screen === 'name') return renderNameSelect(app);
-      if (state.screen === 'cutscene') return renderCutscene(app);
-      if (state.screen === 'tut_pack') return renderPackOpening(app, true);
-      if (state.screen === 'tut_battle') return renderBattleScreen(app, true);
-      if (state.screen === 'battle') return renderBattleScreen(app, false);
-      if (state.screen === 'mode') return renderModeSelect(app);
-      if (state.screen === 'hub') {
-        if (state.openingPack && !state.openingPack.isTutorial) return renderPackOpening(app, false);
-        return renderHub(app);
       }
     }
 
@@ -953,7 +969,7 @@
                     </div>
                   </div>
                   <div class="flex gap-2">
-                      <button onclick="Sound.click(); activeSlot=${slot}; const cur = saves[${slot}]; if (cur) { cur.tutorialDone = true; cur.freeBasePacks = Math.max(cur.freeBasePacks || 0, 5); persistAllSaves(saves); } state.openingPack = null; state.battle = null; state.screen = 'mode'; navigateWithLoading('mode', 'Loading ${s.name}...');" class="btn-gold flex-1 py-2.5 rounded-xl text-xs">
+                    <button onclick="loadSaveSlot(${slot})" class="btn-gold flex-1 py-2.5 rounded-xl text-xs">
                       Play
                     </button>
                     <button onclick="deleteSave(${slot})" class="px-3.5 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-500/30">
@@ -967,6 +983,21 @@
           <button onclick="state.screen='intro'; render();" class="text-xs text-slate-400 hover:text-white">← Back to Title</button>
         </div>
       `;
+    }
+
+    function loadSaveSlot(slot) {
+      Sound.click();
+      activeSlot = slot;
+      const cur = saves[slot];
+      if (cur) {
+        cur.tutorialDone = true;
+        cur.freeBasePacks = Math.max(cur.freeBasePacks || 0, 5);
+        persistAllSaves(saves);
+      }
+      state.openingPack = null;
+      state.battle = null;
+      state.screen = 'mode';
+      navigateWithLoading('mode', 'Loading Save...');
     }
 
     function deleteSave(slot) {
@@ -1036,9 +1067,17 @@
 
     function startTutorialPack() {
       Sound.click();
+      const starters = JORGEDEX.filter(j => j.rarity === 'Common' || j.rarity === 'Rare' || j.rarity === 'Epic');
+      const pick = (r) => starters.find(j => j.rarity === r) || starters[0] || JORGEDEX[0];
       state.openingPack = {
         type: 'base',
-        cards: [JORGEDEX[0], JORGEDEX[3], JORGEDEX[6], JORGEDEX[9], JORGEDEX[2]],
+        cards: [
+          JORGEDEX[0],
+          starters[1] || pick('Common'),
+          starters[2] || pick('Rare'),
+          pick('Rare'),
+          pick('Epic')
+        ].filter(Boolean),
         revealed: [false, false, false, false, false],
         ripped: false,
         isTutorial: true
@@ -1073,14 +1112,16 @@
         <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen gap-6">
           <h2 class="font-display text-3xl font-black text-white">Tap each card to reveal!</h2>
           <div class="flex flex-wrap justify-center gap-4 max-w-6xl">
-            ${op.cards.map((j, i) => op.revealed[i]
-              ? renderCardHTML(j, { size: 'normal', onClick: `openCardInspector(${j.id})` })
-              : `<button onclick="revealCard(${i})" class="w-[215px] h-[300px] rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-indigo-950 via-slate-900 to-amber-950 hover:scale-105 transition flex flex-col items-center justify-center gap-2 shadow-xl">
-                   <div class="text-5xl">✨</div>
-                   <div class="font-display font-bold text-amber-300 text-lg">Card ${i+1}</div>
-                   <div class="text-[11px] text-slate-300">Click to flip</div>
-                 </button>`
-            ).join('')}
+            ${op.cards.map((j, i) => {
+              if (!j) return '';
+              return op.revealed[i]
+                ? renderCardHTML(j, { size: 'normal', onClick: `openCardInspector(${j.id})` })
+                : `<button onclick="revealCard(${i})" class="w-[215px] h-[300px] rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-indigo-950 via-slate-900 to-amber-950 hover:scale-105 transition flex flex-col items-center justify-center gap-2 shadow-xl">
+                     <div class="text-5xl">✨</div>
+                     <div class="font-display font-bold text-amber-300 text-lg">Card ${i+1}</div>
+                     <div class="text-[11px] text-slate-300">Click to flip</div>
+                   </button>`;
+            }).join('')}
           </div>
           <div class="flex gap-3">
             ${!allRevealed ? `<button onclick="revealAllCards()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm border border-white/15">Reveal All</button>` : ''}
@@ -1099,16 +1140,22 @@
     function revealCard(i) {
       const op = state.openingPack;
       if (!op || op.revealed[i]) return;
+      const card = op.cards?.[i];
       op.revealed[i] = true;
-      const card = op.cards[i];
+      if (!card) {
+        Sound.flip();
+        render();
+        return;
+      }
       const s = currentSave();
-      if (s && card) {
+      if (s) {
         if (!s.collection) s.collection = {};
         s.collection[card.id] = (s.collection[card.id] || 0) + 1;
       }
-      if ((RARITY_MAP[card.rarity]?.rank || 0) >= 3) {
+      const rarityInfo = RARITY_MAP[card.rarity];
+      if ((rarityInfo?.rank || 0) >= 3) {
         Sound.rare();
-        FX.burst(window.innerWidth / 2, window.innerHeight / 2, RARITY_MAP[card.rarity].color, 45);
+        FX.burst(window.innerWidth / 2, window.innerHeight / 2, rarityInfo.color, 45);
       } else {
         Sound.flip();
       }
