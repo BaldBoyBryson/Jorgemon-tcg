@@ -864,7 +864,10 @@
       if (state.screen === 'tut_pack') return renderPackOpening(app, true);
       if (state.screen === 'tut_battle') return renderBattleScreen(app, true);
       if (state.screen === 'mode') return renderModeSelect(app);
-      if (state.screen === 'hub') return renderHub(app);
+      if (state.screen === 'hub') {
+        if (state.openingPack && !state.openingPack.isTutorial) return renderPackOpening(app, false);
+        return renderHub(app);
+      }
     }
 
     function renderOpeningIntro(app) {
@@ -1088,7 +1091,10 @@
       op.revealed[i] = true;
       const card = op.cards[i];
       const s = currentSave();
-      s.collection[card.id] = (s.collection[card.id] || 0) + 1;
+      if (s && card) {
+        if (!s.collection) s.collection = {};
+        s.collection[card.id] = (s.collection[card.id] || 0) + 1;
+      }
       if ((RARITY_MAP[card.rarity]?.rank || 0) >= 3) {
         Sound.rare();
         FX.burst(window.innerWidth / 2, window.innerHeight / 2, RARITY_MAP[card.rarity].color, 45);
@@ -1102,11 +1108,12 @@
     function revealAllCards() {
       const op = state.openingPack;
       if (!op) return;
+      const s = currentSave();
+      if (s && !s.collection) s.collection = {};
       op.cards.forEach((c, i) => {
         if (!op.revealed[i]) {
           op.revealed[i] = true;
-          const s = currentSave();
-          s.collection[c.id] = (s.collection[c.id] || 0) + 1;
+          if (s && c) s.collection[c.id] = (s.collection[c.id] || 0) + 1;
         }
       });
       Sound.rare();
@@ -1116,9 +1123,20 @@
       render();
     }
     function finishPackOpening() {
-      const isTut = state.openingPack?.isTutorial;
+      const op = state.openingPack;
+      const isTut = Boolean(op?.isTutorial);
       const s = currentSave();
-      s.packsOpened = (s.packsOpened || 0) + 1;
+      if (s) {
+        if (!s.collection) s.collection = {};
+        if (op && Array.isArray(op.cards)) {
+          op.cards.forEach((c, idx) => {
+            if (!op.revealed?.[idx] && c) {
+              s.collection[c.id] = (s.collection[c.id] || 0) + 1;
+            }
+          });
+        }
+        s.packsOpened = (s.packsOpened || 0) + 1;
+      }
       state.openingPack = null;
       saveGame();
       checkAchievements();
@@ -1221,7 +1239,7 @@
     function buyAndOpenPack(packId) {
       const s = currentSave();
       const pack = PACKS.find(p => p.id === packId);
-      if (!pack) return;
+      if (!pack || !s) return;
       if (packId === 'base' && s.freeBasePacks > 0) s.freeBasePacks--;
       else {
         if (s.money < pack.cost) return showToast('Not enough cash! Battle or sell duplicates.', '#f87171');
@@ -1233,7 +1251,8 @@
         type: packId, cards: generatePackCards(packId),
         revealed: [false, false, false, false, false], ripped: false, isTutorial: false
       };
-      renderPackOpening(document.getElementById('app'), false);
+      state.screen = 'hub';
+      render();
     }
 
     function renderDexTab(s) {
