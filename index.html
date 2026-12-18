@@ -863,6 +863,7 @@
       if (state.screen === 'cutscene') return renderCutscene(app);
       if (state.screen === 'tut_pack') return renderPackOpening(app, true);
       if (state.screen === 'tut_battle') return renderBattleScreen(app, true);
+      if (state.screen === 'battle') return renderBattleScreen(app, false);
       if (state.screen === 'mode') return renderModeSelect(app);
       if (state.screen === 'hub') {
         if (state.openingPack && !state.openingPack.isTutorial) return renderPackOpening(app, false);
@@ -1415,10 +1416,8 @@
         reward, isTutorial, enemyName,
         logs: [`${enemyName} challenges you with ${enemyCard.name}!`]
       };
-      state.screen = isTutorial ? 'tut_battle' : 'hub';
-      navigateWithLoading(state.screen, `Entering Arena vs ${enemyName}...`, () => {
-        if (!isTutorial) renderBattleScreen(document.getElementById('app'), false);
-      });
+      const targetScreen = isTutorial ? 'tut_battle' : 'battle';
+      navigateWithLoading(targetScreen, `Entering Arena vs ${enemyName}...`);
     }
 
     function renderBattleScreen(app, isTutorial) {
