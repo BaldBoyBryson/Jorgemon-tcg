@@ -5,1172 +5,1016 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jorgemon TCG: Series 1</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-obsidian: #060913;
-      --bg-panel: #0d1326;
-      --gold: #facc15;
-      --crimson: #ef4444;
-      --cyan: #22d3ee;
-    }
-
-    * { box-sizing: border-box; user-select: none; }
+    * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at 20% 10%, #141e3c 0%, #060913 55%, #04060d 100%);
+      margin: 0; padding: 0;
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(99,102,241,0.22) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 10%, rgba(245,158,11,0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 100%, #0f172a 0%, #050811 70%, #020308 100%);
       color: #f8fafc;
-      font-family: 'Outfit', sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
     }
-
-    .font-display { font-family: 'Chakra Petch', sans-serif; }
-
-    /* Animated subtle starfield background */
-    .bg-grid {
-      background-image:
-        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-    }
-
-    /* Glass panels */
+    .font-display { font-family: 'Fredoka', sans-serif; }
     .glass {
-      background: rgba(13, 19, 38, 0.78);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
     }
-
-    /* Buttons */
     .btn-gold {
-      background: linear-gradient(135deg, #fde047 0%, #f59e0b 60%, #d97706 100%);
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #ea580c 100%);
       color: #090d16;
-      font-weight: 800;
-      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255,255,255,0.6);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255,255,255,0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
     }
-    .btn-gold:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 12px 30px rgba(245, 158, 11, 0.5); }
-    .btn-gold:active { transform: translateY(1px); }
+    .btn-gold:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 34px rgba(245, 158, 11, 0.55); filter: brightness(1.06); }
+    .btn-gold:active { transform: translateY(1px) scale(0.98); }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
-      color: #fff;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.1); }
-    .btn-primary:active { transform: translateY(1px); }
-
-    .btn-danger {
-      background: linear-gradient(135deg, #fb7185 0%, #dc2626 100%);
-      color: #fff;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .btn-danger:hover { transform: translateY(-2px); filter: brightness(1.1); }
-
-    /* TCG Card 3D Perspective & Foil */
     .card-scene { perspective: 1100px; }
     .jorge-card {
       position: relative;
-      border-radius: 16px;
-      transform-style: preserve-3d;
-      transition: transform 0.15s ease-out, box-shadow 0.25s ease;
       overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease, box-shadow 0.22s ease;
       cursor: pointer;
     }
-    .jorge-card::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 55%);
-      mix-blend-mode: overlay;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      pointer-events: none;
-      z-index: 30;
-    }
-    .jorge-card:hover::after { opacity: 1; }
-
-    /* Rarity holographic overlays */
+    .jorge-card:hover { transform: translateY(-6px) scale(1.03); }
+    .card-unowned { filter: grayscale(100%) brightness(0.42) contrast(1.15); }
     .holo-sheen {
-      position: absolute;
-      inset: -50%;
-      background: linear-gradient(115deg,
-        transparent 20%,
-        rgba(255, 0, 128, 0.22) 35%,
-        rgba(255, 255, 0, 0.25) 45%,
-        rgba(0, 255, 255, 0.25) 55%,
-        rgba(128, 0, 255, 0.22) 65%,
+      position: absolute; inset: 0; pointer-events: none; z-index: 20;
+      background: linear-gradient(
+        118deg,
+        transparent 16%,
+        rgba(255,255,255,0.28) 38%,
+        rgba(168,85,247,0.24) 48%,
+        rgba(34,211,238,0.24) 58%,
         transparent 80%
       );
-      animation: holoShift 4.5s linear infinite;
-      pointer-events: none;
-      z-index: 25;
-      mix-blend-mode: color-dodge;
+      background-size: 240% 240%;
+      animation: holoMove 3.2s linear infinite;
+      mix-blend-mode: screen;
     }
-    @keyframes holoShift {
-      0% { transform: translateX(-30%) rotate(15deg); }
-      100% { transform: translateX(30%) rotate(15deg); }
+    .universal-prism {
+      position: absolute; inset: 0; pointer-events: none; z-index: 21;
+      background: conic-gradient(from 0deg, rgba(255,0,128,0.22), rgba(255,215,0,0.22), rgba(0,255,255,0.22), rgba(147,51,234,0.22), rgba(255,0,128,0.22));
+      animation: spinPrism 6s linear infinite;
+      mix-blend-mode: screen;
     }
+    @keyframes holoMove {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+    @keyframes spinPrism {
+      from { transform: scale(1.7) rotate(0deg); }
+      to { transform: scale(1.7) rotate(360deg); }
+    }
+    .rarity-glow { box-shadow: 0 0 24px var(--glow-col, rgba(250,204,21,0.45)), 0 12px 30px rgba(0,0,0,0.5); }
 
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 18px var(--glow-col, rgba(250,204,21,0.5)), 0 12px 30px rgba(0,0,0,0.6); }
-      50% { box-shadow: 0 0 36px var(--glow-col, rgba(250,204,21,0.9)), 0 14px 40px rgba(0,0,0,0.75); }
-    }
-    .rarity-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
-
-    /* Pack wrapper animations */
-    @keyframes packFloat {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
+    .pack-float { animation: floatY 3.2s ease-in-out infinite; }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
       50% { transform: translateY(-10px) rotate(1deg); }
     }
-    .pack-float { animation: packFloat 3.4s ease-in-out infinite; }
-
-    @keyframes ripShake {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      20% { transform: translate(-8px, 4px) rotate(-3deg); }
-      40% { transform: translate(8px, -4px) rotate(3deg); }
-      60% { transform: translate(-6px, -6px) rotate(-2deg); }
-      80% { transform: translate(6px, 6px) rotate(2deg); }
-      100% { transform: scale(1.15) rotate(0deg); opacity: 0; }
-    }
-    .rip-animate { animation: ripShake 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-    @keyframes cardRevealPop {
-      0% { transform: scale(0.4) rotateY(180deg); opacity: 0; }
-      60% { transform: scale(1.08) rotateY(10deg); opacity: 1; }
-      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
-    }
-    .reveal-pop { animation: cardRevealPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-    /* Screen shake on heavy hits / big pulls */
-    @keyframes screenShake {
-      0%, 100% { transform: translate(0, 0); }
-      15% { transform: translate(-10px, 6px); }
-      30% { transform: translate(10px, -6px); }
-      45% { transform: translate(-8px, -4px); }
-      60% { transform: translate(8px, 4px); }
-      75% { transform: translate(-4px, 2px); }
-    }
-    .shake { animation: screenShake 0.45s ease; }
-
-    /* Floating damage text */
-    @keyframes floatDamage {
-      0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
-      20% { transform: translate(-50%, -18px) scale(1.25); opacity: 1; }
-      100% { transform: translate(-50%, -75px) scale(0.95); opacity: 0; }
-    }
-    .dmg-float { animation: floatDamage 1.05s ease-out forwards; }
-
-    /* Cinematic bars */
     .cinema-bar {
+      position: fixed; left: 0; right: 0; height: 54px;
+      background: #000; z-index: 5; pointer-events: none;
+    }
+    .toast-enter { animation: toastIn 0.25s cubic-bezier(.2,.9,.3,1.2); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .shake { animation: shakeAnim 0.3s ease; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Animated Title Effects */
+    .title-shimmer {
+      background: linear-gradient(90deg, #fef08a 0%, #f59e0b 25%, #fff 50%, #38bdf8 75%, #fef08a 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: titleShine 3.6s linear infinite;
+      filter: drop-shadow(0 0 24px rgba(245, 158, 11, 0.45));
+    }
+    @keyframes titleShine {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* Attack Lunge, Hit Flash, & Floating Damage */
+    .lunge-right { animation: lungeR 0.38s ease; }
+    @keyframes lungeR {
+      0%, 100% { transform: translateX(0); }
+      40% { transform: translateX(48px) scale(1.06); }
+    }
+    .lunge-left { animation: lungeL 0.38s ease; }
+    @keyframes lungeL {
+      0%, 100% { transform: translateX(0); }
+      40% { transform: translateX(-48px) scale(1.06); }
+    }
+    .hit-flash { animation: hitFlash 0.35s ease; }
+    @keyframes hitFlash {
+      0%, 100% { filter: brightness(1); }
+      35% { filter: brightness(2.6) saturate(0.2); }
+    }
+    .dmg-float {
       position: fixed;
-      left: 0; right: 0;
-      height: 11vh;
-      background: #000;
-      z-index: 90;
+      z-index: 60;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 900;
+      font-size: 2.2rem;
       pointer-events: none;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.85);
+      animation: floatDmg 1.05s cubic-bezier(.2,.8,.2,1) forwards;
     }
-
-    /* Greyed out unowned cards */
-    .card-unowned {
-      filter: grayscale(1) brightness(0.42) contrast(1.1);
+    @keyframes floatDmg {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      25% { opacity: 1; transform: translate(-50%, -24px) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -92px) scale(0.95); }
     }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #060913; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    .energy-beam {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      animation: beamFlash 0.42s ease forwards;
+    }
+    @keyframes beamFlash {
+      0% { opacity: 0.7; }
+      100% { opacity: 0; }
+    }
   </style>
 </head>
-<body class="bg-grid text-slate-100">
-
-  <!-- Full-screen Canvas for Particle Bursts & Attack VFX -->
-  <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-[120]"></canvas>
-
-  <!-- Toast / Message Container (no alert()) -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[150] flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Main App Root -->
-  <div id="app" class="min-h-screen flex flex-col"></div>
-
-  <!-- Card Inspector Modal -->
-  <div id="inspector-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[110] hidden items-center justify-center p-4">
-    <div class="relative max-w-4xl w-full flex flex-col md:flex-row items-center justify-center gap-8">
-      <button onclick="closeInspector()" class="absolute -top-2 right-0 md:-right-4 bg-slate-800 hover:bg-slate-700 text-white w-10 h-10 rounded-full font-bold border border-white/20 flex items-center justify-center">✕</button>
-      <div id="inspector-card-slot" class="w-full max-w-[330px]"></div>
-      <div id="inspector-info" class="glass rounded-2xl p-6 w-full max-w-md space-y-4"></div>
-    </div>
-  </div>
+<body>
+  <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+  <div id="app" class="min-h-screen flex flex-col relative z-10"></div>
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="modal-root" class="z-50"></div>
 
   <script>
     /* =========================================================================
-       1. SOUND ENGINE (Web Audio API - Zero External URLs)
+       1. SOUND & PARTICLE FX ENGINE
     ========================================================================= */
-    const Sound = (() => {
-      let ctx = null;
-      let muted = false;
-
-      function ensure() {
-        if (muted) return null;
-        if (!ctx) {
+    const Sound = {
+      ctx: null,
+      ensure() {
+        if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return null;
-          ctx = new AC();
+          if (AC) this.ctx = new AC();
         }
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-        return ctx;
-      }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      },
+      tone(freq, dur = 0.08, type = 'sine', vol = 0.08) {
+        try {
+          this.ensure();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + dur);
+        } catch (e) {}
+      },
+      click() { this.tone(540, 0.05, 'triangle', 0.06); },
+      flip() { this.tone(680, 0.07, 'sine', 0.07); setTimeout(() => this.tone(940, 0.09, 'triangle', 0.06), 45); },
+      rare() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.2, 'triangle', 0.09), i * 65)); },
+      hit() { this.tone(145, 0.14, 'sawtooth', 0.12); },
+      win() { [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.09), i * 75)); }
+    };
 
-      function tone(freq, dur = 0.1, type = 'sine', vol = 0.08, slideTo = null) {
-        const c = ensure();
-        if (!c) return;
-        const osc = c.createOscillator();
-        const gain = c.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, c.currentTime);
-        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + dur);
-        gain.gain.setValueAtTime(vol, c.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(c.destination);
-        osc.start();
-        osc.stop(c.currentTime + dur);
-      }
-
-      return {
-        click: () => tone(520, 0.05, 'triangle', 0.06, 680),
-        flip: () => tone(420, 0.08, 'sine', 0.07, 740),
-        rip: () => {
-          tone(220, 0.18, 'sawtooth', 0.07, 90);
-          setTimeout(() => tone(640, 0.15, 'triangle', 0.06, 980), 90);
-        },
-        hit: () => tone(150, 0.16, 'sawtooth', 0.1, 55),
-        superHit: () => {
-          tone(180, 0.14, 'square', 0.09, 60);
-          setTimeout(() => tone(520, 0.2, 'sawtooth', 0.07, 880), 80);
-        },
-        cash: () => {
-          tone(880, 0.08, 'sine', 0.07);
-          setTimeout(() => tone(1320, 0.14, 'sine', 0.07), 70);
-        },
-        shiny: () => {
-          [523, 659, 784, 1046, 1318].forEach((f, idx) =>
-            setTimeout(() => tone(f, 0.22, 'triangle', 0.06), idx * 65)
-          );
-        },
-        victory: () => {
-          [523, 659, 784, 1046].forEach((f, idx) =>
-            setTimeout(() => tone(f, 0.28, 'triangle', 0.08), idx * 110)
-          );
-        },
-        toggleMute: () => { muted = !muted; return muted; },
-        isMuted: () => muted
-      };
-    })();
-
-    /* =========================================================================
-       2. PARTICLE FX & UI HELPERS
-    ========================================================================= */
-    const FX = (() => {
-      const canvas = document.getElementById('fx-canvas');
-      const ctx = canvas ? canvas.getContext('2d') : null;
-      let particles = [];
-
-      function resize() {
-        if (!canvas) return;
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      function loop() {
-        if (ctx && canvas) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          particles = particles.filter(p => p.life > 0);
-          for (const p of particles) {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.22;
-            p.life -= 0.022;
-            ctx.globalAlpha = Math.max(0, p.life);
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.globalAlpha = 1;
+    const FX = {
+      canvas: null, ctx: null, particles: [], running: false,
+      init() {
+        this.canvas = document.getElementById('fx-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        const resize = () => { this.canvas.width = window.innerWidth; this.canvas.height = window.innerHeight; };
+        resize();
+        window.addEventListener('resize', resize);
+      },
+      burst(x, y, color = '#fbbf24', count = 28) {
+        if (!this.ctx) this.init();
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2 + Math.random() * 6;
+          this.particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2,
+            life: 1, decay: 0.018 + Math.random() * 0.02,
+            size: 2.5 + Math.random() * 4, color
+          });
         }
-        requestAnimationFrame(loop);
+        if (!this.running) { this.running = true; this.loop(); }
+      },
+      loop() {
+        if (!this.ctx) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.particles = this.particles.filter(p => p.life > 0);
+        this.particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life -= p.decay;
+          this.ctx.globalAlpha = Math.max(0, p.life);
+          this.ctx.fillStyle = p.color;
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          this.ctx.fill();
+        });
+        this.ctx.globalAlpha = 1;
+        if (this.particles.length) requestAnimationFrame(() => this.loop());
+        else this.running = false;
       }
-      loop();
+    };
 
-      return {
-        burst(x, y, colors = ['#fde047'], count = 30, speed = 8) {
-          for (let i = 0; i < count; i++) {
-            const ang = Math.random() * Math.PI * 2;
-            const spd = (0.35 + Math.random() * 0.85) * speed;
-            particles.push({
-              x, y,
-              vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd - 2,
-              size: 2.5 + Math.random() * 4,
-              color: colors[Math.floor(Math.random() * colors.length)],
-              life: 0.7 + Math.random() * 0.5
-            });
-          }
-        }
-      };
-    })();
+    function showToast(msg, color = '#fbbf24') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const el = document.createElement('div');
+      el.className = 'toast-enter glass px-4 py-3 rounded-2xl border text-xs font-bold shadow-2xl';
+      el.style.borderColor = color;
+      el.style.color = '#fff';
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 2900);
+    }
 
     function screenShake() {
-      const root = document.getElementById('app');
-      if (!root) return;
-      root.classList.remove('shake');
-      void root.offsetWidth;
-      root.classList.add('shake');
-    }
-
-    function showToast(msg, borderClass = 'border-amber-400/60 text-amber-100') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const el = document.createElement('div');
-      el.className = `glass px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl ${borderClass}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 2600);
+      document.body.classList.remove('shake');
+      void document.body.offsetWidth;
+      document.body.classList.add('shake');
     }
 
     /* =========================================================================
-       3. GAME DATA: TYPES, RARITIES, & 120 JORGEMON
+       2. TYPES & 10 RARITIES
     ========================================================================= */
     const TYPES = {
-      Fire:     { icon: '🔥', color: '#ef4444', light: '#fb923c', dark: '#7f1d1d', accent: '#fde047', weak: 'Water',    resist: 'Ice' },
-      Water:    { icon: '💧', color: '#3b82f6', light: '#60a5fa', dark: '#1e3a8a', accent: '#bae6fd', weak: 'Electric', resist: 'Fire' },
-      Electric: { icon: '⚡', color: '#eab308', light: '#fde047', dark: '#713f12', accent: '#fef9c3', weak: 'Ground',   resist: 'Flying' },
-      Ground:   { icon: '🪨', color: '#a16207', light: '#d97706', dark: '#451a03', accent: '#fde68a', weak: 'Water',    resist: 'Electric' },
-      Flying:   { icon: '🌪️', color: '#0ea5e9', light: '#7dd3fc', dark: '#0c4a6e', accent: '#e0f2fe', weak: 'Electric', resist: 'Ground' },
-      Poison:   { icon: '☠️', color: '#a855f7', light: '#d8b4fe', dark: '#3b0764', accent: '#f3e8ff', weak: 'Ground',   resist: 'Poison' },
-      Dragon:   { icon: '🐉', color: '#6366f1', light: '#818cf8', dark: '#1e1b4b', accent: '#c7d2fe', weak: 'Ice',      resist: 'Fire' },
-      Ice:      { icon: '❄️', color: '#06b6d4', light: '#67e8f9', dark: '#164e63', accent: '#cffafe', weak: 'Fire',     resist: 'Water' },
+      Fire:     { icon: '🔥', color: '#f97316', light: '#fdba74', dark: '#431407', accent: '#fde047' },
+      Water:    { icon: '💧', color: '#3b82f6', light: '#93c5fd', dark: '#172554', accent: '#67e8f9' },
+      Electric: { icon: '⚡', color: '#eab308', light: '#fef08a', dark: '#422006', accent: '#fef9c3' },
+      Ground:   { icon: '🪨', color: '#a16207', light: '#d6a46c', dark: '#291c0a', accent: '#fde68a' },
+      Flying:   { icon: '🪽', color: '#38bdf8', light: '#bae6fd', dark: '#0c4a6e', accent: '#e0f2fe' },
+      Poison:   { icon: '☠️', color: '#a855f7', light: '#d8b4fe', dark: '#3b0764', accent: '#86efac' },
+      Dragon:   { icon: '🐉', color: '#6366f1', light: '#a5b4fc', dark: '#1e1b4b', accent: '#f472b6' },
+      Ice:      { icon: '❄️', color: '#22d3ee', light: '#a5f3fc', dark: '#083344', accent: '#f0f9ff' }
     };
     const TYPE_LIST = Object.keys(TYPES);
 
     const RARITIES = [
-      { id: 'Common',          rank: 0, stars: 1, color: '#94a3b8', border: '#64748b', glow: 'rgba(148,163,184,0.3)', holo: false, sell: 15 },
-      { id: 'Rare',            rank: 1, stars: 2, color: '#38bdf8', border: '#0ea5e9', glow: 'rgba(56,189,248,0.45)', holo: false, sell: 35 },
-      { id: 'Epic',            rank: 2, stars: 3, color: '#c084fc', border: '#a855f7', glow: 'rgba(192,132,252,0.55)', holo: true,  sell: 80 },
-      { id: 'Legendary',       rank: 3, stars: 4, color: '#facc15', border: '#eab308', glow: 'rgba(250,204,21,0.65)', holo: true,  sell: 180 },
-      { id: 'Legendary Shiny', rank: 4, stars: 4, color: '#fde047', border: '#fbbf24', glow: 'rgba(253,224,71,0.8)',  holo: true,  sell: 300 },
-      { id: 'Shiny',           rank: 5, stars: 5, color: '#f472b6', border: '#ec4899', glow: 'rgba(244,114,182,0.8)', holo: true,  sell: 420 },
-      { id: 'Ultra Rare',      rank: 6, stars: 5, color: '#fb7185', border: '#f43f5e', glow: 'rgba(251,113,133,0.85)',holo: true,  sell: 600 },
-      { id: 'Mythic',          rank: 7, stars: 5, color: '#2dd4bf', border: '#14b8a6', glow: 'rgba(45,212,191,0.85)', holo: true,  sell: 900 },
-      { id: 'Mythic Shiny',    rank: 8, stars: 6, color: '#818cf8', border: '#6366f1', glow: 'rgba(129,140,248,0.9)', holo: true,  sell: 1400 },
-      { id: 'Universal',       rank: 9, stars: 6, color: '#f9a8d4', border: '#fde047', glow: 'rgba(250,204,21,1)',    holo: true,  sell: 2500 },
+      { id: 'Common',          rank: 0, color: '#cbd5e1', border: '#64748b', glow: 'rgba(148,163,184,0.2)',  sell: 10,   holo: false },
+      { id: 'Rare',            rank: 1, color: '#60a5fa', border: '#3b82f6', glow: 'rgba(59,130,246,0.38)',  sell: 25,   holo: false },
+      { id: 'Epic',            rank: 2, color: '#c084fc', border: '#a855f7', glow: 'rgba(168,85,247,0.50)',  sell: 60,   holo: true  },
+      { id: 'Legendary',       rank: 3, color: '#fbbf24', border: '#f59e0b', glow: 'rgba(245,158,11,0.60)',  sell: 150,  holo: true  },
+      { id: 'Legendary Shiny', rank: 4, color: '#fde047', border: '#eab308', glow: 'rgba(253,224,71,0.70)',  sell: 300,  holo: true  },
+      { id: 'Shiny',           rank: 5, color: '#67e8f9', border: '#06b6d4', glow: 'rgba(34,211,238,0.72)',  sell: 400,  holo: true  },
+      { id: 'Ultra Rare',      rank: 6, color: '#fb7185', border: '#f43f5e', glow: 'rgba(244,63,94,0.72)',   sell: 700,  holo: true  },
+      { id: 'Mythic',          rank: 7, color: '#f472b6', border: '#ec4899', glow: 'rgba(236,72,153,0.78)',  sell: 1200, holo: true  },
+      { id: 'Mythic Shiny',    rank: 8, color: '#a78bfa', border: '#8b5cf6', glow: 'rgba(139,92,246,0.82)',  sell: 2500, holo: true  },
+      { id: 'Universal',       rank: 9, color: '#ffffff', border: '#fde047', glow: 'rgba(255,255,255,0.92)', sell: 6000, holo: true  }
     ];
     const RARITY_MAP = Object.fromEntries(RARITIES.map(r => [r.id, r]));
 
-    // 15 unique names per type = 120 Jorgemon
-    // Across 8 types: 24 Stage-2 families (Basic -> Stage 1 -> Stage 2 = 72)
-    //                 12 Stage-3 families (Basic -> Stage 1 -> Stage 2 -> Stage 3 = 48)
-    // Total = 120 Jorgemon!
-    const JORGEMON_FAMILIES = {
-      Fire: [
-        { archetype: 'quadruped', names: ['Emberpup', 'Pyrofox', 'Infernox EX'] },
-        { archetype: 'golem',     names: ['Cindermole', 'Magmarupt', 'Volcanox', 'Calderon EX'] },
-        { archetype: 'brawler',   names: ['Sparkit', 'Blazelion', 'Solarex EX'] },
-        { archetype: 'avian',     names: ['Ashling', 'Scorchwing', 'Phoenixor', 'Sunflare EX'] },
-        { archetype: 'beast',     names: ['Coalcub', 'Lavabeast', 'Magmalord EX'] },
-      ],
-      Water: [
-        { archetype: 'serpent',   names: ['Bubblefin', 'Tidalsurge', 'Leviathor EX'] },
-        { archetype: 'amphibian', names: ['Dripplet', 'Aquaraptor', 'Tsunamex', 'Abyssalon EX'] },
-        { archetype: 'golem',     names: ['Shellbit', 'Coralguard', 'Poseidrake EX'] },
-        { archetype: 'spirit',    names: ['Dewdrop', 'Maelstrom', 'Hydroking', 'Oceanus EX'] },
-        { archetype: 'dragon',    names: ['Frostfin', 'Waveclaw', 'Krakenox EX'] },
-      ],
-      Electric: [
-        { archetype: 'quadruped', names: ['Zappup', 'Voltstrike', 'Thunderax EX'] },
-        { archetype: 'insect',    names: ['Sparkbug', 'Circuiton', 'Gigawatt', 'Voltking EX'] },
-        { archetype: 'feline',    names: ['Staticat', 'Shocklynx', 'Stormlord EX'] },
-        { archetype: 'crystal',   names: ['Ampbit', 'Teslaform', 'Magnetor', 'PlasmaEX'] },
-        { archetype: 'avian',     names: ['Boltkid', 'Ionwing', 'Zapfalcon EX'] },
-      ],
-      Ground: [
-        { archetype: 'golem',     names: ['Pebblet', 'Rockjaw', 'Terraxon EX'] },
-        { archetype: 'beast',     names: ['Sandmole', 'Dunecrusher', 'Quakeking', 'Titanrock EX'] },
-        { archetype: 'brawler',   names: ['Claycub', 'Bouldertitan', 'Obsidior EX'] },
-        { archetype: 'quadruped', names: ['Dustpup', 'Canyonback', 'Goliathor', 'Monolith EX'] },
-        { archetype: 'amphibian', names: ['Mudskip', 'Tremorbeast', 'Craterox EX'] },
-      ],
-      Flying: [
-        { archetype: 'avian',     names: ['Breezlet', 'Galewing', 'Tempestor EX'] },
-        { archetype: 'avian',     names: ['Chirpit', 'Skyraptor', 'Aetherhawk', 'Celestia EX'] },
-        { archetype: 'spirit',    names: ['Puffcloud', 'Stratos', 'Cyclonex EX'] },
-        { archetype: 'dragon',    names: ['Featherkid', 'Windblade', 'Zephyron', 'Solwind EX'] },
-        { archetype: 'insect',    names: ['Mistbird', 'Stormcrest', 'AeroEX'] },
-      ],
-      Poison: [
-        { archetype: 'insect',    names: ['Sludgebug', 'Venomfang', 'Toxiking EX'] },
-        { archetype: 'spirit',    names: ['Sporeskit', 'Blightmoth', 'Plagueor', 'Biohazard EX'] },
-        { archetype: 'serpent',   names: ['Acidpup', 'Vipercoil', 'Neurox EX'] },
-        { archetype: 'amphibian', names: ['Murklet', 'Miasma', 'Corrosia', 'Venomlord EX'] },
-        { archetype: 'hydra',     names: ['Gooey', 'Fumefang', 'Rotwyrm EX'] },
-      ],
-      Dragon: [
-        { archetype: 'dragon',    names: ['Drakeling', 'Wyvernox', 'Ignisdrake EX'] },
-        { archetype: 'hydra',     names: ['Scaledart', 'Chromafang', 'Astreon', 'OmegaEX'] },
-        { archetype: 'serpent',   names: ['Fanglet', 'Obsidrake', 'Infinityx EX'] },
-        { archetype: 'crystal',   names: ['Riftling', 'Starwyrm', 'Cosmodrake', 'AstralEX'] },
-        { archetype: 'brawler',   names: ['Gemscale', 'Mythdrake', 'Dracoking EX'] },
-      ],
-      Ice: [
-        { archetype: 'quadruped', names: ['Snowpup', 'Frostbite', 'Glacior EX'] },
-        { archetype: 'avian',     names: ['Icicle', 'Cryohawk', 'Blizzardex', 'Polaris EX'] },
-        { archetype: 'golem',     names: ['Chillbit', 'Permafrost', 'Avalanchon EX'] },
-        { archetype: 'crystal',   names: ['Flakelet', 'Subzero', 'Cryoking', 'AbsolEX'] },
-        { archetype: 'feline',    names: ['Rimecub', 'Tundrabeast', 'GlacierEX'] },
-      ],
-    };
+    /* =========================================================================
+       3. EXACTLY 120 JORGEMON (Stage 2 & Stage 3 Evolution Families)
+    ========================================================================= */
+    const ARCHETYPES = ['quad', 'avian', 'serpent', 'golem', 'dragon', 'biped'];
+    const NAME_PREFIXES = [
+      'Cinder', 'Flare', 'Pyro', 'Aqua', 'Tide', 'Riptide', 'Volt', 'Spark', 'Storm',
+      'Terra', 'Bould', 'Quake', 'Gale', 'Sky', 'Aero', 'Venom', 'Blight', 'Toxin',
+      'Draco', 'Wyrm', 'Scale', 'Frost', 'Glacio', 'Cryo', 'Solar', 'Blaze', 'Magma',
+      'Coral', 'Mist', 'Surge', 'Static', 'Thund', 'Crag', 'Dune', 'Zephyr', 'Plume',
+      'Viper', 'Spore', 'Obsid', 'Apex'
+    ];
+    const STAGE_SUFFIXES = ['ling', 'claw', 'rex', 'ion'];
 
-    const MOVE_TEMPLATES = {
-      Fire:     [['Ember Slash', 40], ['Roasting Heat', 80], ['Volcanic Meteor', 210], ['Blaze Nova', 150]],
-      Water:    [['Aqua Jet', 40], ['Tidal Crash', 85], ['Abyssal Surge', 200], ['Hydro Cannon', 160]],
-      Electric: [['Spark Jolt', 45], ['Thunder Fang', 90], ['Gigavolt Storm', 220], ['Plasma Beam', 155]],
-      Ground:   [['Sand Slam', 40], ['Magma Quake', 85], ['Tectonic Crush', 215], ['Rock Slide', 145]],
-      Flying:   [['Gust Slice', 35], ['Cyclone Dive', 80], ['Hurricane Strike', 195], ['Sky Fang', 150]],
-      Poison:   [['Toxic Spit', 40], ['Venom Burst', 75], ['Plague Vortex', 190], ['Acid Rain', 140]],
-      Dragon:   [['Dragon Claw', 50], ['Comet Breath', 95], ['Omega Flare', 240], ['Star Shred', 170]],
-      Ice:      [['Frost Shard', 40], ['Glacier Fang', 85], ['Absolute Zero', 210], ['Blizzard Roar', 155]],
-    };
-
-    const STATUS_BY_TYPE = {
-      Fire: 'Burn', Water: null, Electric: 'Paralyze', Ground: null,
-      Flying: null, Poison: 'Poison', Dragon: 'Burn', Ice: 'Freeze'
-    };
-
-    // Build strictly 120 Jorgemon with distinct evolutionary families & archetypes
-    const MAX_JORGEMON = 120;
     const JORGEDEX = [];
-    let globalId = 1;
-    let familyCounter = 1;
-    for (const type of TYPE_LIST) {
-      if (globalId > MAX_JORGEMON) break;
-      const fams = JORGEMON_FAMILIES[type];
-      const movesPool = MOVE_TEMPLATES[type];
-      const tInfo = TYPES[type];
+    (function buildJorgedex() {
+      let id = 1, famIdx = 0;
+      while (id <= 120) {
+        const type = TYPE_LIST[famIdx % TYPE_LIST.length];
+        const arch = ARCHETYPES[famIdx % ARCHETYPES.length];
+        const isThreeStage = (famIdx % 3 === 0) && (id + 3 <= 120);
+        const totalStages = isThreeStage ? 4 : Math.min(3, 121 - id);
+        const baseName = NAME_PREFIXES[famIdx % NAME_PREFIXES.length];
+        const familyIds = [];
 
-      fams.forEach((fam, fIdx) => {
-        if (globalId > MAX_JORGEMON) return;
-        const famId = familyCounter++;
-        const remaining = MAX_JORGEMON - globalId + 1;
-        const namesToAdd = fam.names.slice(0, remaining);
-        const len = namesToAdd.length;
-        const startId = globalId;
-        const familyIds = namesToAdd.map((_, k) => startId + k);
-
-        namesToAdd.forEach((name, stageIdx) => {
-          const isFinal = stageIdx === len - 1;
-          const stage =
-            stageIdx === 0 ? 'BASIC' :
-            stageIdx === 1 ? 'STAGE 1' :
-            stageIdx === 2 ? 'STAGE 2' : 'STAGE 3';
-
-          const evolvesFrom = stageIdx === 0 ? null : namesToAdd[stageIdx - 1];
-          const evolvesFromId = stageIdx === 0 ? null : (globalId - 1);
-          const hpBase = stageIdx === 0 ? 70 : stageIdx === 1 ? 140 : stageIdx === 2 ? 240 : 340;
-          const hp = hpBase + ((globalId * 17) % 5) * 10;
-
-          // Assign showcase rarity tier based on evolution stage & family
-          let rarityId = 'Common';
-          if (stageIdx === 0) rarityId = fIdx < 2 ? 'Common' : fIdx < 4 ? 'Rare' : 'Shiny';
-          else if (stageIdx === 1) rarityId = fIdx < 2 ? 'Rare' : fIdx < 4 ? 'Epic' : 'Legendary Shiny';
-          else if (stageIdx === 2) rarityId = isFinal ? (fIdx % 2 === 0 ? 'Legendary' : 'Ultra Rare') : 'Mythic';
-          else rarityId = fIdx % 2 === 0 ? 'Mythic Shiny' : 'Universal';
-
-          const m1 = movesPool[stageIdx === 0 ? 0 : 1];
-          const m2 = movesPool[isFinal ? 2 : 3];
-
+        for (let s = 0; s < totalStages && id <= 120; s++) {
+          const stageLabel = s === 0 ? 'BASIC' : s === 1 ? 'STAGE 1' : s === 2 ? 'STAGE 2' : 'STAGE 3';
+          const rarityIdx = Math.min(RARITIES.length - 1, Math.floor((id * 7 + s * 3) % 10));
+          const rarity = s === 3 ? (id % 2 === 0 ? 'Mythic' : 'Ultra Rare') : RARITIES[rarityIdx].id;
+          const hp = 60 + s * 60 + (famIdx % 5) * 15;
           JORGEDEX.push({
-            id: globalId,
-            num: String(globalId).padStart(3, '0'),
-            name,
+            id,
+            num: String(id).padStart(3, '0'),
+            name: `${baseName}${s === 0 ? '' : ' ' + (['Prime','Apex','Omega'][s-1] || '')}${STAGE_SUFFIXES[s]}`.replace(/\s+/g, ' ').trim(),
             type,
-            archetype: fam.archetype,
-            familyId: famId,
-            familyIds,
-            familyMaxStage: Math.max(0, len - 1),
-            stage,
-            stageIdx,
-            evolvesFrom,
-            evolvesFromId,
+            archetype: arch,
+            familyId: famIdx,
+            stageIdx: s,
+            stage: stageLabel,
+            evolvesFrom: s > 0 ? id - 1 : null,
+            rarity,
             hp,
-            rarity: rarityId,
-            weakness: tInfo.weak,
-            resistance: tInfo.resist,
-            retreat: Math.min(4, stageIdx + 1),
+            weakness: TYPE_LIST[(TYPE_LIST.indexOf(type) + 1) % TYPE_LIST.length],
             moves: [
-              { name: m1[0], dmg: m1[1] + stageIdx * 20, cost: stageIdx >= 2 ? 2 : 1, desc: STATUS_BY_TYPE[type] ? `May inflict ${STATUS_BY_TYPE[type]} on the foe.` : 'A fierce elemental strike.', status: STATUS_BY_TYPE[type] },
-              { name: m2[0], dmg: m2[1] + (fIdx * 10) + (stageIdx === 3 ? 40 : 0), cost: stageIdx >= 2 ? 3 : 2, desc: 'Massive signature attack overflowing with energy.', status: null }
+              { name: `${type} Strike`, dmg: 20 + s * 18 + (id % 10), desc: `A quick ${type.toLowerCase()} attack.` },
+              { name: `${stageLabel === 'BASIC' ? 'Burst' : 'Hyper'} ${type}`, dmg: 45 + s * 34 + (id % 15), desc: `Unleashes devastating ${type.toLowerCase()} energy.` }
             ]
           });
-          globalId++;
+          familyIds.push(id);
+          id++;
+        }
+        familyIds.forEach(fid => {
+          const c = JORGEDEX.find(x => x.id === fid);
+          if (c) c.familyIds = familyIds;
         });
-      });
-    }
+        famIdx++;
+      }
+    })();
 
-    const AI_TRAINERS = [
-      { id: 'blaze',  name: 'Blaze',  title: 'Fire Trainer',  type: 'Fire',     avatar: '🔥', reward: 160, cardIdx: 2 },
-      { id: 'marina', name: 'Marina', title: 'Wave Master',   type: 'Water',    avatar: '🌊', reward: 220, cardIdx: 17 },
-      { id: 'volt',   name: 'Volt',   title: 'Thunder Ace',   type: 'Electric', avatar: '⚡', reward: 280, cardIdx: 32 },
-      { id: 'terra',  name: 'Terra',  title: 'Quake King',    type: 'Ground',   avatar: '🪨', reward: 360, cardIdx: 47 },
-      { id: 'gale',   name: 'Gale',   title: 'Sky Pilot',     type: 'Flying',   avatar: '🌪️', reward: 440, cardIdx: 62 },
-      { id: 'venom',  name: 'Venom',  title: 'Toxic Expert',  type: 'Poison',   avatar: '☠️', reward: 540, cardIdx: 77 },
-      { id: 'draco',  name: 'Draco',  title: 'Dragon Lord',   type: 'Dragon',   avatar: '🐉', reward: 750, cardIdx: 92 },
-      { id: 'frost',  name: 'Frost',  title: 'Cryo Queen',    type: 'Ice',      avatar: '❄️', reward: 1000, cardIdx: 119 },
-    ];
-
-    const PACK_TYPES = [
-      {
-        id: 'base', name: 'Base Pack', price: 100, badge: 'SERIES 1',
-        desc: 'Standard odds across all 10 rarities. You earn 5 free packs from the tutorial!',
-        grad: 'linear-gradient(145deg,#1e3a8a 0%,#3b82f6 50%,#0f172a 100%)',
-        accent: '#60a5fa', icon: '📦', count: 5
-      },
-      {
-        id: 'evolution', name: 'Evolution Pack', price: 250, badge: 'STAGE 1 / 2 / 3',
-        desc: 'Massively boosted odds for Stage 1, Stage 2, and rare Stage 3 evolved Jorgemon!',
-        grad: 'linear-gradient(145deg,#4c1d95 0%,#9333ea 50%,#1e1b4b 100%)',
-        accent: '#d8b4fe', icon: '🧬', count: 5
-      },
-      {
-        id: 'guaranteed', name: 'Guaranteed Pack', price: 600, badge: 'LEGENDARY+',
-        desc: 'Guaranteed Legendary or higher rarity Jorgemon inside every single pack!',
-        grad: 'linear-gradient(145deg,#92400e 0%,#f59e0b 50%,#451a03 100%)',
-        accent: '#fde047', icon: '👑', count: 5
-      },
-      {
-        id: 'shiny', name: 'Shiny Pack', price: 1500, badge: 'ALL SHINY+',
-        desc: 'Every single card is Legendary Shiny, Shiny, Ultra Rare, Mythic, Mythic Shiny, or Universal!',
-        grad: 'linear-gradient(145deg,#831843 0%,#ec4899 35%,#06b6d4 70%,#0f172a 100%)',
-        accent: '#f9a8d4', icon: '✨', count: 5
-      },
+    /* =========================================================================
+       4. 30 ACHIEVEMENTS WITH RARITIES
+    ========================================================================= */
+    const ACHIEVEMENTS = [
+      { id: 'a01', name: 'First Rip',         desc: 'Open 1 pack',                  rarity: 'Common',          reward: 50,   check: s => s.packsOpened >= 1 },
+      { id: 'a02', name: 'Pack Fanatic',      desc: 'Open 10 packs',                rarity: 'Rare',            reward: 150,  check: s => s.packsOpened >= 10 },
+      { id: 'a03', name: 'Pack Maniac',       desc: 'Open 50 packs',                rarity: 'Epic',            reward: 500,  check: s => s.packsOpened >= 50 },
+      { id: 'a04', name: 'Pack Legend',       desc: 'Open 100 packs',               rarity: 'Legendary',       reward: 1500, check: s => s.packsOpened >= 100 },
+      { id: 'a05', name: 'Starter Collector', desc: 'Own 10 unique Jorgemon',       rarity: 'Common',          reward: 60,   check: s => ownedUniqueCount(s) >= 10 },
+      { id: 'a06', name: 'Rising Trainer',    desc: 'Own 25 unique Jorgemon',       rarity: 'Rare',            reward: 200,  check: s => ownedUniqueCount(s) >= 25 },
+      { id: 'a07', name: 'Halfway There',     desc: 'Own 60 unique Jorgemon',       rarity: 'Epic',            reward: 800,  check: s => ownedUniqueCount(s) >= 60 },
+      { id: 'a08', name: 'Master Collector',  desc: 'Own 90 unique Jorgemon',       rarity: 'Legendary',       reward: 2000, check: s => ownedUniqueCount(s) >= 90 },
+      { id: 'a09', name: 'Jorgedex Champion', desc: 'Own all 120 Jorgemon',         rarity: 'Universal',       reward: 9999, check: s => ownedUniqueCount(s) >= 120 },
+      { id: 'a10', name: 'First Victory',     desc: 'Win 1 trainer battle',         rarity: 'Common',          reward: 50,   check: s => (s.wins || 0) >= 1 },
+      { id: 'a11', name: 'Arena Contender',   desc: 'Win 5 trainer battles',        rarity: 'Rare',            reward: 200,  check: s => (s.wins || 0) >= 5 },
+      { id: 'a12', name: 'Arena Veteran',     desc: 'Win 15 trainer battles',       rarity: 'Epic',            reward: 600,  check: s => (s.wins || 0) >= 15 },
+      { id: 'a13', name: 'Unstoppable',       desc: 'Win 30 trainer battles',       rarity: 'Ultra Rare',      reward: 1800, check: s => (s.wins || 0) >= 30 },
+      { id: 'a14', name: 'First Sale',        desc: 'Sell 1 duplicate card',        rarity: 'Common',          reward: 40,   check: s => (s.soldCount || 0) >= 1 },
+      { id: 'a15', name: 'Merchant',          desc: 'Sell 25 duplicate cards',      rarity: 'Rare',            reward: 250,  check: s => (s.soldCount || 0) >= 25 },
+      { id: 'a16', name: 'Tycoon',            desc: 'Sell 100 duplicate cards',     rarity: 'Legendary',       reward: 1000, check: s => (s.soldCount || 0) >= 100 },
+      { id: 'a17', name: 'Pocket Change',     desc: 'Hold $500 cash',               rarity: 'Common',          reward: 50,   check: s => s.money >= 500 },
+      { id: 'a18', name: 'High Roller',       desc: 'Hold $2,500 cash',             rarity: 'Epic',            reward: 300,  check: s => s.money >= 2500 },
+      { id: 'a19', name: 'Millionaire Dream', desc: 'Hold $10,000 cash',            rarity: 'Mythic',          reward: 1500, check: s => s.money >= 10000 },
+      { id: 'a20', name: 'Rare Pull',         desc: 'Pull a Rare card',             rarity: 'Rare',            reward: 75,   check: s => hasRarity(s, 'Rare') },
+      { id: 'a21', name: 'Epic Pull',         desc: 'Pull an Epic card',            rarity: 'Epic',            reward: 150,  check: s => hasRarity(s, 'Epic') },
+      { id: 'a22', name: 'Gold Aura',         desc: 'Pull a Legendary card',        rarity: 'Legendary',       reward: 300,  check: s => hasRarity(s, 'Legendary') },
+      { id: 'a23', name: 'Golden Gleam',      desc: 'Pull a Legendary Shiny',       rarity: 'Legendary Shiny', reward: 500,  check: s => hasRarity(s, 'Legendary Shiny') },
+      { id: 'a24', name: 'Sparkling Find',    desc: 'Pull a Shiny card',            rarity: 'Shiny',           reward: 650,  check: s => hasRarity(s, 'Shiny') },
+      { id: 'a25', name: 'Crimson Surge',     desc: 'Pull an Ultra Rare card',      rarity: 'Ultra Rare',      reward: 900,  check: s => hasRarity(s, 'Ultra Rare') },
+      { id: 'a26', name: 'Mythic Whisper',    desc: 'Pull a Mythic card',           rarity: 'Mythic',          reward: 1500, check: s => hasRarity(s, 'Mythic') },
+      { id: 'a27', name: 'Cosmic Shimmer',    desc: 'Pull a Mythic Shiny card',     rarity: 'Mythic Shiny',    reward: 3000, check: s => hasRarity(s, 'Mythic Shiny') },
+      { id: 'a28', name: 'Universal One',     desc: 'Pull a Universal card',        rarity: 'Universal',       reward: 5000, check: s => hasRarity(s, 'Universal') },
+      { id: 'a29', name: 'Evolution Fan',     desc: 'Own a Stage 2 or 3 Jorgemon',  rarity: 'Epic',            reward: 250,  check: s => Object.keys(s.collection).some(id => (JORGEDEX[id-1]?.stageIdx || 0) >= 2) },
+      { id: 'a30', name: 'Series 1 Legend',   desc: 'Complete Tutorial & Win 3',    rarity: 'Ultra Rare',      reward: 500,  check: s => s.tutorialDone && (s.wins || 0) >= 3 }
     ];
 
     /* =========================================================================
-       4. UNIQUE PROCEDURAL SVG CREATURE GENERATOR (120 DISTINCT MODELS)
-          Every individual Jorgemon has its own distinct seed & silhouette, AND
-          every evolution stage (BASIC -> STAGE 1 -> STAGE 2 -> STAGE 3)
-          dramatically transforms the creature's body, pose, limbs, wings,
-          armor, horns, and energy aura so evolutions look unmistakably new!
+       5. SAVE SYSTEM & PACKS
     ========================================================================= */
-    function seededRand(seed) {
-      let s = seed >>> 0;
-      return () => {
-        s = (s * 1664525 + 1013904223) >>> 0;
-        return s / 4294967296;
+    const SAVE_KEY = 'jorgemon_tcg_s1_saves_v2';
+    const PACKS = [
+      { id: 'base',       name: 'Base Pack',       cost: 50,   icon: '📦', grad: 'from-slate-700 via-indigo-900 to-slate-900', border: '#60a5fa', desc: 'Balanced Series 1 odds. You get 5 free from the tutorial!' },
+      { id: 'evolution',  name: 'Evolution Pack',  cost: 120,  icon: '🧬', grad: 'from-emerald-900 via-teal-800 to-cyan-950',  border: '#34d399', desc: 'Much higher chance to pull Stage 1, 2, & 3 evolutions.' },
+      { id: 'guaranteed', name: 'Guaranteed Pack', cost: 400,  icon: '🌟', grad: 'from-amber-900 via-orange-700 to-yellow-900', border: '#fbbf24', desc: 'Guaranteed Legendary or higher on the final card!' },
+      { id: 'shiny',      name: 'Shiny Pack',      cost: 1200, icon: '💎', grad: 'from-fuchsia-900 via-purple-800 to-cyan-900', border: '#67e8f9', desc: 'ALL 5 cards are Legendary Shiny or above!' }
+    ];
+
+    const AI_TRAINERS = [
+      { name: 'Rookie Tim',   reward: 60,  cardId: 1,   badge: '🥉', style: 'Fire Starter' },
+      { name: 'Splash Mia',   reward: 90,  cardId: 4,   badge: '💧', style: 'Water Ace' },
+      { name: 'Volt Leo',     reward: 130, cardId: 7,   badge: '⚡', style: 'Electric Specialist' },
+      { name: 'Stone Nora',   reward: 180, cardId: 12,  badge: '🪨', style: 'Ground Wall' },
+      { name: 'Sky Jaden',    reward: 240, cardId: 20,  badge: '🪽', style: 'Sky Captain' },
+      { name: 'Venom Kira',   reward: 320, cardId: 35,  badge: '☠️', style: 'Toxic Tactician' },
+      { name: 'Dragon Vance', reward: 450, cardId: 70,  badge: '🐉', style: 'Dragon Tamer' },
+      { name: 'Champion Rex', reward: 700, cardId: 118, badge: '👑', style: 'Series 1 Champion' }
+    ];
+
+    function loadAllSaves() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 3) return parsed;
+        }
+      } catch (e) {}
+      return [null, null, null];
+    }
+    function persistAllSaves(data) {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+    function createNewSave(name) {
+      return {
+        name, money: 100, freeBasePacks: 5, collection: {},
+        packsOpened: 0, wins: 0, soldCount: 0, achievements: [],
+        tutorialDone: false, updatedAt: new Date().toLocaleDateString()
       };
     }
 
+    let saves = loadAllSaves();
+    let activeSlot = null;
+    function currentSave() { return activeSlot !== null ? saves[activeSlot] : null; }
+    function saveGame() {
+      const s = currentSave();
+      if (s) s.updatedAt = new Date().toLocaleDateString();
+      persistAllSaves(saves);
+    }
+    function ownedUniqueCount(s) { return s ? Object.keys(s.collection).filter(k => s.collection[k] > 0).length : 0; }
+    function hasRarity(s, rId) { return Object.keys(s.collection).some(id => s.collection[id] > 0 && JORGEDEX[id - 1]?.rarity === rId); }
+
+    function checkAchievements() {
+      const s = currentSave();
+      if (!s) return;
+      if (!s.achievements) s.achievements = [];
+      let changed = false;
+      ACHIEVEMENTS.forEach(a => {
+        if (!s.achievements.includes(a.id) && a.check(s)) {
+          s.achievements.push(a.id);
+          s.money += a.reward;
+          changed = true;
+          FX.burst(window.innerWidth / 2, window.innerHeight / 3, RARITY_MAP[a.rarity]?.color || '#fbbf24', 32);
+          showToast(`🏆 Unlocked: ${a.name} (+$${a.reward})`, RARITY_MAP[a.rarity]?.color || '#fbbf24');
+        }
+      });
+      if (changed) saveGame();
+    }
+
+    /* =========================================================================
+       6. HIGH-GRAPHICS DISTINCT SVG MODEL GENERATOR
+    ========================================================================= */
+    function seededRandom(seed) {
+      let s = (seed * 9301 + 49297) % 233280;
+      return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    }
+
     function generateCreatureSVG(j, mini = false) {
-      const t = TYPES[j.type];
-      // Use j.id (not just familyId) so every single card & every evolution stage
-      // gets its own unique visual traits, color shift, markings, and accessories.
-      const famRng = seededRand(j.familyId * 7919 + 1337);
-      const rng = seededRand(j.id * 9973 + j.stageIdx * 313 + 77);
+      const t = TYPES[j.type] || TYPES.Fire;
+      const rng = seededRandom(j.id * 131 + j.stageIdx * 67 + j.familyId * 23);
+      const sIdx = j.stageIdx;
+      const arch = j.archetype;
+      const cx = 100, cy = 74;
+      const uid = `${j.id}_${mini ? 1 : 0}`;
+      const stroke = '#0f172a';
+      const sw = 2.4;
 
-      const s = j.stageIdx; // 0: Basic, 1: Stage 1, 2: Stage 2, 3: Stage 3
-      const scale = [0.76, 0.88, 0.98, 1.06][s] || 1.0;
+      // Rich type-matched glowing background matching the screenshots
+      let bodyHTML = '';
 
-      // Noticeable color shift per stage so evolutions feel like real transformations
-      const baseHue = Math.floor(famRng() * 44 - 22);
-      const stageHueShift = [0, 18, -24, 42][s] * (j.familyId % 2 === 0 ? 1 : -1);
-      const hueShift = baseHue + stageHueShift;
-
-      const eyeStyle = (Math.floor(rng() * 5) + s) % 5;     // 0: fierce, 1: cute, 2: visor, 3: glowing, 4: slit
-      const hornStyle = (Math.floor(rng() * 5) + s) % 5;    // 0: spike, 1: twin curve, 2: antlers, 3: crown, 4: crest
-      const patternStyle = (Math.floor(rng() * 4) + s) % 4; // 0: stripes, 1: spots, 2: runes, 3: plates
-      const bgStyle = Math.floor(rng() * 3);                // 0: radial burst, 1: diagonal beam, 2: ringed eclipse
-
-      const gradId = `cg-${j.id}-${mini ? 'm' : 'f'}`;
-      const bgId = `bg-${j.id}-${mini ? 'm' : 'f'}`;
-      const accentGradId = `ag-${j.id}-${mini ? 'm' : 'f'}`;
-
-      // Dramatically different silhouettes per stage:
-      // Stage 0 (BASIC): compact, round, cute juvenile form
-      // Stage 1 (STAGE 1): taller, angular, elongated limbs/snout/fins, first spikes
-      // Stage 2 (STAGE 2): massive armored/winged/multi-limbed apex form
-      // Stage 3 (STAGE 3): godlike cosmic/mythic form with floating shields/halos/wings
-      const arch = j.archetype || 'quadruped';
-      let bodySVG = '';
-
-      if (s === 0) {
-        // BASIC: Small, cute, simple silhouettes varied by archetype
-        const rx = 34 + Math.floor(rng() * 10);
-        const ry = 28 + Math.floor(rng() * 10);
-        if (arch === 'serpent' || arch === 'hydra') {
-          bodySVG = `
-            <path d="M98,136 Q128,88 156,118 T208,92" fill="none" stroke="url(#${gradId})" stroke-width="20" stroke-linecap="round"/>
-            <circle cx="204" cy="92" r="18" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-          `;
-        } else if (arch === 'avian') {
-          bodySVG = `
-            <ellipse cx="110" cy="108" rx="22" ry="12" transform="rotate(-25 110 108)" fill="${t.dark}" stroke="#0f172a" stroke-width="2.5"/>
-            <ellipse cx="190" cy="108" rx="22" ry="12" transform="rotate(25 190 108)" fill="${t.dark}" stroke="#0f172a" stroke-width="2.5"/>
-            <circle cx="150" cy="106" r="32" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="142,102 150,114 158,102" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
-          `;
-        } else if (arch === 'crystal' || arch === 'golem') {
-          bodySVG = `
-            <polygon points="150,56 186,98 170,144 130,144 114,98" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="150,66 170,98 150,126 130,98" fill="#fff" opacity="0.22"/>
-          `;
-        } else if (arch === 'insect') {
-          bodySVG = `
-            <ellipse cx="150" cy="120" rx="34" ry="22" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
-            <circle cx="150" cy="88" r="24" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <path d="M134,66 Q120,42 108,52 M166,66 Q180,42 192,52" fill="none" stroke="${t.accent}" stroke-width="3.5" stroke-linecap="round"/>
-          `;
-        } else {
-          bodySVG = `
-            <ellipse cx="150" cy="122" rx="${rx}" ry="${ry}" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <ellipse cx="150" cy="128" rx="${rx * 0.55}" ry="${ry * 0.5}" fill="${t.accent}" opacity="0.55"/>
-            <circle cx="150" cy="86" r="26" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <ellipse cx="122" cy="144" rx="10" ry="7" fill="${t.dark}" stroke="#0f172a" stroke-width="2.5"/>
-            <ellipse cx="178" cy="144" rx="10" ry="7" fill="${t.dark}" stroke="#0f172a" stroke-width="2.5"/>
-          `;
-        }
-      } else if (s === 1) {
-        // STAGE 1: Sleeker, angular, athletic mid-evolution with shoulder pads, fins, or flared wings
-        if (arch === 'serpent' || arch === 'hydra') {
-          bodySVG = `
-            <path d="M62,146 Q104,48 152,118 T240,68" fill="none" stroke="url(#${gradId})" stroke-width="28" stroke-linecap="round"/>
-            <path d="M88,108 L68,78 M148,108 L156,74 M204,88 L194,56" stroke="${t.accent}" stroke-width="5" stroke-linecap="round"/>
-            <polygon points="222,50 264,66 238,88 214,72" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-          `;
-        } else if (arch === 'avian' || arch === 'flying') {
-          bodySVG = `
-            <path d="M150,94 Q88,28 28,62 Q76,94 128,116 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-            <path d="M150,94 Q212,28 272,62 Q224,94 172,116 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="150,52 184,104 164,148 136,148 116,104" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="138,82 150,104 162,82" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
-          `;
-        } else if (arch === 'golem' || arch === 'crystal') {
-          bodySVG = `
-            <polygon points="150,34 202,68 188,148 112,148 98,68" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3.5"/>
-            <polygon points="88,68 58,104 82,138 106,104" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="212,68 242,104 218,138 194,104" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="150,52 174,90 150,126 126,90" fill="${t.accent}" opacity="0.5"/>
-          `;
-        } else if (arch === 'insect') {
-          bodySVG = `
-            <path d="M138,88 L72,42 L92,98 Z" fill="${t.accent}" opacity="0.7" stroke="#0f172a" stroke-width="2"/>
-            <path d="M162,88 L228,42 L208,98 Z" fill="${t.accent}" opacity="0.7" stroke="#0f172a" stroke-width="2"/>
-            <polygon points="150,56 184,96 168,148 132,148 116,96" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <path d="M118,108 L76,128 M182,108 L224,128 M122,128 L86,154 M178,128 L214,154" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
-          `;
-        } else {
-          bodySVG = `
-            <path d="M98,118 Q62,84 44,108 Q64,132 104,134 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="150,48 196,86 184,150 116,150 104,86" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="150,48 176,78 150,96 124,78" fill="${t.dark}" opacity="0.55"/>
-            <circle cx="150" cy="70" r="24" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <rect x="92" y="96" width="20" height="44" rx="8" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
-            <rect x="188" y="96" width="20" height="44" rx="8" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
-          `;
-        }
-      } else if (s === 2) {
-        // STAGE 2: Massive apex evolution — huge wings/armor/multi-head/blades
-        if (arch === 'hydra') {
-          bodySVG = `
-            <ellipse cx="150" cy="132" rx="64" ry="30" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3.5"/>
-            <path d="M126,118 Q84,66 70,50" stroke="url(#${gradId})" stroke-width="20" stroke-linecap="round" fill="none"/>
-            <path d="M174,118 Q216,66 230,50" stroke="url(#${gradId})" stroke-width="20" stroke-linecap="round" fill="none"/>
-            <path d="M150,112 L150,44" stroke="url(#${accentGradId})" stroke-width="22" stroke-linecap="round"/>
-            <circle cx="70" cy="48" r="19" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <circle cx="230" cy="48" r="19" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-            <circle cx="150" cy="42" r="22" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-          `;
-        } else if (arch === 'serpent') {
-          bodySVG = `
-            <path d="M116,96 Q38,16 14,82 Q66,102 108,118 Z" fill="url(#${accentGradId})" stroke="${t.accent}" stroke-width="3"/>
-            <path d="M184,96 Q262,16 286,82 Q234,102 192,118 Z" fill="url(#${accentGradId})" stroke="${t.accent}" stroke-width="3"/>
-            <path d="M54,152 Q100,44 150,124 T248,58" fill="none" stroke="url(#${gradId})" stroke-width="34" stroke-linecap="round"/>
-            <polygon points="222,34 274,56 242,88 208,64" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3.5"/>
-          `;
-        } else {
-          bodySVG = `
-            <path d="M114,90 Q42,10 14,78 Q62,106 108,122 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-            <path d="M186,90 Q258,10 286,78 Q238,106 192,122 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-            <polygon points="150,24 214,68 202,152 98,152 86,68" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3.5"/>
-            <polygon points="150,48 190,82 150,136 110,82" fill="${t.accent}" opacity="0.55" stroke="#0f172a" stroke-width="2"/>
-            <rect x="64" y="84" width="30" height="58" rx="10" fill="${t.dark}" stroke="${t.accent}" stroke-width="2.5"/>
-            <rect x="206" y="84" width="30" height="58" rx="10" fill="${t.dark}" stroke="${t.accent}" stroke-width="2.5"/>
-            <circle cx="150" cy="64" r="24" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
-          `;
-        }
-      } else {
-        // STAGE 3: Mythic / Universal sovereign form — celestial halo, floating shards, grand wings & golden crest
-        bodySVG = `
-          <circle cx="150" cy="88" r="78" fill="none" stroke="#fde047" stroke-width="3.5" stroke-dasharray="14,8" opacity="0.85"/>
-          <path d="M150,90 Q58,2 8,58 Q48,118 118,126 Z" fill="url(#${accentGradId})" stroke="#fde047" stroke-width="3"/>
-          <path d="M150,90 Q242,2 292,58 Q252,118 182,126 Z" fill="url(#${accentGradId})" stroke="#fde047" stroke-width="3"/>
-          <polygon points="56,34 70,58 56,82 42,58" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
-          <polygon points="244,34 258,58 244,82 230,58" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
-          <polygon points="150,18 206,70 188,154 112,154 94,70" fill="url(#${gradId})" stroke="#fde047" stroke-width="3.5"/>
-          <polygon points="150,42 184,88 150,138 116,88" fill="#fff" opacity="0.32"/>
-          <circle cx="150" cy="66" r="26" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
-          <polygon points="122,42 134,10 150,32 166,10 178,42" fill="#fde047" stroke="#0f172a" stroke-width="2.5"/>
-        `;
-      }
-
-      // Horns / Crest evolution (omitted on Stage 3 because Stage 3 already has the Sovereign Crown)
-      let hornSVG = '';
-      if (s < 3) {
-        if (hornStyle === 1) {
-          hornSVG = `<path d="M126,56 Q102,22 92,42 M174,56 Q198,22 208,42" fill="none" stroke="${t.accent}" stroke-width="${4.5 + s * 1.5}" stroke-linecap="round"/>`;
-        } else if (hornStyle === 2) {
-          hornSVG = `<path d="M124,52 L102,16 M112,34 L94,30 M176,52 L198,16 M188,34 L206,30" stroke="${t.accent}" stroke-width="5" stroke-linecap="round"/>`;
-        } else if (hornStyle === 3 && s >= 1) {
-          hornSVG = `<polygon points="126,50 134,22 150,42 166,22 174,50" fill="#fde047" stroke="#0f172a" stroke-width="2"/>`;
-        } else if (hornStyle === 4) {
-          hornSVG = `<polygon points="142,46 150,14 158,46" fill="${t.accent}" stroke="#0f172a" stroke-width="2"/>`;
-        }
-      }
-
-      // Expressive Eyes
-      let eyesSVG = '';
-      if (eyeStyle === 2) {
-        eyesSVG = `<rect x="124" y="64" width="52" height="11" rx="5.5" fill="#0f172a"/><rect x="128" y="67" width="44" height="5" rx="2.5" fill="${s === 3 ? '#fde047' : t.accent}"/>`;
-      } else if (eyeStyle === 3) {
-        eyesSVG = `<circle cx="134" cy="70" r="6.5" fill="#fef08a"/><circle cx="166" cy="70" r="6.5" fill="#fef08a"/>`;
-      } else if (eyeStyle === 4) {
-        eyesSVG = `<polygon points="122,66 144,74 124,76" fill="#fff"/><polygon points="178,66 156,74 176,76" fill="#fff"/>`;
-      } else {
-        eyesSVG = `
-          <ellipse cx="134" cy="70" rx="7.5" ry="6" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-          <ellipse cx="166" cy="70" rx="7.5" ry="6" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-          <circle cx="136" cy="70" r="3.2" fill="#0f172a"/>
-          <circle cx="164" cy="70" r="3.2" fill="#0f172a"/>
-        `;
-      }
-
-      // Stage 2 & Stage 3 Energy Aura
-      const auraSVG = s >= 2 ? `
-        <path d="M18,165 Q55,35 110,88 Q150,6 190,88 Q245,35 282,165 Z" fill="${t.color}" opacity="${s === 3 ? 0.5 : 0.3}"/>
-      ` : '';
-
-      // Markings
-      let markingSVG = '';
-      if (patternStyle === 0) markingSVG = `<path d="M126,118 L174,118 M132,130 L168,130" stroke="#0f172a" stroke-width="3" opacity="0.35"/>`;
-      else if (patternStyle === 1) markingSVG = `<circle cx="132" cy="116" r="5" fill="#fff" opacity="0.35"/><circle cx="168" cy="122" r="6" fill="#fff" opacity="0.35"/>`;
-      else if (patternStyle === 2) markingSVG = `<path d="M150,108 L158,122 L150,136 L142,122 Z" fill="${t.accent}" opacity="0.65"/>`;
-
-      const bgDecor = bgStyle === 1
-        ? `<polygon points="0,175 110,0 190,0 80,175" fill="#fff" opacity="0.08"/>`
-        : bgStyle === 2
-        ? `<circle cx="150" cy="88" r="70" fill="none" stroke="#fff" stroke-width="2" opacity="0.14"/>`
+      // Subtle concentric aura circle
+      const auraCircle = sIdx === 0 && rng() > 0.35
+        ? `<circle cx="${cx}" cy="${cy}" r="36" fill="none" stroke="${t.light}" stroke-width="1" opacity="0.28"/>`
         : '';
 
+      // Unique eye style per creature
+      const eyeType = (j.id * 3 + sIdx) % 4;
+      function drawEyes(ex, ey, gap = 7, r = 3.6) {
+        if (eyeType === 0) {
+          return `
+            <circle cx="${ex - gap}" cy="${ey}" r="${r}" fill="#fff" stroke="${stroke}" stroke-width="1.2"/>
+            <circle cx="${ex + gap}" cy="${ey}" r="${r}" fill="#fff" stroke="${stroke}" stroke-width="1.2"/>
+            <circle cx="${ex - gap}" cy="${ey}" r="${r * 0.48}" fill="#0f172a"/>
+            <circle cx="${ex + gap}" cy="${ey}" r="${r * 0.48}" fill="#0f172a"/>
+          `;
+        } else if (eyeType === 1) {
+          return `
+            <polygon points="${ex - gap - 3},${ey - 2} ${ex - gap + 4},${ey + 2} ${ex - gap - 2},${ey + 3}" fill="#fff" stroke="${stroke}" stroke-width="0.9"/>
+            <polygon points="${ex + gap + 3},${ey - 2} ${ex + gap - 4},${ey + 2} ${ex + gap + 2},${ey + 3}" fill="#fff" stroke="${stroke}" stroke-width="0.9"/>
+          `;
+        } else if (eyeType === 2) {
+          return `
+            <rect x="${ex - gap - 4}" y="${ey - 2}" width="${gap * 2 + 8}" height="4" rx="2" fill="#0f172a"/>
+            <rect x="${ex - gap - 2}" y="${ey - 1}" width="${gap * 2 + 4}" height="2" rx="1" fill="${t.accent}"/>
+          `;
+        } else {
+          return `
+            <circle cx="${ex - gap}" cy="${ey}" r="${r * 0.85}" fill="#fde047" stroke="${stroke}" stroke-width="1.1"/>
+            <circle cx="${ex + gap}" cy="${ey}" r="${r * 0.85}" fill="#fde047" stroke="${stroke}" stroke-width="1.1"/>
+          `;
+        }
+      }
+
+      // Unique head horn / crest / antennae
+      const hornType = (j.id + sIdx) % 4;
+      function drawHorn(hx, hy, scale = 1) {
+        if (hornType === 0) {
+          return `<polygon points="${hx},${hy - 16 * scale} ${hx - 4 * scale},${hy} ${hx + 4 * scale},${hy}" fill="${t.accent}" stroke="${stroke}" stroke-width="1.5"/>`;
+        } else if (hornType === 1) {
+          return `
+            <path d="M ${hx - 6 * scale} ${hy} Q ${hx - 14 * scale} ${hy - 12 * scale} ${hx - 20 * scale} ${hy - 8 * scale}" fill="none" stroke="${t.light}" stroke-width="${2.6 * scale}" stroke-linecap="round"/>
+            <path d="M ${hx + 6 * scale} ${hy} Q ${hx + 14 * scale} ${hy - 12 * scale} ${hx + 20 * scale} ${hy - 8 * scale}" fill="none" stroke="${t.light}" stroke-width="${2.6 * scale}" stroke-linecap="round"/>
+          `;
+        } else if (hornType === 2) {
+          return `<rect x="${hx - 9 * scale}" y="${hy - 4 * scale}" width="${18 * scale}" height="${5 * scale}" rx="2" fill="${t.light}" stroke="${stroke}" stroke-width="1.4"/>`;
+        }
+        return '';
+      }
+
+      if (sIdx === 0) {
+        // BASIC: Cute compact creatures matching screenshots (critter, crystal, bird, serpent)
+        if (arch === 'golem' || j.id % 5 === 4) {
+          // Floating crystal / rock gem
+          bodyHTML = `
+            ${drawHorn(cx, cy - 14, 0.85)}
+            <polygon points="${cx},${cy - 18} ${cx + 12},${cy - 6} ${cx + 9},${cy + 14} ${cx},${cy + 20} ${cx - 9},${cy + 14} ${cx - 12},${cy - 6}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+            <polygon points="${cx},${cy - 10} ${cx + 6},${cy + 2} ${cx},${cy + 12} ${cx - 6},${cy + 2}" fill="${t.light}" opacity="0.45"/>
+            ${drawEyes(cx, cy - 4, 5, 2.5)}
+          `;
+        } else if (arch === 'avian') {
+          // Cute round winged bird
+          bodyHTML = `
+            ${drawHorn(cx, cy - 10, 0.8)}
+            <ellipse cx="${cx - 16}" cy="${cy + 2}" rx="10" ry="6" transform="rotate(-25 ${cx - 16} ${cy + 2})" fill="${t.light}" stroke="${stroke}" stroke-width="1.8"/>
+            <ellipse cx="${cx + 16}" cy="${cy + 2}" rx="10" ry="6" transform="rotate(25 ${cx + 16} ${cy + 2})" fill="${t.light}" stroke="${stroke}" stroke-width="1.8"/>
+            <circle cx="${cx}" cy="${cy + 2}" r="12" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+            <polygon points="${cx - 3},${cy + 4} ${cx + 3},${cy + 4} ${cx},${cy + 9}" fill="#fde047" stroke="${stroke}" stroke-width="1"/>
+            ${drawEyes(cx, cy - 1, 4.5, 2.4)}
+          `;
+        } else if (arch === 'serpent') {
+          // Coiled sleek serpent
+          bodyHTML = `
+            ${drawHorn(cx, cy - 12, 0.85)}
+            <path d="M ${cx - 12} ${cy + 12} Q ${cx + 8} ${cy + 26} ${cx + 20} ${cy + 4}" fill="none" stroke="url(#body_${uid})" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="${cx + 20}" cy="${cy + 2}" r="5.5" fill="${t.light}" stroke="${stroke}" stroke-width="1.6"/>
+            ${drawEyes(cx, cy - 2, 5, 2.4)}
+          `;
+        } else {
+          // Classic cute bipedal starter critter
+          bodyHTML = `
+            ${drawHorn(cx, cy - 12, 0.9)}
+            <ellipse cx="${cx}" cy="${cy + 10}" rx="13" ry="12" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+            <ellipse cx="${cx}" cy="${cy + 13}" rx="8" ry="6" fill="${t.light}" opacity="0.4"/>
+            <circle cx="${cx - 9}" cy="${cy + 19}" r="4.5" fill="${t.color}" stroke="${stroke}" stroke-width="1.8"/>
+            <circle cx="${cx + 9}" cy="${cy + 19}" r="4.5" fill="${t.color}" stroke="${stroke}" stroke-width="1.8"/>
+            <circle cx="${cx}" cy="${cy - 4}" r="10.5" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+            ${drawEyes(cx, cy - 5, 4.8, 2.6)}
+          `;
+        }
+      } else if (sIdx === 1) {
+        // STAGE 1: Armored bruisers, wide-winged birds, spiky bugs
+        if (arch === 'avian') {
+          bodyHTML = `
+            <path d="M ${cx - 8} ${cy} Q ${cx - 38} ${cy - 24} ${cx - 50} ${cy - 6} Q ${cx - 28} ${cy + 8} ${cx - 6} ${cy + 8} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2.2"/>
+            <path d="M ${cx + 8} ${cy} Q ${cx + 38} ${cy - 24} ${cx + 50} ${cy - 6} Q ${cx + 28} ${cy + 8} ${cx + 6} ${cy + 8} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2.2"/>
+            <polygon points="${cx},${cy - 18} ${cx + 15},${cy + 2} ${cx},${cy + 24} ${cx - 15},${cy + 2}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+            ${drawHorn(cx, cy - 16, 0.9)}
+            ${drawEyes(cx, cy - 2, 5.5, 2.6)}
+          `;
+        } else if (arch === 'golem') {
+          bodyHTML = `
+            <polygon points="${cx - 16},${cy + 4} ${cx - 36},${cy - 10} ${cx - 24},${cy + 16}" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2"/>
+            <polygon points="${cx + 16},${cy + 4} ${cx + 36},${cy - 10} ${cx + 24},${cy + 16}" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2"/>
+            <polygon points="${cx},${cy - 22} ${cx + 22},${cy - 2} ${cx + 16},${cy + 26} ${cx - 16},${cy + 26} ${cx - 22},${cy - 2}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+            <polygon points="${cx},${cy - 2} ${cx + 7},${cy + 10} ${cx},${cy + 20} ${cx - 7},${cy + 10}" fill="${t.light}" opacity="0.5"/>
+            ${drawHorn(cx, cy - 21, 0.9)}
+            ${drawEyes(cx, cy - 6, 7, 2.8)}
+          `;
+        } else if (arch === 'serpent') {
+          bodyHTML = `
+            <path d="M ${cx - 18} ${cy - 4} Q ${cx + 12} ${cy + 36} ${cx + 34} ${cy - 4}" fill="none" stroke="url(#body_${uid})" stroke-width="14" stroke-linecap="round"/>
+            <polygon points="${cx + 24},${cy - 8} ${cx + 42},${cy - 12} ${cx + 38},${cy + 4}" fill="${t.light}" stroke="${stroke}" stroke-width="2"/>
+            ${drawHorn(cx, cy - 12, 1)}
+            ${drawEyes(cx - 4, cy - 4, 6, 2.8)}
+          `;
+        } else {
+          // Heavy armored bipedal bruiser with big tail
+          bodyHTML = `
+            <path d="M ${cx - 16} ${cy + 12} Q ${cx - 42} ${cy - 6} ${cx - 48} ${cy + 12} Q ${cx - 34} ${cy + 24} ${cx - 14} ${cy + 18} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2"/>
+            <polygon points="${cx},${cy - 20} ${cx + 20},${cy + 2} ${cx + 16},${cy + 28} ${cx - 16},${cy + 28} ${cx - 20},${cy + 2}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+            <rect x="${cx - 25}" y="${cy + 4}" width="10" height="18" rx="4" fill="${t.color}" stroke="${stroke}" stroke-width="2"/>
+            <rect x="${cx + 15}" y="${cy + 4}" width="10" height="18" rx="4" fill="${t.color}" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="${cx}" cy="${cy - 8}" r="11" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+            ${drawHorn(cx, cy - 18, 1.05)}
+            ${drawEyes(cx, cy - 9, 5.5, 2.8)}
+          `;
+        }
+      } else {
+        // STAGE 2 & STAGE 3: Massive geometric apex/sovereign form matching screenshots
+        const isS3 = sIdx === 3;
+        bodyHTML = `
+          ${isS3 ? `
+            <circle cx="${cx}" cy="${cy + 2}" r="42" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="7 5" opacity="0.85"/>
+          ` : ''}
+          <!-- Massive swept geometric wings -->
+          <path d="M ${cx - 22} ${cy - 4} Q ${cx - 64} ${cy - 42} ${cx - 76} ${cy - 8} Q ${cx - 58} ${cy + 22} ${cx - 24} ${cy + 18} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2.4"/>
+          <path d="M ${cx + 22} ${cy - 4} Q ${cx + 64} ${cy - 42} ${cx + 76} ${cy - 8} Q ${cx + 58} ${cy + 22} ${cx + 24} ${cy + 18} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2.4"/>
+          ${isS3 ? `
+            <polygon points="${cx - 54},${cy - 22} ${cx - 46},${cy - 6} ${cx - 54},${cy + 6} ${cx - 62},${cy - 6}" fill="#fde047" stroke="${stroke}" stroke-width="1.6"/>
+            <polygon points="${cx + 54},${cy - 22} ${cx + 46},${cy - 6} ${cx + 54},${cy + 6} ${cx + 62},${cy - 6}" fill="#fde047" stroke="${stroke}" stroke-width="1.6"/>
+          ` : ''}
+          <!-- Pentagonal armored chest torso -->
+          <polygon points="${cx},${cy - 34} ${cx + 34},${cy - 6} ${cx + 26},${cy + 36} ${cx - 26},${cy + 36} ${cx - 34},${cy - 6}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw + 0.4}"/>
+          <!-- Inner chest diamond/chevron -->
+          <polygon points="${cx},${cy - 8} ${cx + 16},${cy + 12} ${cx},${cy + 30} ${cx - 16},${cy + 12}" fill="${t.light}" opacity="0.38"/>
+          <!-- Heavy gauntlet arms -->
+          <rect x="${cx - 40}" y="${cy + 2}" width="14" height="28" rx="6" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="2.2"/>
+          <rect x="${cx + 26}" y="${cy + 2}" width="14" height="28" rx="6" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="2.2"/>
+          <!-- Head sphere -->
+          <circle cx="${cx}" cy="${cy - 10}" r="${isS3 ? 16 : 14}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
+          ${isS3
+            ? `<polygon points="${cx},${cy - 44} ${cx + 9},${cy - 28} ${cx + 19},${cy - 36} ${cx + 14},${cy - 20} ${cx - 14},${cy - 20} ${cx - 19},${cy - 36} ${cx - 9},${cy - 28}" fill="#fde047" stroke="${stroke}" stroke-width="1.8"/>`
+            : drawHorn(cx, cy - 22, 1.45)
+          }
+          ${drawEyes(cx, cy - 11, 7, 3.4)}
+        `;
+      }
+
       return `
-        <svg viewBox="0 0 300 175" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 200 140" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <radialGradient id="${bgId}" cx="50%" cy="40%" r="72%">
+            <linearGradient id="bg_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${t.color}"/>
+              <stop offset="100%" stop-color="${t.dark}"/>
+            </linearGradient>
+            <radialGradient id="body_${uid}" cx="35%" cy="28%" r="72%">
               <stop offset="0%" stop-color="${t.light}"/>
-              <stop offset="55%" stop-color="${t.color}"/>
+              <stop offset="52%" stop-color="${t.color}"/>
               <stop offset="100%" stop-color="${t.dark}"/>
             </radialGradient>
-            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${t.light}"/>
-              <stop offset="50%" stop-color="${t.color}"/>
-              <stop offset="100%" stop-color="${t.dark}"/>
-            </linearGradient>
-            <linearGradient id="${accentGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="${s === 3 ? '#fde047' : t.accent}"/>
-              <stop offset="55%" stop-color="${t.color}"/>
-              <stop offset="100%" stop-color="${t.dark}"/>
+            <linearGradient id="wing_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${t.accent}"/>
+              <stop offset="55%" stop-color="${t.light}"/>
+              <stop offset="100%" stop-color="${t.color}"/>
             </linearGradient>
           </defs>
-          <rect width="300" height="175" fill="url(#${bgId})"/>
-          ${bgDecor}
-          <g style="filter: hue-rotate(${hueShift}deg)">
-            ${auraSVG}
-            <g transform="translate(150,96) scale(${scale}) translate(-150,-96)">
-              ${bodySVG}
-              ${markingSVG}
-              ${hornSVG}
-              ${s < 3 || arch !== 'hydra' ? eyesSVG : ''}
-            </g>
-          </g>
+          <rect width="200" height="140" fill="url(#bg_${uid})"/>
+          <circle cx="${cx}" cy="${cy}" r="58" fill="${t.light}" opacity="0.22"/>
+          ${auraCircle}
+          ${bodyHTML}
         </svg>
       `;
     }
 
-    /* =========================================================================
-       5. RENDER A COMPLETE HOLOGRAPHIC JORGEMON CARD
-    ========================================================================= */
     function renderCardHTML(j, opts = {}) {
-      const {
-        unowned = false,
-        count = 0,
-        size = 'normal', // 'small' | 'normal' | 'large'
-        onClick = '',
-        extraClass = ''
-      } = opts;
-
-      const t = TYPES[j.type];
+      const { size = 'normal', unowned = false, count = 0, onClick = '' } = opts;
+      const t = TYPES[j.type] || TYPES.Fire;
       const r = RARITY_MAP[j.rarity] || RARITIES[0];
-      const isHigh = r.rank >= 3; // Legendary+
-      const starsStr = '★'.repeat(Math.min(5, r.stars)) + (r.stars > 5 ? `+` : '');
-      const widthClass = size === 'small' ? 'w-full' : size === 'large' ? 'w-full max-w-[330px]' : 'w-full max-w-[260px]';
-      const prevJ = j.evolvesFromId ? JORGEDEX[j.evolvesFromId - 1] : null;
+      const maxW = size === 'large' ? 'max-w-[330px]' : size === 'small' ? 'max-w-[205px]' : 'max-w-[255px]';
+      const clickAttr = onClick ? `onclick="${onClick}"` : '';
+      const preEvo = j.evolvesFrom ? JORGEDEX[j.evolvesFrom - 1] : null;
 
       return `
-        <div class="card-scene ${widthClass} ${extraClass}">
-          <div
-            class="jorge-card ${unowned ? 'card-unowned' : ''} ${r.holo && !unowned ? 'rarity-glow' : ''}"
-            style="--glow-col:${r.glow}; border: 4px solid ${unowned ? '#334155' : r.border}; background: linear-gradient(160deg, #111827 0%, ${t.dark} 45%, #090d16 100%);"
-            onmousemove="tiltCard(event, this)"
-            onmouseleave="resetTilt(this)"
-            ${onClick ? `onclick="${onClick}"` : ''}
-          >
-            ${r.holo && !unowned ? '<div class="holo-sheen"></div>' : ''}
-
-            <!-- Card Top Header -->
-            <div class="relative z-10 flex items-center justify-between px-2.5 pt-2 pb-1 gap-1">
-              <div class="flex items-center gap-1.5 min-w-0">
-                ${prevJ && !unowned && size !== 'small' ? `
-                  <div class="w-7 h-7 rounded-full overflow-hidden border-2 border-amber-300 shrink-0 bg-slate-900" title="Evolves from ${prevJ.name}">
-                    ${generateCreatureSVG(prevJ, true)}
-                  </div>
-                ` : ''}
-                <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-900/90 border border-white/25 text-amber-300 shrink-0">
-                  ${unowned ? '???' : j.stage}
-                </span>
-                <span class="font-display font-bold text-white truncate ${size === 'small' ? 'text-xs' : 'text-sm'}">
-                  ${unowned ? 'Unknown' : j.name}
-                </span>
+        <div class="card-scene w-full ${maxW}">
+          <div ${clickAttr}
+            class="jorge-card ${unowned ? 'card-unowned' : ''} ${!unowned && r.rank >= 2 ? 'rarity-glow' : ''} border-2 rounded-2xl p-2 flex flex-col gap-1.5 select-none"
+            style="background: linear-gradient(155deg, ${t.dark} 0%, #0b1120 58%, ${t.dark} 100%); border-color: ${r.border}; --glow-col: ${r.glow};">
+            ${!unowned && r.holo ? '<div class="holo-sheen"></div>' : ''}
+            ${!unowned && r.id === 'Universal' ? '<div class="universal-prism"></div>' : ''}
+            <div class="flex items-center justify-between gap-1 px-1 relative z-10">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[8px] font-black px-1.5 py-0.5 rounded bg-black/70 text-amber-300 border border-white/20 shrink-0">${j.stage}</span>
+                <span class="font-display font-bold text-white ${size==='small'?'text-xs':'text-sm'} truncate">${unowned ? '???' : j.name}</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <span class="text-[9px] font-bold text-amber-200">HP</span>
-                <span class="font-display font-black text-white ${size === 'small' ? 'text-xs' : 'text-base'}">${unowned ? '???' : j.hp}</span>
-                <span class="text-sm leading-none">${t.icon}</span>
+                <span class="font-display font-black text-amber-300 ${size==='small'?'text-[10px]':'text-xs'}">${j.hp} HP</span>
+                <span class="text-xs">${t.icon}</span>
               </div>
             </div>
-
-            <!-- Procedural Artwork Window -->
-            <div class="relative z-10 mx-2 rounded-lg overflow-hidden border-2" style="border-color: ${unowned ? '#334155' : t.accent}; height: ${size === 'small' ? '105px' : size === 'large' ? '175px' : '135px'};">
-              ${generateCreatureSVG(j)}
-              ${isHigh && !unowned ? `<div class="absolute top-1.5 right-1.5 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-black/70 border border-amber-300 text-amber-300">${r.id.toUpperCase()}</div>` : ''}
-              ${count > 1 && !unowned ? `<div class="absolute bottom-1.5 right-1.5 text-[10px] font-black px-1.5 py-0.5 rounded-md bg-emerald-600/90 border border-emerald-300 text-white">x${count}</div>` : ''}
+            <div class="relative rounded-xl overflow-hidden border-2 border-white/25 aspect-[200/140] bg-slate-950 z-10 shadow-inner">
+              ${generateCreatureSVG(j, size === 'small')}
+              ${preEvo && !unowned ? `
+                <div class="absolute top-1.5 left-1.5 w-9 h-7 rounded-md overflow-hidden border border-amber-300/80 shadow bg-slate-950" title="Evolves from ${preEvo.name}">
+                  ${generateCreatureSVG(preEvo, true)}
+                </div>
+              ` : ''}
+              ${count > 1 ? `<div class="absolute top-1.5 right-1.5 bg-amber-400 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full shadow">x${count}</div>` : ''}
             </div>
-
-            <!-- Moves Section -->
-            <div class="relative z-10 px-2.5 py-2 space-y-1.5 ${size === 'small' ? 'text-[10px]' : 'text-xs'}">
-              ${unowned ? `
-                <div class="text-center py-4 text-slate-400 font-bold tracking-widest">NOT DISCOVERED</div>
-              ` : j.moves.map(m => `
-                <div class="bg-black/40 border border-white/10 rounded-lg px-2 py-1">
-                  <div class="flex items-center justify-between font-bold text-white">
-                    <span class="flex items-center gap-1 truncate">
-                      <span>${t.icon}</span>
-                      <span class="truncate">${m.name}</span>
-                    </span>
-                    <span class="font-display text-amber-300 font-black ml-1">${m.dmg}</span>
+            <div class="space-y-1 px-1 py-0.5 relative z-10 text-left">
+              ${j.moves.slice(0, size === 'small' ? 1 : 2).map(m => `
+                <div class="bg-black/45 rounded-lg px-2 py-1 border border-white/10">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-bold text-white ${size==='small'?'text-[10px]':'text-xs'} truncate">${unowned ? 'Locked' : m.name}</span>
+                    <span class="font-display font-black text-amber-300 ${size==='small'?'text-[10px]':'text-xs'}">${m.dmg}</span>
                   </div>
-                  ${size !== 'small' ? `<div class="text-[10px] text-slate-300 leading-tight mt-0.5">${m.desc}</div>` : ''}
                 </div>
               `).join('')}
             </div>
-
-            <!-- Footer Bar: Weakness / Resistance / Card # -->
-            <div class="relative z-10 flex items-center justify-between px-2.5 pb-2 pt-0.5 text-[9px] text-slate-300 font-semibold border-t border-white/10">
-              <span>W:${TYPES[j.weakness].icon}×2</span>
-              <span class="font-display tracking-wider" style="color:${unowned ? '#64748b' : r.color};">${unowned ? j.num : `${j.num}/120 ${starsStr}`}</span>
-              <span>R:${TYPES[j.resistance].icon}-30</span>
+            <div class="flex items-center justify-between px-1 pt-0.5 text-[9px] font-bold relative z-10 border-t border-white/10">
+              <span style="color:${r.color}">${j.rarity}</span>
+              <span class="text-slate-400">#${j.num}/120</span>
             </div>
           </div>
         </div>
       `;
     }
 
-    function tiltCard(e, el) {
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const rx = ((y / rect.height) - 0.5) * -14;
-      const ry = ((x / rect.width) - 0.5) * 14;
-      el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
-      el.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
-      el.style.setProperty('--my', `${(y / rect.height) * 100}%`);
-    }
-
-    function resetTilt(el) {
-      el.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-    }
-
-    /* =========================================================================
-       6. SAVE SYSTEM (3 Persistent Slots via localStorage)
-    ========================================================================= */
-    const STORAGE_KEY = 'jorgemon_tcg_series1_saves_v1';
-
-    function loadAllSaves() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return [null, null, null];
-    }
-
-    function persistAllSaves(saves) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saves)); } catch (e) {}
-    }
-
-    function createNewSave(name) {
-      return {
-        name: name.trim() || 'Trainer',
-        money: 200,
-        packs: { base: 0, evolution: 0, guaranteed: 0, shiny: 0 },
-        collection: {}, // { [jorgemonId]: count }
-        tutorialDone: false,
-        wins: 0,
-        updatedAt: new Date().toLocaleDateString()
-      };
-    }
-
-    /* =========================================================================
-       7. APP STATE
-    ========================================================================= */
-    let saves = loadAllSaves();
-    let activeSlot = null;
-    let state = {
-      screen: 'saves', // saves | name | cutscene | tut_pack | tut_battle | mode | hub
-      tab: 'packs',    // packs | jorgedex | battle | sell
-      filterType: 'All',
-      filterOwned: 'All',
-      openingPack: null, // { type, cards: [], revealed: [] }
-      battle: null,
-      selectedCardId: null,
-    };
-
-    function currentSave() { return saves[activeSlot]; }
-    function saveGame() {
-      if (activeSlot === null || !saves[activeSlot]) return;
-      saves[activeSlot].updatedAt = new Date().toLocaleDateString();
-      persistAllSaves(saves);
-    }
-
-    function ownedUniqueCount(s = currentSave()) {
-      if (!s) return 0;
-      return Object.values(s.collection).filter(c => c > 0).length;
-    }
-
-    function addCardToSave(jId) {
+    function openCardInspector(id) {
       const s = currentSave();
-      s.collection[jId] = (s.collection[jId] || 0) + 1;
-      saveGame();
+      const j = JORGEDEX[id - 1];
+      if (!j) return;
+      const count = s?.collection[id] || 0;
+      const r = RARITY_MAP[j.rarity] || RARITIES[0];
+      const modal = document.getElementById('modal-root');
+      modal.innerHTML = `
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50" onclick="if(event.target===this) closeModal()">
+          <div class="glass rounded-3xl p-6 max-w-2xl w-full border border-white/20 flex flex-col md:flex-row gap-6 items-center">
+            ${renderCardHTML(j, { size: 'large', unowned: count === 0, count })}
+            <div class="flex-1 space-y-4 text-left w-full">
+              <div>
+                <div class="text-xs font-black tracking-widest uppercase" style="color:${r.color}">${j.rarity} • #${j.num}/120</div>
+                <h3 class="font-display text-3xl font-black text-white">${count > 0 ? j.name : 'Undiscovered Jorgemon'}</h3>
+                <div class="text-xs text-slate-400 mt-1">Type: ${TYPES[j.type].icon} ${j.type} • Weakness: ${TYPES[j.weakness].icon} ${j.weakness}</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-widest text-amber-300 mb-2">Evolution Chain</div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${(j.familyIds || [j.id]).map((fid, idx) => {
+                    const fm = JORGEDEX[fid - 1];
+                    const owned = (s?.collection[fid] || 0) > 0;
+                    return `${idx > 0 ? '<span class="text-amber-400 font-black">→</span>' : ''}
+                      <button onclick="openCardInspector(${fid})" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold ${fid===j.id?'border-amber-400 bg-amber-400/20 text-white':'border-white/15 bg-slate-900/70 text-slate-300'}">
+                        ${owned ? fm.name : '???'} <span class="text-[9px] text-slate-400">(${fm.stage})</span>
+                      </button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <button onclick="closeModal()" class="btn-gold w-full py-2.5 rounded-xl text-xs">Close Inspector</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
+    function closeModal() { const m = document.getElementById('modal-root'); if (m) m.innerHTML = ''; }
 
-    /* =========================================================================
-       8. PACK OPENING LOGIC
-    ========================================================================= */
-    function rollRarityForPack(packId, isLastCard = false) {
-      const r = Math.random() * 100;
-
-      // Shiny Pack: Legendary Shiny+ only, but Universal & Mythic Shiny are super rare
+    function rollRarityForPack(packId, slotIdx) {
+      const roll = Math.random() * 100;
       if (packId === 'shiny') {
-        if (r < 48)    return 'Legendary Shiny'; // 48%
-        if (r < 78)    return 'Shiny';           // 30%
-        if (r < 91)    return 'Ultra Rare';      // 13%
-        if (r < 97.5)  return 'Mythic';          // 6.5%
-        if (r < 99.6)  return 'Mythic Shiny';    // 2.1%
-        return 'Universal';                      // 0.4%
+        if (roll < 0.4)  return 'Universal';
+        if (roll < 2.5)  return 'Mythic Shiny';
+        if (roll < 9.0)  return 'Mythic';
+        if (roll < 22.0) return 'Ultra Rare';
+        if (roll < 52.0) return 'Shiny';
+        return 'Legendary Shiny';
       }
-
-      // Guaranteed Pack: last slot is always Legendary+
-      if (packId === 'guaranteed' && isLastCard) {
-        if (r < 62)    return 'Legendary';       // 62%
-        if (r < 82)    return 'Legendary Shiny'; // 20%
-        if (r < 91.5)  return 'Shiny';           // 9.5%
-        if (r < 96.5)  return 'Ultra Rare';      // 5.0%
-        if (r < 98.9)  return 'Mythic';          // 2.4%
-        if (r < 99.85) return 'Mythic Shiny';    // 0.95%
-        return 'Universal';                      // 0.15%
+      if (packId === 'guaranteed' && slotIdx === 4) {
+        if (roll < 0.15) return 'Universal';
+        if (roll < 1.10) return 'Mythic Shiny';
+        if (roll < 4.0)  return 'Mythic';
+        if (roll < 10.0) return 'Ultra Rare';
+        if (roll < 22.0) return 'Shiny';
+        if (roll < 38.0) return 'Legendary Shiny';
+        return 'Legendary';
       }
-
-      // Base & Evolution standard rarity curve (much tougher for true endgame chase)
-      if (r < 54)     return 'Common';           // 54%
-      if (r < 80)     return 'Rare';             // 26%
-      if (r < 92)     return 'Epic';             // 12%
-      if (r < 96.5)   return 'Legendary';        // 4.5%
-      if (r < 98.2)   return 'Legendary Shiny';  // 1.7%
-      if (r < 99.1)   return 'Shiny';            // 0.9%
-      if (r < 99.65)  return 'Ultra Rare';       // 0.55%
-      if (r < 99.9)   return 'Mythic';           // 0.25%
-      if (r < 99.985) return 'Mythic Shiny';     // 0.085%
-      return 'Universal';                        // 0.015% (~1 in 6,667 cards!)
+      if (roll < 0.015) return 'Universal';
+      if (roll < 0.10)  return 'Mythic Shiny';
+      if (roll < 0.35)  return 'Mythic';
+      if (roll < 1.0)   return 'Ultra Rare';
+      if (roll < 2.2)   return 'Shiny';
+      if (roll < 4.2)   return 'Legendary Shiny';
+      if (roll < 8.5)   return 'Legendary';
+      if (roll < 21.0)  return 'Epic';
+      if (roll < 48.0)  return 'Rare';
+      return 'Common';
     }
 
     function generatePackCards(packId) {
       const cards = [];
       for (let i = 0; i < 5; i++) {
-        const rarity = rollRarityForPack(packId, i === 4);
-        let pool = JORGEDEX;
-        if (packId === 'evolution') {
-          pool = JORGEDEX.filter(j => j.stageIdx >= (Math.random() < 0.78 ? 1 : 0));
+        const rarityId = rollRarityForPack(packId, i);
+        let pool = JORGEDEX.filter(j => j.rarity === rarityId);
+        if (packId === 'evolution' && Math.random() < 0.72) {
+          const evoPool = JORGEDEX.filter(j => j.stageIdx >= 1);
+          if (evoPool.length) pool = evoPool;
         }
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        cards.push({ ...pick, rarity });
+        if (!pool.length) pool = JORGEDEX;
+        cards.push(pool[Math.floor(Math.random() * pool.length)]);
       }
       return cards;
     }
 
     /* =========================================================================
-       9. RENDERING ENGINE
+       7. APP STATE & SCREENS
     ========================================================================= */
-    const app = document.getElementById('app');
+    const state = {
+      screen: 'intro',
+      tab: 'packs',
+      openingPack: null,
+      dexFilter: 'ALL',
+      battle: null,
+      loading: null
+    };
 
-    function render() {
-      if (state.screen === 'saves') return renderSavesScreen();
-      if (state.screen === 'name') return renderNameScreen();
-      if (state.screen === 'cutscene') return renderIntroCutscene();
-      if (state.screen === 'tut_pack') return renderTutorialPack();
-      if (state.screen === 'tut_battle') return renderBattleScreen(true);
-      if (state.screen === 'mode') return renderModeSelect();
-      if (state.screen === 'hub') return renderHub();
+    const LOADING_TIPS = [
+      'Tip: Weakness hits deal 2× damage in Trainer Battles!',
+      'Tip: Universal Jorgemon have a rainbow spinning prism shader.',
+      'Tip: Use Energy Charge in battle to power up your next attack by +50%!',
+      'Tip: Shiny Packs guarantee ALL 5 cards are Legendary Shiny or above.',
+      'Tip: Click any card in the Jorgedex to inspect its full Evolution Chain.',
+      'Tip: Completing Achievements awards bonus cash for more booster packs!',
+      'Tip: Evolution Packs boost your odds of pulling Stage 1, 2, and 3 Jorgemon.',
+      'Tip: Sell duplicate Jorgemon in the Sell Dupes tab to fund your collection.'
+    ];
+
+    function navigateWithLoading(nextScreen, label = 'Loading...', afterFn = null) {
+      const tip = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
+      state.loading = { label, tip, progress: 10 };
+      render();
+      const iv = setInterval(() => {
+        if (!state.loading) return clearInterval(iv);
+        state.loading.progress = Math.min(100, state.loading.progress + 30);
+        const bar = document.getElementById('load-bar');
+        if (bar) bar.style.width = `${state.loading.progress}%`;
+      }, 150);
+      setTimeout(() => {
+        clearInterval(iv);
+        state.loading = null;
+        if (nextScreen) state.screen = nextScreen;
+        if (afterFn) afterFn();
+        render();
+      }, 650);
     }
 
-    /* --- SCREEN 1: 3 SAVE FILES --- */
-    function renderSavesScreen() {
-      app.innerHTML = `
-        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
-          <div class="text-center mb-10">
-            <div class="inline-block px-4 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-[0.25em] mb-3">
-              SERIES 1 • 120 JORGEMON
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+      if (state.loading) {
+        app.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
+            <div class="text-6xl animate-bounce">🃏</div>
+            <div class="font-display text-3xl font-black title-shimmer">${state.loading.label}</div>
+            <div class="w-full max-w-md h-3.5 bg-slate-900 rounded-full overflow-hidden border border-white/15 shadow-inner">
+              <div id="load-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-200 to-orange-500 transition-all duration-150" style="width:${state.loading.progress}%"></div>
             </div>
-            <h1 class="font-display text-5xl md:text-7xl font-black tracking-tight bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-500 bg-clip-text text-transparent drop-shadow-2xl">
-              JORGEMON TCG
-            </h1>
-            <p class="text-slate-400 text-sm mt-2">Pronounced <span class="text-cyan-300 font-semibold">"Georgemon TCG"</span> • Choose a Save File</p>
+            <div class="glass px-5 py-3 rounded-2xl border border-amber-400/30 text-xs text-amber-200 max-w-md">
+              ${state.loading.tip}
+            </div>
           </div>
+        `;
+        return;
+      }
+      if (state.screen === 'intro') return renderOpeningIntro(app);
+      if (state.screen === 'saves') return renderSaveSelect(app);
+      if (state.screen === 'name') return renderNameSelect(app);
+      if (state.screen === 'cutscene') return renderCutscene(app);
+      if (state.screen === 'tut_pack') return renderPackOpening(app, true);
+      if (state.screen === 'tut_battle') return renderBattleScreen(app, true);
+      if (state.screen === 'mode') return renderModeSelect(app);
+      if (state.screen === 'hub') return renderHub(app);
+    }
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
-            ${[0, 1, 2].map(idx => {
-              const s = saves[idx];
+    function renderOpeningIntro(app) {
+      app.innerHTML = `
+        <div class="cinema-bar top-0"></div>
+        <div class="cinema-bar bottom-0"></div>
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-7 relative overflow-hidden">
+          <div class="text-xs font-black tracking-[0.45em] text-cyan-300 uppercase animate-pulse">Series 1 • World Premiere</div>
+          <h1 class="font-display text-6xl md:text-8xl font-black title-shimmer leading-none">
+            JORGEMON<br/>TCG
+          </h1>
+          <div class="flex justify-center items-center gap-4 md:gap-8 py-2">
+            <div class="w-28 md:w-36 pack-float" style="animation-delay:0.2s">${renderCardHTML(JORGEDEX[2], { size: 'small' })}</div>
+            <div class="w-32 md:w-44 pack-float -mt-6">${renderCardHTML(JORGEDEX[119], { size: 'small' })}</div>
+            <div class="w-28 md:w-36 pack-float" style="animation-delay:0.5s">${renderCardHTML(JORGEDEX[11], { size: 'small' })}</div>
+          </div>
+          <p class="text-slate-300 text-sm md:text-base max-w-xl">
+            Collect <strong class="text-amber-300">120 Jorgemon</strong> across 8 elemental types, rip holographic booster packs, unlock 30 achievements, and conquer the Battle Arena.
+          </p>
+          <button onclick="Sound.rare(); navigateWithLoading('saves', 'Entering Jorgemon TCG...');" class="btn-gold px-12 py-4 rounded-2xl text-lg tracking-wide">
+            ▶ PRESS START
+          </button>
+        </div>
+      `;
+    }
+
+    function renderSaveSelect(app) {
+      app.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen gap-7">
+          <div class="text-center space-y-1">
+            <div class="text-xs font-black tracking-[0.3em] text-amber-400 uppercase">Select Save File</div>
+            <h2 class="font-display text-4xl md:text-5xl font-black title-shimmer">Choose Your Slot</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 w-full max-w-5xl">
+            ${[0, 1, 2].map(slot => {
+              const s = saves[slot];
               if (!s) {
                 return `
-                  <button onclick="selectSaveSlot(${idx})" class="glass rounded-2xl p-8 border-dashed border-2 border-slate-600/80 hover:border-amber-400 transition-all group flex flex-col items-center justify-center min-h-[220px]">
-                    <div class="w-16 h-16 rounded-full bg-slate-800 group-hover:bg-amber-500/20 flex items-center justify-center text-3xl mb-4 transition">＋</div>
-                    <div class="font-display text-xl font-bold text-slate-300 group-hover:text-amber-300">Save File ${idx + 1}</div>
-                    <div class="text-xs text-slate-500 mt-1">Empty Slot • Click to Start</div>
-                  </button>
+                  <div class="glass rounded-3xl p-6 border-2 border-dashed border-white/20 hover:border-amber-400/70 transition flex flex-col items-center justify-center text-center gap-4 min-h-[230px]">
+                    <div class="text-5xl">✨</div>
+                    <div class="font-display text-2xl font-bold text-slate-200">Save File ${slot + 1}</div>
+                    <p class="text-xs text-slate-400">Empty slot • Start a new Series 1 journey</p>
+                    <button onclick="Sound.click(); activeSlot=${slot}; state.screen='name'; render();" class="btn-gold px-6 py-2.5 rounded-xl text-xs">
+                      New Game
+                    </button>
+                  </div>
                 `;
               }
               return `
-                <div class="glass rounded-2xl p-6 border border-white/15 hover:border-cyan-400/70 transition-all flex flex-col justify-between min-h-[220px] relative">
-                  <button onclick="event.stopPropagation(); deleteSave(${idx})" title="Delete Save" class="absolute top-3 right-3 text-slate-500 hover:text-rose-400 text-xs font-bold px-2 py-1 rounded bg-black/30">✕</button>
-                  <div onclick="selectSaveSlot(${idx})" class="cursor-pointer flex-1 flex flex-col justify-between">
-                    <div>
-                      <div class="text-xs text-cyan-400 font-bold tracking-widest uppercase">Save File ${idx + 1}</div>
-                      <div class="font-display text-2xl font-black text-white mt-1">${s.name}</div>
+                <div class="glass rounded-3xl p-6 border-2 border-amber-400/50 hover:border-amber-300 transition flex flex-col justify-between gap-4 min-h-[230px]">
+                  <div>
+                    <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                      <span class="font-black uppercase tracking-wider text-amber-300">Slot ${slot + 1}</span>
+                      <span>${s.updatedAt || ''}</span>
                     </div>
-                    <div class="space-y-2 mt-5 text-sm">
-                      <div class="flex justify-between"><span class="text-slate-400">Jorgedex</span><span class="font-bold text-amber-300">${ownedUniqueCount(s)} / 120</span></div>
-                      <div class="flex justify-between"><span class="text-slate-400">Balance</span><span class="font-bold text-emerald-400">$${s.money.toLocaleString()}</span></div>
-                      <div class="flex justify-between"><span class="text-slate-400">Status</span><span class="text-xs text-slate-300">${s.tutorialDone ? 'TCG Ready' : 'In Tutorial'}</span></div>
+                    <div class="font-display text-2xl font-black text-white">${s.name}</div>
+                    <div class="grid grid-cols-2 gap-2 mt-4 text-xs">
+                      <div class="bg-slate-900/75 rounded-xl p-2.5 border border-white/10">
+                        <div class="text-slate-400 text-[10px]">Cash</div>
+                        <div class="font-black text-emerald-400">$${s.money.toLocaleString()}</div>
+                      </div>
+                      <div class="bg-slate-900/75 rounded-xl p-2.5 border border-white/10">
+                        <div class="text-slate-400 text-[10px]">Jorgedex</div>
+                        <div class="font-black text-amber-300">${ownedUniqueCount(s)}/120</div>
+                      </div>
+                      <div class="bg-slate-900/75 rounded-xl p-2.5 border border-white/10">
+                        <div class="text-slate-400 text-[10px]">Packs</div>
+                        <div class="font-black text-cyan-300">${s.packsOpened || 0}</div>
+                      </div>
+                      <div class="bg-slate-900/75 rounded-xl p-2.5 border border-white/10">
+                        <div class="text-slate-400 text-[10px]">Wins</div>
+                        <div class="font-black text-purple-300">${s.wins || 0}</div>
+                      </div>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-white/10 text-center text-xs font-bold text-cyan-300">CONTINUE ▶</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick="Sound.click(); activeSlot=${slot}; navigateWithLoading('${s.tutorialDone ? 'mode' : 'cutscene'}', 'Loading ${s.name}...');" class="btn-gold flex-1 py-2.5 rounded-xl text-xs">
+                      Play
+                    </button>
+                    <button onclick="deleteSave(${slot})" class="px-3.5 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-500/30">
+                      Wipe
+                    </button>
                   </div>
                 </div>
               `;
             }).join('')}
           </div>
+          <button onclick="state.screen='intro'; render();" class="text-xs text-slate-400 hover:text-white">← Back to Title</button>
         </div>
       `;
     }
 
-    function selectSaveSlot(idx) {
+    function deleteSave(slot) {
       Sound.click();
-      activeSlot = idx;
-      if (!saves[idx]) {
-        state.screen = 'name';
-      } else if (!saves[idx].tutorialDone) {
-        state.screen = 'cutscene';
-      } else {
-        state.screen = 'mode';
-      }
-      render();
-    }
-
-    function deleteSave(idx) {
-      Sound.click();
-      saves[idx] = null;
+      saves[slot] = null;
       persistAllSaves(saves);
-      showToast(`Save File ${idx + 1} cleared.`);
+      showToast(`Cleared Save File ${slot + 1}`, '#f87171');
       render();
     }
 
-    /* --- SCREEN 2: NAME SELECTION --- */
-    function renderNameScreen() {
+    function renderNameSelect(app) {
       app.innerHTML = `
         <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
-          <div class="glass rounded-3xl p-8 md:p-10 w-full max-w-md border border-white/15 shadow-2xl">
-            <div class="text-xs text-amber-300 font-bold tracking-[0.2em] uppercase mb-2">Save File ${activeSlot + 1}</div>
-            <h2 class="font-display text-3xl font-black text-white mb-2">Welcome, Trainer!</h2>
-            <p class="text-slate-400 text-sm mb-6">Enter your name to begin your Jorgemon TCG: Series 1 journey.</p>
-            <input id="trainer-name-input" type="text" maxlength="16" placeholder="e.g. George"
-              class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-600 focus:border-amber-400 outline-none text-white font-bold text-lg mb-6" />
+          <div class="glass rounded-3xl p-8 w-full max-w-md border border-white/20 text-center space-y-5">
+            <div class="text-6xl">🧑‍🚀</div>
+            <h2 class="font-display text-3xl font-black text-white">Enter Your Name</h2>
+            <input id="trainer-name-input" type="text" maxlength="18" placeholder="Your Trainer Name..."
+              class="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-600 focus:border-amber-400 outline-none text-center font-bold text-white text-lg" />
             <div class="flex gap-3">
-              <button onclick="state.screen='saves'; render();" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Back</button>
-              <button onclick="confirmTrainerName()" class="btn-gold flex-1 py-3 rounded-xl text-base">Start Adventure →</button>
+              <button onclick="state.screen='saves'; render();" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Back</button>
+              <button onclick="confirmTrainerName()" class="btn-gold flex-1 py-3 rounded-xl text-sm">Continue →</button>
             </div>
           </div>
         </div>
       `;
-      setTimeout(() => document.getElementById('trainer-name-input')?.focus(), 50);
     }
 
     function confirmTrainerName() {
-      const inp = document.getElementById('trainer-name-input');
-      const name = (inp?.value || '').trim();
-      if (!name) return showToast('Please enter a trainer name!', 'border-rose-400 text-rose-200');
-      Sound.shiny();
+      const input = document.getElementById('trainer-name-input');
+      const name = (input ? input.value : '').trim() || 'Trainer';
       saves[activeSlot] = createNewSave(name);
       saveGame();
+      Sound.click();
       state.screen = 'cutscene';
       render();
     }
 
-    /* --- SCREEN 3: ANIMATED INTRO CUTSCENE --- */
-    function renderIntroCutscene() {
+    function renderCutscene(app) {
       const s = currentSave();
       app.innerHTML = `
         <div class="cinema-bar top-0"></div>
         <div class="cinema-bar bottom-0"></div>
-        <div class="fixed inset-0 flex flex-col items-center justify-center bg-black/95 z-[80] p-6 text-center">
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.22),transparent_65%)]"></div>
-          <div class="relative z-10 max-w-2xl space-y-6">
-            <div class="text-xs font-bold tracking-[0.4em] text-amber-300 uppercase">A New Era Begins</div>
-            <h1 class="font-display text-4xl md:text-6xl font-black text-white leading-tight">
-              Welcome, <span class="text-amber-400">${s.name}</span>!
-            </h1>
-            <p class="text-slate-300 text-base md:text-lg leading-relaxed">
-              120 legendary Jorgemon across 8 elemental types await discovery.
-              Open holographic booster packs, complete your Jorgedex, and battle rival AI Trainers for glory!
-            </p>
-            <div class="flex justify-center gap-4 pt-2">
-              <button onclick="startTutorialPack()" class="btn-gold px-8 py-3.5 rounded-xl text-base">Begin Tutorial ▶</button>
-              <button onclick="startTutorialPack()" class="px-5 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-sm font-bold">Skip</button>
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center">
+          <div class="max-w-2xl space-y-6">
+            <div class="text-xs font-black tracking-[0.35em] text-cyan-300 uppercase">Cinematic Prologue</div>
+            <h2 class="font-display text-4xl md:text-6xl font-black bg-gradient-to-r from-white via-amber-200 to-amber-400 bg-clip-text text-transparent">
+              Welcome, ${s.name}!
+            </h2>
+            <div class="flex justify-center gap-4 py-2">
+              <div class="w-28">${renderCardHTML(JORGEDEX[2], { size: 'small' })}</div>
+              <div class="w-28 -mt-4">${renderCardHTML(JORGEDEX[119], { size: 'small' })}</div>
+              <div class="w-28">${renderCardHTML(JORGEDEX[5], { size: 'small' })}</div>
             </div>
+            <p class="text-slate-200 text-base leading-relaxed">
+              120 unique Jorgemon across 8 elemental types await in <strong>Series 1</strong>.
+              Rip open your starter pack and win a quick tutorial battle to unlock <strong>5 Free Base Packs</strong>!
+            </p>
+            <button onclick="startTutorialPack()" class="btn-gold px-10 py-4 rounded-2xl text-base">
+              Start Tutorial Pack →
+            </button>
           </div>
         </div>
       `;
@@ -1178,445 +1022,195 @@
 
     function startTutorialPack() {
       Sound.click();
-      // Tutorial pack gives a guaranteed great starter pull
-      const starter = [
-        { ...JORGEDEX[0], rarity: 'Common' },
-        { ...JORGEDEX[15], rarity: 'Rare' },
-        { ...JORGEDEX[30], rarity: 'Epic' },
-        { ...JORGEDEX[1], rarity: 'Legendary' },
-        { ...JORGEDEX[2], rarity: 'Legendary Shiny' },
-      ];
-      state.openingPack = { type: 'base', cards: starter, revealed: [false,false,false,false,false], ripped: false, isTutorial: true };
+      state.openingPack = {
+        type: 'base',
+        cards: [JORGEDEX[0], JORGEDEX[3], JORGEDEX[6], JORGEDEX[9], JORGEDEX[2]],
+        revealed: [false, false, false, false, false],
+        ripped: false,
+        isTutorial: true
+      };
       state.screen = 'tut_pack';
       render();
     }
 
-    /* --- SCREEN 4: TUTORIAL PACK OPENING --- */
-    function renderTutorialPack() {
-      app.innerHTML = `
-        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
-          <div class="mb-4 text-center">
-            <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-bold tracking-widest">TUTORIAL • STEP 1 OF 2</span>
-            <h2 class="font-display text-3xl font-black text-white mt-2">Open Your First Booster Pack!</h2>
-          </div>
-          ${renderPackOpeningInner()}
-        </div>
-      `;
-    }
-
-    function renderPackOpeningInner() {
+    function renderPackOpening(app, isTutorial = false) {
       const op = state.openingPack;
-      const pInfo = PACK_TYPES.find(p => p.id === op.type) || PACK_TYPES[0];
+      if (!op) { state.screen = 'hub'; return render(); }
+      const pack = PACKS.find(p => p.id === op.type) || PACKS[0];
+      const allRevealed = op.revealed.every(Boolean);
+
       if (!op.ripped) {
-        return `
-          <div class="flex flex-col items-center">
-            <div id="pack-wrapper" onclick="ripOpenPack()" class="pack-float cursor-pointer w-64 h-96 rounded-3xl p-1 shadow-2xl border-2 border-white/30 relative overflow-hidden" style="background:${pInfo.grad};">
-              <div class="holo-sheen"></div>
-              <div class="h-full w-full rounded-[20px] border border-white/25 flex flex-col items-center justify-between p-6 text-center relative z-10">
-                <div class="text-xs font-black tracking-[0.25em] text-white/90 bg-black/40 px-3 py-1 rounded-full">${pInfo.badge}</div>
-                <div>
-                  <div class="text-6xl mb-3 drop-shadow-xl">${pInfo.icon}</div>
-                  <div class="font-display text-2xl font-black text-white">${pInfo.name}</div>
-                  <div class="text-xs text-white/80 mt-1">5 Holographic Cards</div>
-                </div>
-                <div class="btn-gold px-5 py-2 rounded-full text-xs">TAP TO RIP OPEN!</div>
-              </div>
-            </div>
+        app.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
+            <div class="text-xs font-black tracking-[0.3em] text-amber-400 uppercase">${isTutorial ? 'Tutorial Pack' : pack.name}</div>
+            <button onclick="ripPack()"
+              class="pack-float w-68 h-84 px-10 py-14 rounded-3xl border-4 bg-gradient-to-br ${pack.grad} shadow-2xl flex flex-col items-center justify-center gap-4 hover:scale-105 transition"
+              style="border-color:${pack.border}">
+              <div class="text-8xl">${pack.icon}</div>
+              <div class="font-display text-2xl font-black text-amber-300">TAP TO RIP</div>
+              <div class="text-xs text-slate-200 uppercase tracking-widest">${pack.name}</div>
+            </button>
           </div>
         `;
-      }
-
-      const allRevealed = op.revealed.every(Boolean);
-      return `
-        <div class="w-full max-w-6xl">
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 justify-items-center mb-8">
-            ${op.cards.map((c, i) => {
-              if (!op.revealed[i]) {
-                return `
-                  <button onclick="revealCard(${i})" class="w-full max-w-[210px] aspect-[2.5/3.5] rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 flex flex-col items-center justify-center shadow-xl hover:scale-105 transition">
-                    <div class="text-4xl mb-2">❓</div>
-                    <div class="text-xs font-bold text-amber-300 tracking-wider">TAP TO FLIP</div>
-                  </button>
-                `;
-              }
-              return `<div class="reveal-pop w-full flex justify-center">${renderCardHTML(c, { size: 'small', onClick: `inspectCard(${c.id})` })}</div>`;
-            }).join('')}
-          </div>
-          <div class="flex justify-center gap-4">
-            ${!allRevealed ? `<button onclick="revealAllCards()" class="btn-primary px-6 py-3 rounded-xl">Reveal All ✨</button>` : ''}
-            ${allRevealed ? (op.isTutorial
-              ? `<button onclick="startTutorialBattle()" class="btn-gold px-8 py-3.5 rounded-xl text-base">Next: First Battle →</button>`
-              : `<button onclick="finishPackOpening()" class="btn-gold px-8 py-3.5 rounded-xl text-base">Awesome! Back to Packs</button>`) : ''}
-          </div>
-        </div>
-      `;
-    }
-
-    function ripOpenPack() {
-      const el = document.getElementById('pack-wrapper');
-      Sound.rip();
-      if (el) el.classList.add('rip-animate');
-      FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047','#38bdf8','#f472b6','#fff'], 45, 11);
-      setTimeout(() => {
-        state.openingPack.ripped = true;
-        render();
-      }, 600);
-    }
-
-    function revealCard(i) {
-      const op = state.openingPack;
-      if (op.revealed[i]) return;
-      op.revealed[i] = true;
-      const c = op.cards[i];
-      addCardToSave(c.id);
-      const r = RARITY_MAP[c.rarity];
-      if (r.rank >= 3) {
-        Sound.shiny();
-        screenShake();
-        FX.burst(window.innerWidth / 2, window.innerHeight / 2, [r.color, '#fde047', '#fff'], 55, 12);
-        showToast(`✨ ${c.rarity.toUpperCase()} PULL: ${c.name}!`);
-      } else {
-        Sound.flip();
-      }
-      render();
-    }
-
-    function revealAllCards() {
-      const op = state.openingPack;
-      op.cards.forEach((c, i) => {
-        if (!op.revealed[i]) {
-          op.revealed[i] = true;
-          addCardToSave(c.id);
-        }
-      });
-      Sound.shiny();
-      FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047','#38bdf8','#f472b6'], 50, 11);
-      render();
-    }
-
-    function finishPackOpening() {
-      state.openingPack = null;
-      render();
-    }
-
-    /* --- TUTORIAL BATTLE & MAIN BATTLE ENGINE --- */
-    function startTutorialBattle() {
-      Sound.click();
-      const playerCard = JORGEDEX[2]; // Infernox EX from tutorial pack
-      const enemyCard = JORGEDEX[15]; // Bubblefin
-      state.battle = {
-        isTutorial: true,
-        trainer: { name: 'Rival Guide', avatar: '🧑‍🎓', reward: 100 },
-        player: { card: playerCard, hp: playerCard.hp, maxHp: playerCard.hp, status: null },
-        enemy: { card: enemyCard, hp: enemyCard.hp, maxHp: enemyCard.hp, status: null },
-        turn: 'player',
-        log: `Tutorial Battle started! Use ${playerCard.name}'s moves to defeat ${enemyCard.name}!`,
-        finished: false,
-        winner: null
-      };
-      state.screen = 'tut_battle';
-      render();
-    }
-
-    function startTrainerBattle(trainerId) {
-      const s = currentSave();
-      const ownedIds = Object.keys(s.collection).map(Number).filter(id => s.collection[id] > 0);
-      if (!ownedIds.length) return showToast('Open a pack first to get Jorgemon!');
-      // Auto-select strongest owned Jorgemon if none selected
-      const chosenId = state.selectedCardId && s.collection[state.selectedCardId] > 0
-        ? state.selectedCardId
-        : ownedIds.sort((a, b) => JORGEDEX[b - 1].hp - JORGEDEX[a - 1].hp)[0];
-      const playerCard = JORGEDEX[chosenId - 1];
-      const trainer = AI_TRAINERS.find(t => t.id === trainerId);
-      const enemyCard = JORGEDEX[trainer.cardIdx];
-
-      Sound.click();
-      state.battle = {
-        isTutorial: false,
-        trainer,
-        player: { card: playerCard, hp: playerCard.hp, maxHp: playerCard.hp, status: null },
-        enemy: { card: enemyCard, hp: enemyCard.hp, maxHp: enemyCard.hp, status: null },
-        turn: 'player',
-        log: `${trainer.name} sent out ${enemyCard.name}! Choose your move!`,
-        finished: false,
-        winner: null
-      };
-      render();
-    }
-
-    function spawnFloatingDamage(targetId, text, color = '#fde047') {
-      const el = document.getElementById(targetId);
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const span = document.createElement('div');
-      span.className = 'dmg-float fixed z-[140] font-display text-4xl font-black pointer-events-none drop-shadow-2xl';
-      span.style.left = `${rect.left + rect.width / 2}px`;
-      span.style.top = `${rect.top + rect.height / 3}px`;
-      span.style.color = color;
-      span.textContent = text;
-      document.body.appendChild(span);
-      FX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, [color, '#fff'], 28, 9);
-      setTimeout(() => span.remove(), 1100);
-    }
-
-    function executeMove(moveIdx) {
-      const b = state.battle;
-      if (!b || b.finished || b.turn !== 'player') return;
-      const move = b.player.card.moves[moveIdx];
-      let dmg = move.dmg;
-      let note = '';
-      if (b.enemy.card.weakness === b.player.card.type) { dmg *= 2; note = ' SUPER EFFECTIVE (×2)!'; Sound.superHit(); }
-      else if (b.enemy.card.resistance === b.player.card.type) { dmg = Math.max(10, dmg - 30); note = ' Resisted (-30).'; Sound.hit(); }
-      else { Sound.hit(); }
-
-      b.enemy.hp = Math.max(0, b.enemy.hp - dmg);
-      b.turn = 'busy';
-      b.log = `${b.player.card.name} used ${move.name} for ${dmg} DMG!${note}`;
-      screenShake();
-      spawnFloatingDamage('enemy-card-box', `-${dmg}`, note.includes('SUPER') ? '#fde047' : '#fb7185');
-      render();
-
-      if (b.enemy.hp <= 0) {
-        setTimeout(() => {
-          b.finished = true;
-          b.winner = 'player';
-          Sound.victory();
-          FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047','#4ade80','#38bdf8'], 65, 13);
-          const s = currentSave();
-          if (b.isTutorial) {
-            s.tutorialDone = true;
-            s.packs.base = (s.packs.base || 0) + 5;
-            s.money += 100;
-            b.log = `VICTORY! Tutorial complete! You earned 5 Base Packs and $100!`;
-          } else {
-            s.money += b.trainer.reward;
-            s.wins = (s.wins || 0) + 1;
-            b.log = `VICTORY! You defeated ${b.trainer.name} and earned $${b.trainer.reward}!`;
-          }
-          saveGame();
-          render();
-        }, 700);
         return;
       }
 
-      // Enemy counter-attack
-      setTimeout(() => {
-        const em = b.enemy.card.moves[Math.random() < 0.6 ? 0 : 1];
-        let edmg = Math.max(20, Math.floor(em.dmg * (b.isTutorial ? 0.35 : 0.72)));
-        b.player.hp = Math.max(0, b.player.hp - edmg);
-        b.log = `${b.enemy.card.name} used ${em.name} for ${edmg} DMG!`;
-        Sound.hit();
-        screenShake();
-        spawnFloatingDamage('player-card-box', `-${edmg}`, '#ef4444');
-        if (b.player.hp <= 0) {
-          b.finished = true;
-          b.winner = 'enemy';
-          b.log = `Defeated by ${b.trainer.name}! Open more packs to power up and rematch!`;
-        } else {
-          b.turn = 'player';
-        }
-        render();
-      }, 950);
-    }
-
-    function renderBattleScreen(isStandalone = false) {
-      const b = state.battle;
-      const pPct = Math.max(0, (b.player.hp / b.player.maxHp) * 100);
-      const ePct = Math.max(0, (b.enemy.hp / b.enemy.maxHp) * 100);
-
-      const content = `
-        <div class="w-full max-w-5xl mx-auto p-4 md:p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              ${isStandalone ? `<span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-bold tracking-widest">TUTORIAL • STEP 2 OF 2</span>` : ''}
-              <h2 class="font-display text-2xl md:text-3xl font-black text-white mt-1">
-                VS ${b.trainer.avatar} ${b.trainer.name}
-              </h2>
-            </div>
-            ${!isStandalone ? `<button onclick="state.battle=null; render();" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Leave Battle</button>` : ''}
+      app.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen gap-6">
+          <h2 class="font-display text-3xl font-black text-white">Tap each card to reveal!</h2>
+          <div class="flex flex-wrap justify-center gap-4 max-w-6xl">
+            ${op.cards.map((j, i) => op.revealed[i]
+              ? renderCardHTML(j, { size: 'normal', onClick: `openCardInspector(${j.id})` })
+              : `<button onclick="revealCard(${i})" class="w-[215px] h-[300px] rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-indigo-950 via-slate-900 to-amber-950 hover:scale-105 transition flex flex-col items-center justify-center gap-2 shadow-xl">
+                   <div class="text-5xl">✨</div>
+                   <div class="font-display font-bold text-amber-300 text-lg">Card ${i+1}</div>
+                   <div class="text-[11px] text-slate-300">Click to flip</div>
+                 </button>`
+            ).join('')}
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-6">
-            <!-- Player Side -->
-            <div class="glass rounded-2xl p-4 flex flex-col items-center">
-              <div class="w-full flex justify-between text-xs font-bold mb-1.5">
-                <span class="text-emerald-300">YOU • ${b.player.card.name}</span>
-                <span>${b.player.hp} / ${b.player.maxHp} HP</span>
-              </div>
-              <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-4">
-                <div class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-500" style="width:${pPct}%"></div>
-              </div>
-              <div id="player-card-box" class="w-full flex justify-center">${renderCardHTML(b.player.card, { size: 'normal' })}</div>
-            </div>
-
-            <!-- Enemy Side -->
-            <div class="glass rounded-2xl p-4 flex flex-col items-center">
-              <div class="w-full flex justify-between text-xs font-bold mb-1.5">
-                <span class="text-rose-300">${b.trainer.name.toUpperCase()} • ${b.enemy.card.name}</span>
-                <span>${b.enemy.hp} / ${b.enemy.maxHp} HP</span>
-              </div>
-              <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-4">
-                <div class="h-full bg-gradient-to-r from-rose-600 to-amber-400 transition-all duration-500" style="width:${ePct}%"></div>
-              </div>
-              <div id="enemy-card-box" class="w-full flex justify-center">${renderCardHTML(b.enemy.card, { size: 'normal' })}</div>
-            </div>
-          </div>
-
-          <!-- Battle Log & Move Controls -->
-          <div class="glass rounded-2xl p-5 border border-white/15">
-            <div class="text-sm md:text-base font-bold text-amber-200 mb-4 text-center">${b.log}</div>
-            ${b.finished ? `
-              <div class="flex justify-center">
-                ${b.isTutorial
-                  ? `<button onclick="state.battle=null; state.screen='mode'; render();" class="btn-gold px-8 py-3.5 rounded-xl text-base">Claim 5 Base Packs & Continue →</button>`
-                  : `<button onclick="state.battle=null; render();" class="btn-gold px-8 py-3 rounded-xl">Back to Battle Arena</button>`
-                }
-              </div>
-            ` : `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${b.player.card.moves.map((m, i) => `
-                  <button onclick="executeMove(${i})" ${b.turn !== 'player' ? 'disabled' : ''}
-                    class="p-4 rounded-xl border border-amber-400/50 bg-gradient-to-r from-slate-800 to-slate-900 hover:from-amber-500/20 hover:to-orange-500/20 transition flex items-center justify-between disabled:opacity-50">
-                    <span class="font-display font-bold text-white text-base">${TYPES[b.player.card.type].icon} ${m.name}</span>
-                    <span class="font-display font-black text-amber-300 text-lg">${m.dmg} DMG</span>
-                  </button>
-                `).join('')}
-              </div>
-            `}
+          <div class="flex gap-3">
+            ${!allRevealed ? `<button onclick="revealAllCards()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm border border-white/15">Reveal All</button>` : ''}
+            ${allRevealed ? `<button onclick="finishPackOpening()" class="btn-gold px-8 py-3 rounded-xl text-sm">${isTutorial ? 'Start Tutorial Battle →' : 'Done'}</button>` : ''}
           </div>
         </div>
       `;
-
-      if (isStandalone) app.innerHTML = `<div class="min-h-screen flex items-center justify-center">${content}</div>`;
-      return content;
     }
 
-    /* --- SCREEN 5: MODE SELECT (TCG vs STORY COMING SOON) --- */
-    function renderModeSelect() {
+    function ripPack() {
+      Sound.rare();
+      FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fbbf24', 40);
+      state.openingPack.ripped = true;
+      render();
+    }
+    function revealCard(i) {
+      const op = state.openingPack;
+      if (!op || op.revealed[i]) return;
+      op.revealed[i] = true;
+      const card = op.cards[i];
+      const s = currentSave();
+      s.collection[card.id] = (s.collection[card.id] || 0) + 1;
+      if ((RARITY_MAP[card.rarity]?.rank || 0) >= 3) {
+        Sound.rare();
+        FX.burst(window.innerWidth / 2, window.innerHeight / 2, RARITY_MAP[card.rarity].color, 45);
+      } else {
+        Sound.flip();
+      }
+      saveGame();
+      checkAchievements();
+      render();
+    }
+    function revealAllCards() {
+      const op = state.openingPack;
+      if (!op) return;
+      op.cards.forEach((c, i) => {
+        if (!op.revealed[i]) {
+          op.revealed[i] = true;
+          const s = currentSave();
+          s.collection[c.id] = (s.collection[c.id] || 0) + 1;
+        }
+      });
+      Sound.rare();
+      FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 55);
+      saveGame();
+      checkAchievements();
+      render();
+    }
+    function finishPackOpening() {
+      const isTut = state.openingPack?.isTutorial;
+      const s = currentSave();
+      s.packsOpened = (s.packsOpened || 0) + 1;
+      state.openingPack = null;
+      saveGame();
+      checkAchievements();
+      if (isTut) startBattle(JORGEDEX[0], JORGEDEX[3], 50, true, 'Tutorial Rival');
+      else { state.screen = 'hub'; render(); }
+    }
+
+    function renderModeSelect(app) {
       const s = currentSave();
       app.innerHTML = `
-        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
-          <div class="text-center mb-10">
-            <div class="text-xs font-bold tracking-[0.25em] text-cyan-300 uppercase mb-2">Welcome back, ${s.name}</div>
-            <h1 class="font-display text-5xl md:text-6xl font-black bg-gradient-to-r from-amber-200 via-yellow-400 to-orange-500 bg-clip-text text-transparent">
-              JORGEMON TCG: SERIES 1
-            </h1>
-            <p class="text-slate-400 text-sm mt-2">Jorgedex: <strong class="text-amber-300">${ownedUniqueCount()}/120</strong> • Cash: <strong class="text-emerald-400">$${s.money.toLocaleString()}</strong></p>
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen gap-8">
+          <div class="text-center">
+            <div class="text-xs font-bold tracking-[0.3em] text-amber-400 uppercase mb-2">Welcome back, ${s.name}</div>
+            <h1 class="font-display text-5xl md:text-6xl font-black bg-gradient-to-r from-amber-200 via-yellow-400 to-orange-500 bg-clip-text text-transparent">JORGEMON TCG: Series 1</h1>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
             <button onclick="Sound.click(); state.screen='hub'; state.tab='packs'; render();"
-              class="glass rounded-3xl p-8 text-left border-2 border-amber-400/60 hover:border-amber-300 hover:scale-[1.02] transition shadow-2xl relative overflow-hidden">
-              <div class="holo-sheen"></div>
-              <div class="relative z-10">
-                <div class="text-5xl mb-4">🃏</div>
-                <div class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black tracking-widest mb-2">PLAYABLE NOW</div>
-                <h2 class="font-display text-3xl font-black text-white">TCG Mode</h2>
-                <p class="text-slate-300 text-sm mt-2">Open Base, Evolution, Guaranteed & Shiny Packs, complete your Jorgedex, sell duplicates, and battle AI Trainers!</p>
-              </div>
+              class="glass rounded-3xl p-8 border-2 border-amber-400 hover:scale-[1.03] transition text-left space-y-3">
+              <div class="text-6xl">🃏</div>
+              <div class="font-display text-3xl font-black text-amber-300">TCG Mode</div>
+              <p class="text-slate-200 text-sm">Open Base, Evolution, Guaranteed, and Shiny packs, collect all 120 Jorgemon, earn 30 achievements, and battle AI trainers.</p>
             </button>
-
-            <div class="glass rounded-3xl p-8 text-left border border-white/10 opacity-65 relative overflow-hidden cursor-not-allowed">
-              <div class="text-5xl mb-4 grayscale">🗺️</div>
-              <div class="inline-block px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-black tracking-widest mb-2">COMING SOON</div>
-              <h2 class="font-display text-3xl font-black text-slate-300">Story Mode</h2>
-              <p class="text-slate-400 text-sm mt-2">Embark on a grand region-wide adventure to uncover the secret of the Universal Jorgemon.</p>
+            <div class="glass rounded-3xl p-8 border-2 border-white/10 opacity-65 text-left space-y-3 cursor-not-allowed">
+              <div class="text-6xl">🗺️</div>
+              <div class="flex items-center gap-2">
+                <div class="font-display text-3xl font-black text-slate-300">Story Mode</div>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-700 text-amber-300">COMING SOON</span>
+              </div>
+              <p class="text-slate-400 text-sm">Explore regions, defeat gym leaders, and uncover the secret of the Universal Jorgemon.</p>
             </div>
           </div>
-
-          <button onclick="state.screen='saves'; render();" class="mt-8 text-xs font-bold text-slate-400 hover:text-white underline">
-            ← Switch Save File
-          </button>
+          <button onclick="state.screen='saves'; render();" class="text-xs text-slate-400 hover:text-white">← Switch Save File</button>
         </div>
       `;
     }
 
-    /* --- SCREEN 6: TCG MODE MAIN HUB --- */
-    function renderHub() {
+    function renderHub(app) {
       const s = currentSave();
-      let bodyHTML = '';
-      if (state.openingPack) {
-        bodyHTML = `<div class="flex flex-col items-center py-6">${renderPackOpeningInner()}</div>`;
-      } else if (state.battle) {
-        bodyHTML = renderBattleScreen(false);
-      } else if (state.tab === 'packs') {
-        bodyHTML = renderPacksTab();
-      } else if (state.tab === 'jorgedex') {
-        bodyHTML = renderJorgedexTab();
-      } else if (state.tab === 'battle') {
-        bodyHTML = renderBattleTab();
-      } else if (state.tab === 'sell') {
-        bodyHTML = renderSellTab();
-      }
-
+      const tabs = [
+        { id: 'packs',  label: '📦 Packs' },
+        { id: 'dex',    label: `📖 Jorgedex (${ownedUniqueCount(s)}/120)` },
+        { id: 'battle', label: '⚔️ Battle' },
+        { id: 'sell',   label: '💰 Sell Dupes' },
+        { id: 'ach',    label: `🏆 Achievements (${(s.achievements||[]).length}/30)` }
+      ];
       app.innerHTML = `
-        <!-- Top Navigation Bar -->
-        <header class="glass sticky top-0 z-50 border-b border-white/10 px-4 py-3">
-          <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <header class="glass border-b border-white/10 sticky top-0 z-30">
+          <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <button onclick="state.screen='mode'; state.battle=null; state.openingPack=null; render();" class="font-display font-black text-xl text-amber-400 hover:text-amber-300">
-                JORGEMON
-              </button>
-              <span class="hidden sm:inline text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${s.name}</span>
-              <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black">$${s.money.toLocaleString()}</span>
-              <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black">${ownedUniqueCount()}/120</span>
+              <button onclick="state.screen='mode'; render();" class="text-slate-400 hover:text-white text-xs font-bold">← Menu</button>
+              <span class="font-display text-2xl font-black text-amber-300">JORGEMON TCG</span>
             </div>
-
-            <nav class="flex items-center gap-1.5 flex-wrap">
-              ${[
-                ['packs', '📦 Packs'],
-                ['jorgedex', '📖 Jorgedex'],
-                ['battle', '⚔️ Battle'],
-                ['sell', '💰 Sell Dupes'],
-              ].map(([id, label]) => `
-                <button onclick="Sound.click(); state.tab='${id}'; state.battle=null; state.openingPack=null; render();"
-                  class="px-3 py-2 rounded-xl text-xs font-bold transition ${state.tab === id ? 'bg-amber-400 text-slate-950' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">
-                  ${label}
-                </button>
-              `).join('')}
-              <button onclick="const m = Sound.toggleMute(); render();" class="px-3 py-2 rounded-xl bg-slate-800/80 text-xs font-bold">
-                ${Sound.isMuted() ? '🔇' : '🔊'}
+            <div class="flex items-center gap-4 text-xs font-bold">
+              <span class="text-slate-200">👤 ${s.name}</span>
+              <span class="text-emerald-400">💵 $${s.money.toLocaleString()}</span>
+              <span class="text-amber-300">📦 ${s.freeBasePacks} Free</span>
+            </div>
+          </div>
+          <div class="max-w-6xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto">
+            ${tabs.map(t => `
+              <button onclick="Sound.click(); state.tab='${t.id}'; render();"
+                class="px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${state.tab===t.id ? 'bg-amber-400 text-slate-950 shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">
+                ${t.label}
               </button>
-            </nav>
+            `).join('')}
           </div>
         </header>
-
-        <main class="max-w-7xl w-full mx-auto p-4 md:p-6 flex-1">
-          ${bodyHTML}
+        <main class="max-w-6xl w-full mx-auto p-4 md:p-6 flex-1">
+          ${state.tab === 'packs' ? renderPacksTab(s) : ''}
+          ${state.tab === 'dex' ? renderDexTab(s) : ''}
+          ${state.tab === 'battle' ? renderBattleTab(s) : ''}
+          ${state.tab === 'sell' ? renderSellTab(s) : ''}
+          ${state.tab === 'ach' ? renderAchievementsTab(s) : ''}
         </main>
       `;
     }
 
-    /* --- TAB 1: PACK SELECTION --- */
-    function renderPacksTab() {
-      const s = currentSave();
+    function renderPacksTab(s) {
       return `
-        <div class="mb-6">
-          <h2 class="font-display text-3xl font-black text-white">Booster Pack Shop</h2>
-          <p class="text-slate-400 text-sm">Select a pack to rip open. You start with 5 free Base Packs from the tutorial!</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          ${PACK_TYPES.map(p => {
-            const owned = s.packs[p.id] || 0;
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          ${PACKS.map(p => {
+            const isFree = p.id === 'base' && s.freeBasePacks > 0;
             return `
-              <div class="glass rounded-3xl p-4 flex flex-col justify-between border border-white/15 hover:border-amber-400/60 transition">
-                <div class="h-56 rounded-2xl p-4 flex flex-col items-center justify-between text-center relative overflow-hidden mb-4 border border-white/25" style="background:${p.grad};">
-                  <div class="holo-sheen"></div>
-                  <span class="relative z-10 text-[10px] font-black tracking-widest bg-black/50 px-2.5 py-0.5 rounded-full text-white">${p.badge}</span>
-                  <div class="relative z-10 text-6xl drop-shadow-xl">${p.icon}</div>
-                  <div class="relative z-10 font-display text-xl font-black text-white">${p.name}</div>
+              <div class="rounded-3xl p-6 border-2 bg-gradient-to-br ${p.grad} flex flex-col justify-between gap-5 shadow-2xl hover:scale-[1.02] transition" style="border-color:${p.border}">
+                <div>
+                  <div class="text-6xl mb-3 drop-shadow-lg">${p.icon}</div>
+                  <div class="font-display text-2xl font-black text-white">${p.name}</div>
+                  <p class="text-xs text-slate-200/90 mt-2">${p.desc}</p>
                 </div>
-                <p class="text-xs text-slate-300 mb-4 min-h-[40px]">${p.desc}</p>
-                <div class="space-y-2">
-                  ${owned > 0 ? `
-                    <button onclick="openOwnedPack('${p.id}')" class="btn-gold w-full py-2.5 rounded-xl text-sm">
-                      Open Pack (${owned} left)
-                    </button>
-                  ` : ''}
-                  <button onclick="buyAndOpenPack('${p.id}')" class="btn-primary w-full py-2.5 rounded-xl text-sm">
-                    Buy & Open • $${p.price.toLocaleString()}
-                  </button>
-                </div>
+                <button onclick="buyAndOpenPack('${p.id}')" class="btn-gold w-full py-3 rounded-xl text-sm">
+                  ${isFree ? `Open Free (${s.freeBasePacks} left)` : `Buy • $${p.cost}`}
+                </button>
               </div>
             `;
           }).join('')}
@@ -1624,235 +1218,330 @@
       `;
     }
 
-    function openOwnedPack(packId) {
-      const s = currentSave();
-      if ((s.packs[packId] || 0) <= 0) return;
-      s.packs[packId] -= 1;
-      saveGame();
-      state.openingPack = { type: packId, cards: generatePackCards(packId), revealed: [false,false,false,false,false], ripped: false, isTutorial: false };
-      Sound.click();
-      render();
-    }
-
     function buyAndOpenPack(packId) {
       const s = currentSave();
-      const p = PACK_TYPES.find(x => x.id === packId);
-      if (s.money < p.price) return showToast(`Need $${p.price.toLocaleString()} to buy ${p.name}!`, 'border-rose-400 text-rose-200');
-      s.money -= p.price;
+      const pack = PACKS.find(p => p.id === packId);
+      if (!pack) return;
+      if (packId === 'base' && s.freeBasePacks > 0) s.freeBasePacks--;
+      else {
+        if (s.money < pack.cost) return showToast('Not enough cash! Battle or sell duplicates.', '#f87171');
+        s.money -= pack.cost;
+      }
       saveGame();
-      state.openingPack = { type: packId, cards: generatePackCards(packId), revealed: [false,false,false,false,false], ripped: false, isTutorial: false };
-      Sound.cash();
-      render();
+      Sound.click();
+      state.openingPack = {
+        type: packId, cards: generatePackCards(packId),
+        revealed: [false, false, false, false, false], ripped: false, isTutorial: false
+      };
+      renderPackOpening(document.getElementById('app'), false);
     }
 
-    /* --- TAB 2: JORGEDEX (ALL 120) --- */
-    function renderJorgedexTab() {
-      const s = currentSave();
-      const filtered = JORGEDEX.filter(j => {
-        const owned = (s.collection[j.id] || 0) > 0;
-        if (state.filterType !== 'All' && j.type !== state.filterType) return false;
-        if (state.filterOwned === 'Owned' && !owned) return false;
-        if (state.filterOwned === 'Unowned' && owned) return false;
-        return true;
-      });
-
+    function renderDexTab(s) {
+      const filtered = state.dexFilter === 'ALL' ? JORGEDEX : JORGEDEX.filter(j => j.type === state.dexFilter);
       return `
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 class="font-display text-3xl font-black text-white">Jorgedex <span class="text-amber-400">(${ownedUniqueCount()}/120)</span></h2>
-            <p class="text-slate-400 text-sm">Owned Jorgemon shine in full color. Unowned entries are silhouetted.</p>
-          </div>
+        <div class="space-y-5">
           <div class="flex flex-wrap gap-2">
-            <select onchange="state.filterType=this.value; render();" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
-              <option value="All" ${state.filterType === 'All' ? 'selected' : ''}>All Types</option>
-              ${TYPE_LIST.map(t => `<option value="${t}" ${state.filterType === t ? 'selected' : ''}>${TYPES[t].icon} ${t}</option>`).join('')}
-            </select>
-            <select onchange="state.filterOwned=this.value; render();" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
-              <option value="All" ${state.filterOwned === 'All' ? 'selected' : ''}>All Cards</option>
-              <option value="Owned" ${state.filterOwned === 'Owned' ? 'selected' : ''}>Owned Only</option>
-              <option value="Unowned" ${state.filterOwned === 'Unowned' ? 'selected' : ''}>Unowned Only</option>
-            </select>
+            ${['ALL', ...TYPE_LIST].map(t => `
+              <button onclick="state.dexFilter='${t}'; render();"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${state.dexFilter===t ? 'bg-amber-400 text-slate-950' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'}">
+                ${t === 'ALL' ? 'All 120' : `${TYPES[t].icon} ${t}`}
+              </button>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 justify-items-center">
+            ${filtered.map(j => {
+              const count = s.collection[j.id] || 0;
+              return renderCardHTML(j, { size: 'small', unowned: count === 0, count, onClick: `openCardInspector(${j.id})` });
+            }).join('')}
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          ${filtered.map(j => {
-            const count = s.collection[j.id] || 0;
-            const unowned = count === 0;
-            return renderCardHTML(j, {
-              size: 'small',
-              unowned,
-              count,
-              onClick: unowned ? '' : `inspectCard(${j.id})`
-            });
+      `;
+    }
+
+    function renderBattleTab(s) {
+      const owned = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 0);
+      const playerCard = owned.sort((a, b) => b.hp - a.hp)[0] || JORGEDEX[0];
+      return `
+        <div class="space-y-6">
+          <div class="glass rounded-2xl p-4 border border-amber-400/30 text-sm text-slate-200 flex items-center justify-between flex-wrap gap-3">
+            <span>Fighting with your strongest card: <strong class="text-amber-300">${playerCard.name} (${playerCard.hp} HP)</strong></span>
+            <span class="text-xs text-slate-400">Win battles to earn cash for packs!</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${AI_TRAINERS.map(tr => `
+              <div class="glass rounded-2xl p-5 border border-white/15 hover:border-amber-400/50 transition flex flex-col justify-between gap-3">
+                <div>
+                  <div class="text-4xl mb-2">${tr.badge}</div>
+                  <div class="font-display text-xl font-black text-white">${tr.name}</div>
+                  <div class="text-[11px] text-slate-400">${tr.style}</div>
+                  <div class="text-xs text-emerald-400 font-bold mt-2">Reward: $${tr.reward}</div>
+                </div>
+                <button onclick="startBattle(JORGEDEX[${playerCard.id-1}], JORGEDEX[${tr.cardId-1}], ${tr.reward}, false, '${tr.name}')"
+                  class="btn-gold w-full py-2.5 rounded-xl text-xs">Battle Trainer!</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSellTab(s) {
+      const dupes = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 1);
+      const totalVal = dupes.reduce((sum, j) => sum + (s.collection[j.id] - 1) * (RARITY_MAP[j.rarity]?.sell || 10), 0);
+      return `
+        <div class="space-y-4">
+          <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-white/15">
+            <div class="text-sm text-slate-200">Total Duplicate Value: <strong class="text-emerald-400">$${totalVal.toLocaleString()}</strong></div>
+            ${dupes.length ? `<button onclick="sellAllDuplicates()" class="btn-gold px-5 py-2.5 rounded-xl text-xs">Sell All Duplicates</button>` : ''}
+          </div>
+          ${dupes.length === 0 ? `<div class="text-center text-slate-400 py-14 text-sm">No duplicate Jorgemon to sell yet. Open some packs!</div>` : `
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 justify-items-center">
+              ${dupes.map(j => {
+                const extra = s.collection[j.id] - 1;
+                const price = RARITY_MAP[j.rarity]?.sell || 10;
+                return `
+                  <div class="flex flex-col items-center gap-2">
+                    ${renderCardHTML(j, { size: 'small', count: s.collection[j.id], onClick: `openCardInspector(${j.id})` })}
+                    <button onclick="sellOneDuplicate(${j.id})" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold shadow">
+                      Sell 1 (+$${price}) • ${extra} extra
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function sellOneDuplicate(id) {
+      const s = currentSave();
+      if ((s.collection[id] || 0) <= 1) return;
+      const price = RARITY_MAP[JORGEDEX[id - 1].rarity]?.sell || 10;
+      s.collection[id]--;
+      s.money += price;
+      s.soldCount = (s.soldCount || 0) + 1;
+      Sound.click();
+      showToast(`Sold duplicate for $${price}!`, '#34d399');
+      saveGame(); checkAchievements(); render();
+    }
+    function sellAllDuplicates() {
+      const s = currentSave();
+      let earned = 0, sold = 0;
+      JORGEDEX.forEach(j => {
+        const count = s.collection[j.id] || 0;
+        if (count > 1) {
+          const extra = count - 1;
+          earned += extra * (RARITY_MAP[j.rarity]?.sell || 10);
+          sold += extra;
+          s.collection[j.id] = 1;
+        }
+      });
+      if (sold > 0) {
+        s.money += earned; s.soldCount = (s.soldCount || 0) + sold;
+        Sound.win(); showToast(`Sold ${sold} duplicates for $${earned.toLocaleString()}!`, '#34d399');
+        saveGame(); checkAchievements(); render();
+      }
+    }
+
+    function renderAchievementsTab(s) {
+      const unlocked = s.achievements || [];
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${ACHIEVEMENTS.map(a => {
+            const done = unlocked.includes(a.id);
+            const r = RARITY_MAP[a.rarity] || RARITIES[0];
+            return `
+              <div class="glass rounded-2xl p-4 border-2 ${done ? '' : 'opacity-60'}" style="border-color:${done ? r.border : 'rgba(255,255,255,0.12)'}">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-display font-bold text-white text-sm">${done ? '✅' : '🔒'} ${a.name}</span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded bg-black/60" style="color:${r.color}">${a.rarity}</span>
+                </div>
+                <div class="text-xs text-slate-300">${a.desc}</div>
+                <div class="text-[11px] font-bold text-emerald-400 mt-2">Reward: $${a.reward}</div>
+              </div>
+            `;
           }).join('')}
         </div>
       `;
     }
 
-    /* --- TAB 3: BATTLE MODE (AI TRAINERS) --- */
-    function renderBattleTab() {
-      const s = currentSave();
-      const ownedIds = Object.keys(s.collection).map(Number).filter(id => s.collection[id] > 0);
-      return `
-        <div class="mb-6">
-          <h2 class="font-display text-3xl font-black text-white">Battle Arena</h2>
-          <p class="text-slate-400 text-sm">Defeat AI Trainers to earn prize money for packs!</p>
-        </div>
-
-        ${ownedIds.length ? `
-          <div class="glass rounded-2xl p-4 mb-6 flex flex-wrap items-center gap-3">
-            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Active Jorgemon:</span>
-            <select onchange="state.selectedCardId=Number(this.value);" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-amber-300">
-              ${ownedIds.sort((a,b) => JORGEDEX[b-1].hp - JORGEDEX[a-1].hp).map(id => {
-                const j = JORGEDEX[id - 1];
-                return `<option value="${j.id}" ${state.selectedCardId === j.id ? 'selected' : ''}>${TYPES[j.type].icon} ${j.name} (${j.hp} HP)</option>`;
-              }).join('')}
-            </select>
-          </div>
-        ` : ''}
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          ${AI_TRAINERS.map(tr => `
-            <div class="glass rounded-2xl p-5 border border-white/15 hover:border-rose-400/60 transition flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-4xl">${tr.avatar}</span>
-                  <span class="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">+$${tr.reward}</span>
-                </div>
-                <div class="font-display text-xl font-black text-white">${tr.name}</div>
-                <div class="text-xs text-slate-400 mb-4">${tr.title} • ${tr.type}</div>
-              </div>
-              <button onclick="startTrainerBattle('${tr.id}')" class="btn-danger w-full py-2.5 rounded-xl text-sm">Battle ▶</button>
-            </div>
-          `).join('')}
-        </div>
-      `;
+    /* =========================================================================
+       8. ENHANCED BATTLE ARENA
+    ========================================================================= */
+    function spawnFloatingDamage(text, xPct, yPct, color = '#fb7185') {
+      const el = document.createElement('div');
+      el.className = 'dmg-float';
+      el.textContent = text;
+      el.style.left = `${xPct}%`;
+      el.style.top = `${yPct}%`;
+      el.style.color = color;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+    function flashAttackScreen(color) {
+      const el = document.createElement('div');
+      el.className = 'energy-beam';
+      el.style.background = `radial-gradient(circle, ${color}55 0%, transparent 72%)`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 450);
     }
 
-    /* --- TAB 4: SELL DUPLICATES --- */
-    function renderSellTab() {
-      const s = currentSave();
-      const dupes = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 1);
-      const totalValue = dupes.reduce((sum, j) => sum + ((s.collection[j.id] - 1) * RARITY_MAP[j.rarity].sell), 0);
-
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 class="font-display text-3xl font-black text-white">Sell Duplicates</h2>
-            <p class="text-slate-400 text-sm">Sell extra copies of Jorgemon you own to earn cash for more packs.</p>
-          </div>
-          ${dupes.length ? `
-            <button onclick="sellAllDuplicates()" class="btn-gold px-6 py-3 rounded-xl text-sm">
-              Sell All Duplicates (+$${totalValue.toLocaleString()})
-            </button>
-          ` : ''}
-        </div>
-        ${!dupes.length ? `
-          <div class="glass rounded-3xl p-12 text-center text-slate-400">
-            <div class="text-5xl mb-3">💎</div>
-            <div class="font-display text-xl font-bold text-white">No duplicates to sell yet!</div>
-            <p class="text-sm mt-1">Open more packs to collect extra cards.</p>
-          </div>
-        ` : `
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            ${dupes.map(j => {
-              const extra = s.collection[j.id] - 1;
-              const price = RARITY_MAP[j.rarity].sell;
-              return `
-                <div class="glass rounded-2xl p-3 flex flex-col gap-2">
-                  ${renderCardHTML(j, { size: 'small', count: s.collection[j.id] })}
-                  <button onclick="sellOneDuplicate(${j.id})" class="btn-primary w-full py-2 rounded-xl text-xs">
-                    Sell 1 (+$${price}) • ${extra} extra
-                  </button>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `}
-      `;
-    }
-
-    function sellOneDuplicate(jId) {
-      const s = currentSave();
-      if ((s.collection[jId] || 0) <= 1) return;
-      const j = JORGEDEX[jId - 1];
-      const val = RARITY_MAP[j.rarity].sell;
-      s.collection[jId] -= 1;
-      s.money += val;
-      saveGame();
-      Sound.cash();
-      showToast(`Sold duplicate ${j.name} for $${val}!`);
-      render();
-    }
-
-    function sellAllDuplicates() {
-      const s = currentSave();
-      let earned = 0;
-      JORGEDEX.forEach(j => {
-        const c = s.collection[j.id] || 0;
-        if (c > 1) {
-          earned += (c - 1) * RARITY_MAP[j.rarity].sell;
-          s.collection[j.id] = 1;
-        }
+    function startBattle(playerCard, enemyCard, reward, isTutorial, enemyName) {
+      state.battle = {
+        player: playerCard, enemy: enemyCard,
+        pHp: playerCard.hp, eHp: enemyCard.hp,
+        pCharge: 1,
+        turn: 1,
+        reward, isTutorial, enemyName,
+        logs: [`${enemyName} challenges you with ${enemyCard.name}!`]
+      };
+      state.screen = isTutorial ? 'tut_battle' : 'hub';
+      navigateWithLoading(state.screen, `Entering Arena vs ${enemyName}...`, () => {
+        if (!isTutorial) renderBattleScreen(document.getElementById('app'), false);
       });
-      if (earned <= 0) return;
-      s.money += earned;
-      saveGame();
-      Sound.cash();
-      FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047', '#4ade80'], 50, 10);
-      showToast(`💰 Sold all duplicates for $${earned.toLocaleString()}!`);
-      render();
     }
 
-    /* --- 3D CARD INSPECTOR MODAL --- */
-    function inspectCard(jId) {
-      const j = JORGEDEX[jId - 1];
+    function renderBattleScreen(app, isTutorial) {
+      const b = state.battle;
+      if (!b) { state.screen = 'hub'; return render(); }
+      const pPct = Math.max(0, (b.pHp / b.player.hp) * 100);
+      const ePct = Math.max(0, (b.eHp / b.enemy.hp) * 100);
       const s = currentSave();
-      const count = s.collection[j.id] || 0;
-      const r = RARITY_MAP[j.rarity];
-      const chainHTML = j.familyIds.map(id => {
-        const mem = JORGEDEX[id - 1];
-        const owned = (s.collection[id] || 0) > 0;
-        return `
-          <button onclick="inspectCard(${id})" class="flex flex-col items-center p-1.5 rounded-xl border ${id === j.id ? 'border-amber-400 bg-amber-500/15' : 'border-white/10 bg-black/30'} hover:border-cyan-400 transition">
-            <div class="w-14 h-10 rounded-md overflow-hidden ${owned ? '' : 'grayscale brightness-50'}">${generateCreatureSVG(mem, true)}</div>
-            <div class="text-[9px] font-bold text-slate-200 mt-1 truncate max-w-[60px]">${mem.name}</div>
-            <div class="text-[8px] text-amber-300">${mem.stage}</div>
-          </button>
-        `;
-      }).join('<span class="text-slate-500 font-bold text-xs">→</span>');
+      const altCards = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 0 && j.id !== b.player.id).slice(0, 3);
 
-      document.getElementById('inspector-card-slot').innerHTML = renderCardHTML(j, { size: 'large', count });
-      document.getElementById('inspector-info').innerHTML = `
-        <div class="text-xs font-black tracking-widest uppercase" style="color:${r.color}">${j.rarity} • #${j.num}/120 • ${j.archetype.toUpperCase()}</div>
-        <h3 class="font-display text-3xl font-black text-white">${j.name}</h3>
-        <div class="grid grid-cols-2 gap-3 text-sm">
-          <div class="bg-black/30 rounded-xl p-3"><div class="text-xs text-slate-400">Type</div><div class="font-bold">${TYPES[j.type].icon} ${j.type}</div></div>
-          <div class="bg-black/30 rounded-xl p-3"><div class="text-xs text-slate-400">Stage</div><div class="font-bold text-amber-300">${j.stage}</div></div>
-          <div class="bg-black/30 rounded-xl p-3"><div class="text-xs text-slate-400">Owned</div><div class="font-bold text-emerald-400">x${count}</div></div>
-          <div class="bg-black/30 rounded-xl p-3"><div class="text-xs text-slate-400">Sell Value</div><div class="font-bold text-amber-300">$${r.sell}</div></div>
+      app.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center p-4 md:p-6 min-h-screen gap-5">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-xs font-black tracking-[0.22em] text-amber-300 uppercase">
+              ${isTutorial ? 'Tutorial Battle' : b.enemyName}
+            </span>
+            <span class="text-xs font-bold text-slate-400">Turn ${b.turn}</span>
+            ${b.pCharge > 1 ? `<span class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-400 text-[11px] font-black text-cyan-300 animate-pulse">⚡ CHARGED 1.5×</span>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl items-center justify-items-center">
+            <div id="player-arena" class="flex flex-col items-center gap-2 w-full">
+              <div class="w-full max-w-[260px]">
+                <div class="flex justify-between text-xs font-bold mb-1"><span>YOU: ${b.player.name}</span><span class="text-emerald-300">${Math.max(0,b.pHp)}/${b.player.hp} HP</span></div>
+                <div class="h-4 bg-slate-900 rounded-full overflow-hidden border border-white/20 shadow-inner">
+                  <div class="h-full bg-gradient-to-r from-emerald-500 to-lime-300 transition-all duration-300" style="width:${pPct}%"></div>
+                </div>
+              </div>
+              ${renderCardHTML(b.player, { size: 'normal' })}
+            </div>
+
+            <div id="enemy-arena" class="flex flex-col items-center gap-2 w-full">
+              <div class="w-full max-w-[260px]">
+                <div class="flex justify-between text-xs font-bold mb-1"><span>FOE: ${b.enemy.name}</span><span class="text-rose-300">${Math.max(0,b.eHp)}/${b.enemy.hp} HP</span></div>
+                <div class="h-4 bg-slate-900 rounded-full overflow-hidden border border-white/20 shadow-inner">
+                  <div class="h-full bg-gradient-to-r from-rose-600 to-orange-400 transition-all duration-300" style="width:${ePct}%"></div>
+                </div>
+              </div>
+              ${renderCardHTML(b.enemy, { size: 'normal' })}
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-3.5 border border-white/15 max-w-2xl w-full space-y-1 max-h-28 overflow-y-auto">
+            ${b.logs.slice(-4).map((l, i, arr) => `<div class="text-xs font-bold ${i===arr.length-1?'text-amber-200':'text-slate-400'}">${l}</div>`).join('')}
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 max-w-3xl">
+            ${b.player.moves.map((m, i) => `
+              <button onclick="useMove(${i})" class="btn-gold px-6 py-3 rounded-xl text-sm">
+                ${TYPES[b.player.type].icon} ${m.name} (${Math.round(m.dmg * b.pCharge)} DMG)
+              </button>
+            `).join('')}
+            <button onclick="chargeEnergy()" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg transition">
+              ⚡ Charge (+50% Next)
+            </button>
+            ${!isTutorial && altCards.length ? altCards.map(c => `
+              <button onclick="switchBattleCard(${c.id})" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
+                ⇄ ${c.name}
+              </button>
+            `).join('') : ''}
+            ${!isTutorial ? `<button onclick="state.battle=null; state.screen='hub'; render();" class="px-5 py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-xs font-bold border border-rose-500/30">Run</button>` : ''}
+          </div>
         </div>
-        ${j.evolvesFrom ? `<div class="text-xs text-slate-300">Evolves from: <strong class="text-cyan-300">${j.evolvesFrom}</strong></div>` : `<div class="text-xs text-slate-400">Basic Form</div>`}
-        <div class="pt-2 border-t border-white/10">
-          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Evolution Line (Max Stage ${j.familyMaxStage})</div>
-          <div class="flex items-center gap-1.5 flex-wrap">${chainHTML}</div>
-        </div>
-        <button onclick="closeInspector()" class="btn-gold w-full py-2.5 rounded-xl text-sm">Close</button>
       `;
-      const modal = document.getElementById('inspector-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      Sound.click();
     }
 
-    function closeInspector() {
-      const modal = document.getElementById('inspector-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function chargeEnergy() {
+      const b = state.battle;
+      if (!b) return;
+      b.pCharge = 1.5;
+      b.turn++;
+      Sound.rare();
+      flashAttackScreen('#22d3ee');
+      spawnFloatingDamage('⚡ CHARGED!', 32, 38, '#67e8f9');
+      const em = b.enemy.moves[Math.floor(Math.random() * b.enemy.moves.length)];
+      b.pHp -= Math.round(em.dmg * 0.7);
+      b.logs.push(`You charged energy (next attack 1.5×)! ${b.enemy.name} hit with ${em.name} (-${Math.round(em.dmg * 0.7)}).`);
+      if (b.pHp <= 0) {
+        showToast('Defeated! Try again or pull stronger cards.', '#f87171');
+        state.battle = null; state.screen = b.isTutorial ? 'mode' : 'hub'; render(); return;
+      }
+      renderBattleScreen(document.getElementById('app'), b.isTutorial);
     }
 
-    // Boot the game
-    window.onload = () => render();
+    function switchBattleCard(cardId) {
+      const b = state.battle;
+      const next = JORGEDEX[cardId - 1];
+      if (!b || !next) return;
+      b.player = next;
+      b.pHp = Math.min(next.hp, Math.max(40, b.pHp));
+      b.pCharge = 1;
+      b.logs.push(`Switched to ${next.name}!`);
+      Sound.flip();
+      renderBattleScreen(document.getElementById('app'), b.isTutorial);
+    }
+
+    function useMove(idx) {
+      const b = state.battle;
+      if (!b) return;
+      const m = b.player.moves[idx];
+      const isWeak = b.enemy.weakness === b.player.type;
+      const dmg = Math.round(m.dmg * b.pCharge * (isWeak ? 2 : 1));
+      b.pCharge = 1;
+      b.eHp -= dmg;
+      b.turn++;
+
+      const pEl = document.getElementById('player-arena');
+      const eEl = document.getElementById('enemy-arena');
+      if (pEl) { pEl.classList.remove('lunge-right'); void pEl.offsetWidth; pEl.classList.add('lunge-right'); }
+      if (eEl) { eEl.classList.remove('hit-flash'); void eEl.offsetWidth; eEl.classList.add('hit-flash'); }
+
+      Sound.hit(); screenShake();
+      flashAttackScreen(TYPES[b.player.type].color);
+      FX.burst(window.innerWidth * 0.65, window.innerHeight * 0.4, TYPES[b.player.type].color, 34);
+      spawnFloatingDamage(isWeak ? `-${dmg} WEAK ×2!` : `-${dmg}`, 68, 36, isWeak ? '#fde047' : '#fb7185');
+
+      if (b.eHp <= 0) {
+        const s = currentSave();
+        s.money += b.reward; s.wins = (s.wins || 0) + 1;
+        if (b.isTutorial) { s.tutorialDone = true; showToast('Tutorial Complete! +5 Free Base Packs & $50!', '#fde047'); }
+        else showToast(`Victory! Earned $${b.reward}!`, '#34d399');
+        Sound.win(); FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 55);
+        saveGame(); checkAchievements();
+        state.battle = null;
+        navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Victory! Returning...');
+        return;
+      }
+
+      const enemyMove = b.enemy.moves[Math.floor(Math.random() * b.enemy.moves.length)];
+      b.pHp -= enemyMove.dmg;
+      b.logs.push(`You used ${m.name} (-${dmg}${isWeak ? ' SUPER EFFECTIVE!' : ''})! ${b.enemy.name} used ${enemyMove.name} (-${enemyMove.dmg})!`);
+
+      if (b.pHp <= 0) {
+        showToast('Defeated! Try again or pull stronger cards.', '#f87171');
+        state.battle = null;
+        navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Returning...');
+        return;
+      }
+      renderBattleScreen(document.getElementById('app'), b.isTutorial);
+    }
+
+    window.onload = () => { FX.init(); render(); };
   </script>
 </body>
 </html>
