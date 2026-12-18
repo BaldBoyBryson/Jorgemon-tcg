@@ -1226,35 +1226,117 @@
     }
 
     function renderPacksTab(s) {
+      const kimberlyLines = [
+        `Welcome back, ${s.name}! Ready to pull something legendary today?`,
+        `Fresh Series 1 packs just arrived! Feeling lucky?`,
+        `Did you know Shiny Packs guarantee ALL 5 cards are Legendary Shiny or above?`,
+        `Evolution Packs are flying off the shelves — great for Stage 2 & 3s!`,
+        `If you're short on cash, head to Sell Dupes or challenge an AI Trainer!`
+      ];
+      const greeting = state.kimberlyMsg || kimberlyLines[0];
       return `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          ${PACKS.map(p => {
-            const isFree = p.id === 'base' && s.freeBasePacks > 0;
-            return `
-              <div class="rounded-3xl p-6 border-2 bg-gradient-to-br ${p.grad} flex flex-col justify-between gap-5 shadow-2xl hover:scale-[1.02] transition" style="border-color:${p.border}">
-                <div>
-                  <div class="text-6xl mb-3 drop-shadow-lg">${p.icon}</div>
-                  <div class="font-display text-2xl font-black text-white">${p.name}</div>
-                  <p class="text-xs text-slate-200/90 mt-2">${p.desc}</p>
-                </div>
-                <button onclick="buyAndOpenPack('${p.id}')" class="btn-gold w-full py-3 rounded-xl text-sm">
-                  ${isFree ? `Open Free (${s.freeBasePacks} left)` : `Buy • $${p.cost}`}
-                </button>
+        <div class="space-y-6">
+          <!-- Kimberly: Pack Shop Owner -->
+          <div class="glass rounded-3xl p-5 border-2 border-pink-400/50 flex flex-col sm:flex-row items-center gap-5 shadow-2xl">
+            <div class="w-24 h-24 rounded-2xl overflow-hidden border-2 border-pink-300 shrink-0 bg-gradient-to-br from-pink-900 via-purple-900 to-slate-900 shadow-lg">
+              <svg viewBox="0 0 120 120" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="kimHair" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f472b6"/>
+                    <stop offset="100%" stop-color="#9d174d"/>
+                  </linearGradient>
+                  <linearGradient id="kimTop" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fde047"/>
+                    <stop offset="100%" stop-color="#f59e0b"/>
+                  </linearGradient>
+                </defs>
+                <!-- Back hair -->
+                <path d="M 22 48 Q 18 92 34 108 L 86 108 Q 102 92 98 48 Q 92 14 60 14 Q 28 14 22 48 Z" fill="url(#kimHair)" stroke="#0f172a" stroke-width="2.5"/>
+                <!-- Shoulders / Apron -->
+                <path d="M 26 118 Q 30 88 60 88 Q 90 88 94 118 Z" fill="url(#kimTop)" stroke="#0f172a" stroke-width="2.5"/>
+                <path d="M 46 88 L 60 104 L 74 88" fill="#fff" opacity="0.85"/>
+                <!-- Neck & Face -->
+                <rect x="52" y="76" width="16" height="14" rx="4" fill="#fde6d2"/>
+                <circle cx="60" cy="56" r="24" fill="#fde6d2" stroke="#0f172a" stroke-width="2.4"/>
+                <!-- Hair bangs -->
+                <path d="M 34 48 Q 48 26 86 46 Q 82 22 60 22 Q 38 22 34 48 Z" fill="url(#kimHair)" stroke="#0f172a" stroke-width="2.2"/>
+                <!-- Hair bow -->
+                <polygon points="82,28 96,20 92,34" fill="#fde047" stroke="#0f172a" stroke-width="1.6"/>
+                <circle cx="82" cy="28" r="4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4"/>
+                <!-- Eyes & Smile -->
+                <circle cx="51" cy="56" r="3.4" fill="#0f172a"/>
+                <circle cx="69" cy="56" r="3.4" fill="#0f172a"/>
+                <circle cx="52" cy="54.8" r="1.1" fill="#fff"/>
+                <circle cx="70" cy="54.8" r="1.1" fill="#fff"/>
+                <ellipse cx="45" cy="63" rx="4" ry="2.2" fill="#f472b6" opacity="0.5"/>
+                <ellipse cx="75" cy="63" rx="4" ry="2.2" fill="#f472b6" opacity="0.5"/>
+                <path d="M 52 65 Q 60 72 68 65" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="flex-1 text-center sm:text-left space-y-2">
+              <div class="flex items-center justify-center sm:justify-start gap-2">
+                <span class="font-display text-2xl font-black text-pink-300">Kimberly</span>
+                <span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/50 text-pink-200">Pack Shop Owner</span>
               </div>
-            `;
-          }).join('')}
+              <div class="bg-slate-900/75 border border-white/15 rounded-2xl px-4 py-2.5 text-xs md:text-sm text-slate-100">
+                “${greeting}”
+              </div>
+            </div>
+            <button onclick="talkToKimberly()" class="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs shadow-lg transition shrink-0">
+              💬 Chat
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${PACKS.map(p => {
+              const isFree = p.id === 'base' && s.freeBasePacks > 0;
+              return `
+                <div class="rounded-3xl p-6 border-2 bg-gradient-to-br ${p.grad} flex flex-col justify-between gap-5 shadow-2xl hover:scale-[1.02] transition" style="border-color:${p.border}">
+                  <div>
+                    <div class="text-6xl mb-3 drop-shadow-lg">${p.icon}</div>
+                    <div class="font-display text-2xl font-black text-white">${p.name}</div>
+                    <p class="text-xs text-slate-200/90 mt-2">${p.desc}</p>
+                  </div>
+                  <button onclick="buyAndOpenPack('${p.id}')" class="btn-gold w-full py-3 rounded-xl text-sm">
+                    ${isFree ? `Open Free (${s.freeBasePacks} left)` : `Buy • $${p.cost}`}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
         </div>
       `;
+    }
+
+    function talkToKimberly() {
+      const s = currentSave();
+      const lines = [
+        `Good luck, ${s?.name || 'Trainer'}! I just restocked the Shiny Packs!`,
+        `Universal cards are super rare — I've only ever seen one in person!`,
+        `Stage 3 Jorgemon look SO cool when you evolve a full family!`,
+        `Need more cash? Battle Rookie Tim or sell your extra commons!`,
+        `Don't forget to check the Achievements tab — free bonus cash awaits!`
+      ];
+      state.kimberlyMsg = lines[Math.floor(Math.random() * lines.length)];
+      Sound.click();
+      render();
     }
 
     function buyAndOpenPack(packId) {
       const s = currentSave();
       const pack = PACKS.find(p => p.id === packId);
       if (!pack || !s) return;
-      if (packId === 'base' && s.freeBasePacks > 0) s.freeBasePacks--;
-      else {
-        if (s.money < pack.cost) return showToast('Not enough cash! Battle or sell duplicates.', '#f87171');
+      if (packId === 'base' && s.freeBasePacks > 0) {
+        s.freeBasePacks--;
+        state.kimberlyMsg = `Here's one of your free Base Packs, ${s.name}! Rip it open!`;
+      } else {
+        if (s.money < pack.cost) {
+          state.kimberlyMsg = `Oh! You're a little short for the ${pack.name}, ${s.name}. Try battling or selling dupes!`;
+          render();
+          return showToast('Not enough cash! Battle or sell duplicates.', '#f87171');
+        }
         s.money -= pack.cost;
+        state.kimberlyMsg = `Thanks for buying the ${pack.name}! Hope you pull a Universal!`;
       }
       saveGame();
       Sound.click();
