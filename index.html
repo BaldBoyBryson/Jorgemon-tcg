@@ -3,1555 +3,1849 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jorgemon TCG — Pack Opener & Battle Arena</title>
+  <title>Jorgemon TCG: Series 1</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * {
-      font-family: 'Inter', sans-serif;
+    :root {
+      --bg-obsidian: #060913;
+      --bg-panel: #0d1326;
+      --gold: #facc15;
+      --crimson: #ef4444;
+      --cyan: #22d3ee;
     }
 
-    body {
-      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 55%, #05070e 100%);
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 10%, #141e3c 0%, #060913 55%, #04060d 100%);
       color: #f8fafc;
+      font-family: 'Outfit', sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    .card-scene {
-      perspective: 1000px;
+    .font-display { font-family: 'Chakra Petch', sans-serif; }
+
+    /* Animated subtle starfield background */
+    .bg-grid {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
     }
 
-    .card-inner {
+    /* Glass panels */
+    .glass {
+      background: rgba(13, 19, 38, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 60%, #d97706 100%);
+      color: #090d16;
+      font-weight: 800;
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255,255,255,0.6);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 12px 30px rgba(245, 158, 11, 0.5); }
+    .btn-gold:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #fb7185 0%, #dc2626 100%);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-danger:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+    /* TCG Card 3D Perspective & Foil */
+    .card-scene { perspective: 1100px; }
+    .jorge-card {
       position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 16px;
       transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, box-shadow 0.25s ease;
+      overflow: hidden;
+      cursor: pointer;
     }
-
-    .card-inner.is-flipped {
-      transform: rotateY(180deg);
-    }
-
-    .card-face {
+    .jorge-card::after {
+      content: '';
       position: absolute;
       inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 1rem;
-    }
-
-    .card-front {
-      transform: rotateY(180deg);
-    }
-
-    #white-flash-overlay {
-      position: fixed;
-      inset: 0;
-      background: #ffffff;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 55%);
+      mix-blend-mode: overlay;
       opacity: 0;
+      transition: opacity 0.2s ease;
       pointer-events: none;
-      z-index: 200;
-      transition: opacity 0.25s ease;
+      z-index: 30;
+    }
+    .jorge-card:hover::after { opacity: 1; }
+
+    /* Rarity holographic overlays */
+    .holo-sheen {
+      position: absolute;
+      inset: -50%;
+      background: linear-gradient(115deg,
+        transparent 20%,
+        rgba(255, 0, 128, 0.22) 35%,
+        rgba(255, 255, 0, 0.25) 45%,
+        rgba(0, 255, 255, 0.25) 55%,
+        rgba(128, 0, 255, 0.22) 65%,
+        transparent 80%
+      );
+      animation: holoShift 4.5s linear infinite;
+      pointer-events: none;
+      z-index: 25;
+      mix-blend-mode: color-dodge;
+    }
+    @keyframes holoShift {
+      0% { transform: translateX(-30%) rotate(15deg); }
+      100% { transform: translateX(30%) rotate(15deg); }
     }
 
-    #white-flash-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px var(--glow-col, rgba(250,204,21,0.5)), 0 12px 30px rgba(0,0,0,0.6); }
+      50% { box-shadow: 0 0 36px var(--glow-col, rgba(250,204,21,0.9)), 0 14px 40px rgba(0,0,0,0.75); }
+    }
+    .rarity-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
+
+    /* Pack wrapper animations */
+    @keyframes packFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+    .pack-float { animation: packFloat 3.4s ease-in-out infinite; }
+
+    @keyframes ripShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 4px) rotate(-3deg); }
+      40% { transform: translate(8px, -4px) rotate(3deg); }
+      60% { transform: translate(-6px, -6px) rotate(-2deg); }
+      80% { transform: translate(6px, 6px) rotate(2deg); }
+      100% { transform: scale(1.15) rotate(0deg); opacity: 0; }
+    }
+    .rip-animate { animation: ripShake 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes cardRevealPop {
+      0% { transform: scale(0.4) rotateY(180deg); opacity: 0; }
+      60% { transform: scale(1.08) rotateY(10deg); opacity: 1; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+    .reveal-pop { animation: cardRevealPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Screen shake on heavy hits / big pulls */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-10px, 6px); }
+      30% { transform: translate(10px, -6px); }
+      45% { transform: translate(-8px, -4px); }
+      60% { transform: translate(8px, 4px); }
+      75% { transform: translate(-4px, 2px); }
+    }
+    .shake { animation: screenShake 0.45s ease; }
+
+    /* Floating damage text */
+    @keyframes floatDamage {
+      0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+      20% { transform: translate(-50%, -18px) scale(1.25); opacity: 1; }
+      100% { transform: translate(-50%, -75px) scale(0.95); opacity: 0; }
+    }
+    .dmg-float { animation: floatDamage 1.05s ease-out forwards; }
+
+    /* Cinematic bars */
+    .cinema-bar {
+      position: fixed;
+      left: 0; right: 0;
+      height: 11vh;
+      background: #000;
+      z-index: 90;
+      pointer-events: none;
     }
 
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    /* Greyed out unowned cards */
+    .card-unowned {
+      filter: grayscale(1) brightness(0.42) contrast(1.1);
     }
 
-    .float-slow {
-      animation: floatSlow 3.2s ease-in-out infinite;
-    }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #060913; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-  <!-- White flash overlay when entering a save slot -->
-  <div id="white-flash-overlay"></div>
+<body class="bg-grid text-slate-100">
 
-  <!-- Toast notification banner -->
-  <div id="toast-banner" class="pointer-events-none fixed top-5 left-1/2 z-[150] -translate-x-1/2 transform transition-all duration-300 opacity-0 -translate-y-3">
-    <div id="toast-message" class="rounded-full border border-indigo-400/40 bg-slate-900/95 px-5 py-2.5 text-sm font-semibold text-white shadow-2xl backdrop-blur-md">
-      Notification
+  <!-- Full-screen Canvas for Particle Bursts & Attack VFX -->
+  <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-[120]"></canvas>
+
+  <!-- Toast / Message Container (no alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[150] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main App Root -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- Card Inspector Modal -->
+  <div id="inspector-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[110] hidden items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full flex flex-col md:flex-row items-center justify-center gap-8">
+      <button onclick="closeInspector()" class="absolute -top-2 right-0 md:-right-4 bg-slate-800 hover:bg-slate-700 text-white w-10 h-10 rounded-full font-bold border border-white/20 flex items-center justify-center">✕</button>
+      <div id="inspector-card-slot" class="w-full max-w-[330px]"></div>
+      <div id="inspector-info" class="glass rounded-2xl p-6 w-full max-w-md space-y-4"></div>
     </div>
-  </div>
-
-  <!-- Super Rare Pull Overlay -->
-  <div id="super-rare-overlay" class="pointer-events-none fixed inset-0 z-[105] hidden items-center justify-center bg-slate-950/60 backdrop-blur-[2px]">
-    <div id="super-rare-banner" class="rounded-3xl border border-amber-300/60 bg-gradient-to-r from-amber-500/25 via-fuchsia-500/25 to-indigo-500/25 px-8 py-5 text-center shadow-2xl">
-      <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-amber-300">✨ Ultra Pull ✨</p>
-      <h2 id="super-rare-text" class="mt-1 text-2xl sm:text-3xl font-black text-white">Mythic Jorgemon Pulled!</h2>
-    </div>
-  </div>
-
-  <!-- Save Slots Screen -->
-  <div id="save-slot-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-8">
-    <div class="w-full max-w-4xl rounded-3xl border border-white/10 bg-slate-900/80 p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
-      <div class="text-center max-w-2xl mx-auto">
-        <span class="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-1 text-xs font-bold uppercase tracking-widest text-indigo-300">
-          Jorgia Region • 120 Jorgemon
-        </span>
-        <h1 class="mt-4 text-3xl sm:text-5xl font-black tracking-tight text-white">
-          Jorgemon <span class="bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">TCG & Arena</span>
-        </h1>
-        <p class="mt-3 text-sm sm:text-base text-slate-300">
-          Choose a save file to start or continue your adventure, rip booster packs, complete the 120-entry Jorgedex, and climb the Battle Tower.
-        </p>
-      </div>
-
-      <div id="save-slots-grid" class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5"></div>
-    </div>
-  </div>
-
-  <!-- Character & Name Setup Screen -->
-  <div id="character-setup-screen" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-8">
-    <div class="w-full max-w-2xl rounded-3xl border border-white/10 bg-slate-900/85 p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
-      <p class="text-xs font-extrabold uppercase tracking-widest text-indigo-300">New Trainer Registration</p>
-      <h2 class="mt-2 text-2xl sm:text-4xl font-black text-white">Create Your Trainer Profile</h2>
-      <p class="mt-2 text-sm text-slate-300">
-        Enter the name for this save file and pick your trainer style before starting the quick tutorial.
-      </p>
-
-      <div class="mt-6">
-        <label for="trainer-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
-          Save File & Trainer Name
-        </label>
-        <input
-          id="trainer-name-input"
-          type="text"
-          maxlength="20"
-          placeholder="Enter your trainer name (e.g. Ash, Nova, Leo)..."
-          class="w-full rounded-2xl border border-white/15 bg-slate-950/80 px-4 py-3.5 text-base font-semibold text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none"
-        />
-      </div>
-
-      <div class="mt-6">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Choose Trainer Style</p>
-        <div id="trainer-style-options" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-      </div>
-
-      <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <button
-          id="back-to-slots-btn"
-          type="button"
-          class="rounded-2xl border border-white/15 bg-slate-800/80 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-slate-700 transition cursor-pointer"
-        >
-          ← Back to Saves
-        </button>
-        <button
-          id="confirm-character-btn"
-          type="button"
-          class="rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-500/30 hover:brightness-110 transition cursor-pointer"
-        >
-          Continue to Tutorial →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quick Tutorial Screen -->
-  <div id="tutorial-screen" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-8">
-    <div class="w-full max-w-2xl rounded-3xl border border-white/10 bg-slate-900/90 p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
-      <div class="flex items-center justify-between gap-2">
-        <span id="tutorial-step-badge" class="rounded-full bg-indigo-500/20 border border-indigo-400/40 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-indigo-300">
-          Tutorial 1 / 3
-        </span>
-        <button
-          id="skip-tutorial-btn"
-          type="button"
-          class="text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer"
-        >
-          Skip Tutorial
-        </button>
-      </div>
-
-      <h2 id="tutorial-title" class="mt-5 text-2xl sm:text-3xl font-black text-white">Welcome to Jorgemon!</h2>
-      <p id="tutorial-body" class="mt-3 text-sm sm:text-base leading-relaxed text-slate-300">
-        Open booster packs to collect 120 unique Jorgemon, track your discoveries in the Jorgedex, and battle through every floor of the Battle Tower.
-      </p>
-
-      <div class="mt-6 rounded-2xl border border-white/10 bg-slate-950/70 p-4 text-sm text-indigo-200">
-        <span class="font-bold">Starter Bonus:</span> You'll receive <span class="font-extrabold text-amber-300">$500</span> and <span class="font-extrabold text-emerald-300">3 Free Starter Packs</span> as soon as you finish!
-      </div>
-
-      <div class="mt-8 flex items-center justify-between gap-3">
-        <button
-          id="tutorial-prev-btn"
-          type="button"
-          class="rounded-2xl border border-white/15 bg-slate-800/80 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-slate-700 disabled:opacity-40 transition cursor-pointer"
-        >
-          ← Previous
-        </button>
-        <button
-          id="tutorial-next-btn"
-          type="button"
-          class="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg hover:brightness-110 transition cursor-pointer"
-        >
-          Next Step →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Game Shell -->
-  <div id="main-game-shell" class="hidden min-h-screen pb-14">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-        <div class="flex items-center gap-3">
-          <div id="header-avatar" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-xl font-black shadow-lg">
-            ⚡
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 id="header-trainer-name" class="text-base sm:text-lg font-black text-white">Trainer</h1>
-              <span id="header-slot-label" class="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold text-slate-300">Slot 1</span>
-            </div>
-            <p class="text-xs text-slate-400">
-              Tower Floor <span id="header-tower-floor" class="font-bold text-amber-300">1</span> • Badges: <span id="header-badges" class="font-bold text-emerald-300">0</span>
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div class="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-emerald-300">
-            $<span id="header-cash">500</span>
-          </div>
-          <div class="rounded-2xl border border-indigo-400/25 bg-indigo-500/10 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-indigo-300">
-            Dex: <span id="header-dex-count">0</span>/120
-          </div>
-          <button
-            id="switch-save-btn"
-            type="button"
-            class="rounded-2xl border border-white/15 bg-slate-800/90 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-700 transition cursor-pointer"
-          >
-            Saves
-          </button>
-        </div>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <nav class="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 pb-3 sm:px-6">
-        <button data-tab="packs" class="tab-btn rounded-xl bg-indigo-500 px-4 py-2 text-xs sm:text-sm font-extrabold text-white shadow cursor-pointer whitespace-nowrap">
-          🎁 Open Packs
-        </button>
-        <button data-tab="jorgedex" class="tab-btn rounded-xl bg-slate-800/80 px-4 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap">
-          📖 Jorgedex
-        </button>
-        <button data-tab="tower" class="tab-btn rounded-xl bg-slate-800/80 px-4 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap">
-          🏰 Battle Tower
-        </button>
-        <button data-tab="battle" class="tab-btn rounded-xl bg-slate-800/80 px-4 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap">
-          ⚔️ Battle Arena
-        </button>
-        <button data-tab="leaderboard" class="tab-btn rounded-xl bg-slate-800/80 px-4 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap">
-          🏆 Leaderboard
-        </button>
-      </nav>
-    </header>
-
-    <!-- Tab Content Container -->
-    <main class="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-      <!-- PACKS TAB -->
-      <section id="tab-packs" class="tab-panel space-y-6">
-        <div class="rounded-3xl border border-white/10 bg-slate-900/75 p-6 sm:p-8 shadow-xl">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-black text-white">Booster Pack Shop & Ripper</h2>
-              <p class="mt-1 text-sm text-slate-300">
-                Free Starter Packs: <span id="free-packs-count" class="font-extrabold text-emerald-300">0</span> • Single Pack Cost: <span class="font-extrabold text-amber-300">$100</span> (3 Jorgemon per pack)
-              </p>
-            </div>
-            <div class="flex flex-wrap gap-3">
-              <button
-                id="open-one-pack-btn"
-                type="button"
-                class="rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg hover:brightness-110 transition cursor-pointer"
-              >
-                ✨ Open 1 Pack
-              </button>
-              <button
-                id="open-three-packs-btn"
-                type="button"
-                class="rounded-2xl border border-amber-400/40 bg-amber-500/15 px-5 py-3 text-sm font-extrabold text-amber-200 hover:bg-amber-500/25 transition cursor-pointer"
-              >
-                🔥 Rip 3 Packs ($300)
-              </button>
-            </div>
-          </div>
-
-          <div id="pulled-cards-grid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <div class="col-span-full rounded-2xl border border-dashed border-white/15 bg-slate-950/50 p-10 text-center text-slate-400">
-              Click <span class="font-bold text-white">Open 1 Pack</span> or <span class="font-bold text-white">Rip 3 Packs</span> to pull Jorgemon cards and flip them!
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- JORGEDEX TAB -->
-      <section id="tab-jorgedex" class="tab-panel hidden space-y-6">
-        <div class="rounded-3xl border border-white/10 bg-slate-900/75 p-6 sm:p-8 shadow-xl">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-black text-white">Jorgedex (120 Entries)</h2>
-              <p class="mt-1 text-sm text-slate-300">
-                Unobtained Jorgemon appear greyed out until you pull or win them.
-              </p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <input
-                id="jorgedex-search"
-                type="text"
-                placeholder="Search name or element..."
-                class="rounded-xl border border-white/15 bg-slate-950/80 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none"
-              />
-              <button
-                id="jorgedex-filter-owned"
-                type="button"
-                class="rounded-xl border border-white/15 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700 transition cursor-pointer"
-              >
-                Filter: All
-              </button>
-            </div>
-          </div>
-
-          <div id="jorgedex-grid" class="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
-        </div>
-      </section>
-
-      <!-- TOWER TAB -->
-      <section id="tab-tower" class="tab-panel hidden space-y-6">
-        <div class="rounded-3xl border border-white/10 bg-slate-900/75 p-6 sm:p-8 shadow-xl">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <span class="rounded-full bg-amber-500/15 border border-amber-400/30 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                Floor-by-Floor Gauntlet
-              </span>
-              <h2 class="mt-2 text-2xl sm:text-3xl font-black text-white">Jorgia Battle Tower</h2>
-              <p class="mt-1 text-sm text-slate-300">
-                Enter the Tower for an entrance cutscene, battle the floor guardian in real turn-based combat, and advance to the next floor upon victory!
-              </p>
-            </div>
-            <button
-              id="enter-tower-cutscene-btn"
-              type="button"
-              class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-6 py-3.5 text-sm font-black text-slate-950 shadow-lg hover:brightness-110 transition cursor-pointer"
-            >
-              🏰 Enter Tower & Battle Floor <span id="tower-btn-floor">1</span>
-            </button>
-          </div>
-
-          <!-- Entrance Cutscene Box -->
-          <div id="tower-cutscene-box" class="mt-6 rounded-2xl border border-amber-400/30 bg-gradient-to-r from-slate-950 via-indigo-950/70 to-slate-950 p-6">
-            <p class="text-xs font-extrabold uppercase tracking-widest text-amber-300">Tower Briefing</p>
-            <h3 id="tower-cutscene-title" class="mt-1 text-xl font-black text-white">Floor 1 Guardian Awaits</h3>
-            <p id="tower-cutscene-desc" class="mt-2 text-sm text-slate-300">
-              Press "Enter Tower & Battle Floor 1" to step through the grand gates and start the floor battle.
-            </p>
-            <div class="mt-4 flex flex-wrap items-center gap-3">
-              <button
-                id="launch-tower-battle-now-btn"
-                type="button"
-                class="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-emerald-300 transition cursor-pointer"
-              >
-                ⚔️ Start Floor Battle Now
-              </button>
-              <span id="tower-reward-preview" class="text-xs font-bold text-emerald-300">
-                Reward: +$150 Cash
-              </span>
-            </div>
-          </div>
-
-          <!-- Upcoming Floors List -->
-          <div id="tower-floors-list" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
-        </div>
-      </section>
-
-      <!-- BATTLE ARENA TAB -->
-      <section id="tab-battle" class="tab-panel hidden space-y-6">
-        <div class="rounded-3xl border border-white/10 bg-slate-900/75 p-6 sm:p-8 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span id="battle-mode-badge" class="rounded-full bg-rose-500/20 border border-rose-400/40 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-rose-300">
-                Arena Match
-              </span>
-              <h2 id="battle-title" class="mt-2 text-2xl sm:text-3xl font-black text-white">Jorgemon Battle Arena</h2>
-            </div>
-            <button
-              id="start-wild-battle-btn"
-              type="button"
-              class="rounded-2xl bg-indigo-500 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-indigo-400 transition cursor-pointer"
-            >
-              🎲 New Sparring Match
-            </button>
-          </div>
-
-          <!-- Fighters Display -->
-          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Player Fighter -->
-            <div class="rounded-2xl border border-emerald-400/30 bg-slate-950/80 p-5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Your Active Jorgemon</span>
-                <span id="player-fighter-type" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-200">Spark</span>
-              </div>
-              <div class="mt-3 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <span id="player-fighter-emoji" class="text-4xl">⚡</span>
-                  <div>
-                    <h3 id="player-fighter-name" class="text-xl font-black text-white">Voltpup</h3>
-                    <p class="text-xs text-slate-400">ATK: <span id="player-fighter-atk" class="font-bold text-white">48</span></p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <p class="text-xs text-slate-400">HP</p>
-                  <p id="player-fighter-hp-text" class="text-lg font-black text-emerald-300">120 / 120</p>
-                </div>
-              </div>
-              <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-800">
-                <div id="player-fighter-hp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-300" style="width: 100%;"></div>
-              </div>
-            </div>
-
-            <!-- Enemy Fighter -->
-            <div class="rounded-2xl border border-rose-400/30 bg-slate-950/80 p-5">
-              <div class="flex items-center justify-between">
-                <span id="enemy-label" class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Opponent</span>
-                <span id="enemy-fighter-type" class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-bold text-rose-200">Ember</span>
-              </div>
-              <div class="mt-3 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <span id="enemy-fighter-emoji" class="text-4xl">🔥</span>
-                  <div>
-                    <h3 id="enemy-fighter-name" class="text-xl font-black text-white">Cinderkit</h3>
-                    <p class="text-xs text-slate-400">ATK: <span id="enemy-fighter-atk" class="font-bold text-white">44</span></p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <p class="text-xs text-slate-400">HP</p>
-                  <p id="enemy-fighter-hp-text" class="text-lg font-black text-rose-300">110 / 110</p>
-                </div>
-              </div>
-              <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-800">
-                <div id="enemy-fighter-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Move Buttons -->
-          <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button
-              id="move-quick-btn"
-              type="button"
-              class="rounded-2xl border border-indigo-400/40 bg-indigo-500/20 p-4 text-left hover:bg-indigo-500/30 transition cursor-pointer"
-            >
-              <p class="text-sm font-black text-white">⚡ Quick Strike</p>
-              <p class="text-xs text-indigo-200 mt-0.5">Fast reliable hit (1.0x ATK)</p>
-            </button>
-            <button
-              id="move-power-btn"
-              type="button"
-              class="rounded-2xl border border-amber-400/40 bg-amber-500/20 p-4 text-left hover:bg-amber-500/30 transition cursor-pointer"
-            >
-              <p class="text-sm font-black text-white">💥 Heavy Surge</p>
-              <p class="text-xs text-amber-200 mt-0.5">High damage burst (1.45x ATK)</p>
-            </button>
-            <button
-              id="move-heal-btn"
-              type="button"
-              class="rounded-2xl border border-emerald-400/40 bg-emerald-500/20 p-4 text-left hover:bg-emerald-500/30 transition cursor-pointer"
-            >
-              <p class="text-sm font-black text-white">💚 Recovery Pulse</p>
-              <p class="text-xs text-emerald-200 mt-0.5">Restores 35 HP & strikes</p>
-            </button>
-          </div>
-
-          <!-- Next Tower Floor Action (shown after winning a tower floor) -->
-          <div id="next-tower-floor-banner" class="hidden mt-5 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="text-sm font-black text-emerald-200">Tower Floor Cleared!</p>
-              <p id="next-tower-floor-text" class="text-xs text-emerald-100/80">Ready for the next floor up.</p>
-            </div>
-            <button
-              id="advance-next-tower-floor-btn"
-              type="button"
-              class="rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-black text-slate-950 hover:bg-emerald-300 transition cursor-pointer"
-            >
-              ⬆️ Battle Next Tower Floor →
-            </button>
-          </div>
-
-          <!-- Battle Log -->
-          <div id="battle-log" class="mt-6 h-44 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/90 p-4 space-y-1.5 text-xs sm:text-sm text-slate-300"></div>
-        </div>
-      </section>
-
-      <!-- LEADERBOARD TAB -->
-      <section id="tab-leaderboard" class="tab-panel hidden space-y-6">
-        <div class="rounded-3xl border border-white/10 bg-slate-900/75 p-6 sm:p-8 shadow-xl">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-black text-white">Jorgia Trainer Leaderboard</h2>
-              <p class="mt-1 text-sm text-slate-300">
-                Rankings combine Jorgedex discoveries, Battle Tower floor progress, Badges, and Cash.
-              </p>
-            </div>
-            <select
-              id="leaderboard-sort"
-              class="rounded-xl border border-white/15 bg-slate-950 px-4 py-2.5 text-sm font-bold text-white focus:border-indigo-400 focus:outline-none"
-            >
-              <option value="score">Sort by: Overall Rank Score</option>
-              <option value="tower">Sort by: Highest Tower Floor</option>
-              <option value="dex">Sort by: Jorgedex Caught</option>
-              <option value="cash">Sort by: Cash</option>
-            </select>
-          </div>
-
-          <div id="leaderboard-list" class="mt-6 space-y-3"></div>
-        </div>
-      </section>
-    </main>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. JORGEDEX DATA (120 UNIQUE JORGEMON)
-    // =========================================================================
-    const ELEMENTS = ['Spark', 'Ember', 'Tide', 'Verdant', 'Stone', 'Zephyr', 'Mythic'];
-    const EMOJIS_BY_ELEMENT = {
-      Spark: ['⚡', '🔋', '🌩️', '✨', '🔌', '💫'],
-      Ember: ['🔥', '🌋', '🧨', '☀️', '☄️', '🏮'],
-      Tide: ['🌊', '💧', '🐚', '🐋', '🧊', '🌀'],
-      Verdant: ['🌿', '🍃', '🌱', '🌳', '🍄', '🌸'],
-      Stone: ['🪨', '⛰️', '💎', '🛡️', '🗿', '🧱'],
-      Zephyr: ['🌪️', '🌬️', '🦅', '🪽', '☁️', '🎐'],
-      Mythic: ['👑', '🐉', '🌌', '🔮', '⭐', '🧿']
-    };
+    /* =========================================================================
+       1. SOUND ENGINE (Web Audio API - Zero External URLs)
+    ========================================================================= */
+    const Sound = (() => {
+      let ctx = null;
+      let muted = false;
 
-    const BASE_NAMES = [
-      'Voltpup', 'Cinderkit', 'Bubblyn', 'Mossling', 'Pebblor', 'Breezlet', 'Sparkfin', 'Pyroclaw',
-      'Tideling', 'Thornpaw', 'Cragmite', 'Galewing', 'Joltmane', 'Flintfox', 'Corallin', 'Briarhorn',
-      'Basaltor', 'Stratoswift', 'Amplion', 'Magmarok', 'Maelstrix', 'Sylphfern', 'Granititan', 'Aetherlyn',
-      'Dynavolt', 'Blazecrest', 'Hydronaut', 'Floradrake', 'Terrashell', 'Tempestail', 'Zaplynx', 'Solardash',
-      'Abyssfin', 'Verdantus', 'Obsidion', 'Cyclonox', 'Wattspark', 'Infernalis', 'Rippletail', 'Grovefang',
-      'Monolithos', 'Skylarkon', 'Voltstrike', 'Emberlyn', 'Tidecrest', 'Brambleclaw', 'Quakehorn', 'Zephyrus',
-      'Nanosurge', 'Cinderwing', 'Wavemancer', 'Rootwarden', 'Crystalgor', 'Cloudstrider', 'Plasmafang', 'Scorchling',
-      'Marinaraid', 'Sporeling', 'Ironcladon', 'Windshear', 'Thunderjaw', 'Ashdrake', 'Aquavortex', 'Timberwolf',
-      'Boulderback', 'Aeromancer', 'Sparklefin', 'Pyrofang', 'Tsunamix', 'Petalbloom', 'Duneclaw', 'Gustwing',
-      'Overvolt', 'Heliospark', 'Fathomclaw', 'Mossdrake', 'Chasmjaw', 'Skywardon', 'Kilowattz', 'Magmawing',
-      'Pelagorn', 'Thornback', 'Riftstone', 'Starlightor', 'Stormcore', 'Cinderhorn', 'Leviatide', 'Sylvanox',
-      'Prismarok', 'Vortexlyn', 'Blitzhound', 'Blazewing', 'Glacierfin', 'Verdantix', 'Titanrock', 'Galefang',
-      'Astralor', 'Chronoflux', 'Lumivolt', 'Solarflare', 'Abyssalor', 'Elderbark', 'Aegisrock', 'Nimbuslyn',
-      'Eternamax', 'Emberlord', 'Oceanusrex', 'Gaiaheart', 'Colossorok', 'Celestiawing', 'Voidspark', 'Sunburstor',
-      'Nereidfin', 'Worldroot', 'Diamondor', 'Astralwing', 'Jorgelord', 'Omnijorge', 'Infinityx', 'Zeniithor'
-    ];
+      function ensure() {
+        if (muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
 
-    const JORGEDEX = BASE_NAMES.slice(0, 120).map((name, idx) => {
-      const id = idx + 1;
-      const isMythic = id >= 115 || id % 24 === 0;
-      const element = isMythic ? 'Mythic' : ELEMENTS[idx % (ELEMENTS.length - 1)];
-      const pool = EMOJIS_BY_ELEMENT[element];
-      const emoji = pool[idx % pool.length];
-      const rarity = isMythic ? 'Mythic' : id % 7 === 0 ? 'Rare' : id % 3 === 0 ? 'Uncommon' : 'Common';
-      const maxHp = 85 + (id * 3) + (rarity === 'Mythic' ? 55 : rarity === 'Rare' ? 25 : 0);
-      const atk = 32 + Math.floor(id * 1.1) + (rarity === 'Mythic' ? 22 : rarity === 'Rare' ? 10 : 0);
+      function tone(freq, dur = 0.1, type = 'sine', vol = 0.08, slideTo = null) {
+        const c = ensure();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + dur);
+        gain.gain.setValueAtTime(vol, c.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start();
+        osc.stop(c.currentTime + dur);
+      }
 
       return {
-        id,
-        name,
-        element,
-        rarity,
-        emoji,
-        maxHp,
-        atk,
-        lore: `Entry #${String(id).padStart(3, '0')}: A ${rarity.toLowerCase()} ${element}-type Jorgemon documented across the Jorgia region.`
+        click: () => tone(520, 0.05, 'triangle', 0.06, 680),
+        flip: () => tone(420, 0.08, 'sine', 0.07, 740),
+        rip: () => {
+          tone(220, 0.18, 'sawtooth', 0.07, 90);
+          setTimeout(() => tone(640, 0.15, 'triangle', 0.06, 980), 90);
+        },
+        hit: () => tone(150, 0.16, 'sawtooth', 0.1, 55),
+        superHit: () => {
+          tone(180, 0.14, 'square', 0.09, 60);
+          setTimeout(() => tone(520, 0.2, 'sawtooth', 0.07, 880), 80);
+        },
+        cash: () => {
+          tone(880, 0.08, 'sine', 0.07);
+          setTimeout(() => tone(1320, 0.14, 'sine', 0.07), 70);
+        },
+        shiny: () => {
+          [523, 659, 784, 1046, 1318].forEach((f, idx) =>
+            setTimeout(() => tone(f, 0.22, 'triangle', 0.06), idx * 65)
+          );
+        },
+        victory: () => {
+          [523, 659, 784, 1046].forEach((f, idx) =>
+            setTimeout(() => tone(f, 0.28, 'triangle', 0.08), idx * 110)
+          );
+        },
+        toggleMute: () => { muted = !muted; return muted; },
+        isMuted: () => muted
       };
-    });
+    })();
 
-    const JORGEDEX_BY_ID = Object.fromEntries(JORGEDEX.map(j => [j.id, j]));
+    /* =========================================================================
+       2. PARTICLE FX & UI HELPERS
+    ========================================================================= */
+    const FX = (() => {
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let particles = [];
 
-    const TRAINER_STYLES = [
-      { id: 'spark', label: 'Spark Ranger', emoji: '⚡' },
-      { id: 'ember', label: 'Ember Striker', emoji: '🔥' },
-      { id: 'tide', label: 'Tide Keeper', emoji: '🌊' },
-      { id: 'mythic', label: 'Mythic Seeker', emoji: '👑' }
-    ];
-
-    const RIVAL_TRAINERS = [
-      { name: 'Rival Kai', avatar: '🔥', towerFloor: 18, badges: 1, dexCaught: 46, cash: 2400 },
-      { name: 'Champion Lyra', avatar: '👑', towerFloor: 42, badges: 4, dexCaught: 94, cash: 8900 },
-      { name: 'Ace Toby', avatar: '⚡', towerFloor: 11, badges: 1, dexCaught: 28, cash: 1350 },
-      { name: 'Ranger Maya', avatar: '🌿', towerFloor: 27, badges: 2, dexCaught: 67, cash: 4100 }
-    ];
-
-    // =========================================================================
-    // 2. APPLICATION STATE & STORAGE
-    // =========================================================================
-    const STORAGE_KEY = 'jorgemon_tcg_saves_v2';
-    let currentSlotId = 1;
-    let savesBySlot = {};
-    let appState = null;
-    let activeTab = 'packs';
-    let jorgedexFilterOwnedOnly = false;
-    let tutorialStepIndex = 0;
-
-    const TUTORIAL_STEPS = [
-      {
-        title: '1. Rip Booster Packs & Grow Your Roster',
-        body: 'Open free starter packs or buy packs with Cash to pull Jorgemon cards. Every Jorgemon you pull becomes available for your Battle Arena team.'
-      },
-      {
-        title: '2. Track All 120 Jorgemon in the Jorgedex',
-        body: 'Open the Jorgedex tab anytime to see all 120 Jorgemon. Unobtained ones stay greyed out so you immediately know which ones are still missing.'
-      },
-      {
-        title: '3. Enter the Battle Tower & Fight Floor by Floor',
-        body: 'Click Battle Tower to play an entrance cutscene and step straight into real turn-based battles on every floor. Win to earn Cash, Badges every 10 floors, and advance!'
+      function resize() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
       }
-    ];
+      window.addEventListener('resize', resize);
+      resize();
 
-    let battleState = {
-      mode: 'sparring', // 'sparring' or 'tower'
-      towerFloor: 1,
-      player: null,
-      enemy: null,
-      finished: false,
-      wonTowerFloor: false
-    };
-
-    function buildDefaultStateForSlot(slotId) {
-      return {
-        slotId,
-        hasSetupCharacter: false,
-        completedTutorial: false,
-        trainerName: '',
-        trainerStyle: 'spark',
-        cash: 500,
-        freePacks: 3,
-        towerFloor: 1,
-        badges: 0,
-        owned: { 1: 1, 3: 1, 4: 1 }, // Starter trio so battle works immediately
-        recentPulls: []
-      };
-    }
-
-    function loadPersistedData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          savesBySlot = parsed.savesBySlot || {};
-          currentSlotId = parsed.currentSlotId || 1;
-        }
-      } catch (err) {
-        console.error('Failed to parse saved game data:', err);
-        savesBySlot = {};
-      }
-
-      for (const id of [1, 2, 3]) {
-        if (!savesBySlot[id]) {
-          savesBySlot[id] = buildDefaultStateForSlot(id);
-        }
-      }
-      appState = savesBySlot[currentSlotId];
-    }
-
-    function saveState() {
-      if (!appState) return;
-      savesBySlot[currentSlotId] = appState;
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            currentSlotId,
-            savesBySlot
-          })
-        );
-      } catch (err) {
-        console.error('Failed to save state:', err);
-      }
-    }
-
-    // =========================================================================
-    // 3. UI HELPERS (TOAST, WHITE FLASH, SCREENS)
-    // =========================================================================
-    let toastTimeout = null;
-    function showToast(message) {
-      const banner = document.getElementById('toast-banner');
-      const msgEl = document.getElementById('toast-message');
-      if (!banner || !msgEl) return;
-      msgEl.textContent = message;
-      banner.classList.remove('opacity-0', '-translate-y-3');
-      banner.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        banner.classList.remove('opacity-100', 'translate-y-0');
-        banner.classList.add('opacity-0', '-translate-y-3');
-      }, 2600);
-    }
-
-    function triggerWhiteFlash(callback) {
-      const flash = document.getElementById('white-flash-overlay');
-      if (!flash) {
-        if (callback) callback();
-        return;
-      }
-      flash.classList.add('active');
-      setTimeout(() => {
-        if (callback) callback();
-        setTimeout(() => {
-          flash.classList.remove('active');
-        }, 180);
-      }, 220);
-    }
-
-    function showScreen(screenId) {
-      for (const id of ['save-slot-screen', 'character-setup-screen', 'tutorial-screen', 'main-game-shell']) {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', id !== screenId);
-      }
-    }
-
-    // =========================================================================
-    // 4. SAVE SLOTS, CHARACTER SETUP & TUTORIAL
-    // =========================================================================
-    function renderSaveSlotsUI() {
-      const grid = document.getElementById('save-slots-grid');
-      if (!grid) return;
-
-      grid.innerHTML = [1, 2, 3]
-        .map((slotId) => {
-          const slot = savesBySlot[slotId] || buildDefaultStateForSlot(slotId);
-          const styleObj = TRAINER_STYLES.find((s) => s.id === slot.trainerStyle) || TRAINER_STYLES[0];
-          const dexCount = Object.keys(slot.owned || {}).length;
-          const isNew = !slot.hasSetupCharacter;
-
-          return `
-            <div class="rounded-2xl border border-white/10 bg-slate-950/75 p-5 flex flex-col justify-between hover:border-indigo-400/50 transition">
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Save File ${slotId}</span>
-                  <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${isNew ? 'bg-emerald-500/15 text-emerald-300' : 'bg-indigo-500/15 text-indigo-200'}">
-                    ${isNew ? 'New File' : 'Active'}
-                  </span>
-                </div>
-
-                <div class="mt-4 flex items-center gap-3">
-                  <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800 text-2xl">
-                    ${isNew ? '🆕' : styleObj.emoji}
-                  </div>
-                  <div>
-                    <h3 class="text-lg font-black text-white">
-                      ${isNew ? `Empty Save ${slotId}` : escapeHtml(slot.trainerName)}
-                    </h3>
-                    <p class="text-xs text-slate-400">
-                      ${isNew ? 'Set name, pick style & play tutorial' : `${styleObj.label} • Floor ${slot.towerFloor}`}
-                    </p>
-                  </div>
-                </div>
-
-                ${
-                  isNew
-                    ? ''
-                    : `
-                  <div class="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-900/90 p-2.5 text-center text-xs">
-                    <div>
-                      <p class="text-slate-400">Cash</p>
-                      <p class="font-extrabold text-emerald-300">$${slot.cash}</p>
-                    </div>
-                    <div>
-                      <p class="text-slate-400">Dex</p>
-                      <p class="font-extrabold text-indigo-300">${dexCount}/120</p>
-                    </div>
-                    <div>
-                      <p class="text-slate-400">Badges</p>
-                      <p class="font-extrabold text-amber-300">${slot.badges}</p>
-                    </div>
-                  </div>
-                `
-                }
-              </div>
-
-              <div class="mt-5 flex items-center gap-2">
-                <button
-                  type="button"
-                  onclick="selectSaveSlot(${slotId})"
-                  class="flex-1 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-4 py-2.5 text-xs font-extrabold text-white hover:brightness-110 transition cursor-pointer"
-                >
-                  ${isNew ? 'Create Save' : 'Load Save'}
-                </button>
-                ${
-                  isNew
-                    ? ''
-                    : `
-                  <button
-                    type="button"
-                    onclick="resetSaveSlot(${slotId})"
-                    class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition cursor-pointer"
-                  >
-                    Wipe
-                  </button>
-                `
-                }
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function selectSaveSlot(slotId) {
-      currentSlotId = slotId;
-      appState = savesBySlot[slotId] || buildDefaultStateForSlot(slotId);
-      savesBySlot[slotId] = appState;
-      saveState();
-
-      triggerWhiteFlash(() => {
-        if (!appState.hasSetupCharacter) {
-          openCharacterSetup();
-        } else if (!appState.completedTutorial) {
-          openTutorial();
-        } else {
-          enterMainGame();
-        }
-      });
-    }
-
-    function resetSaveSlot(slotId) {
-      savesBySlot[slotId] = buildDefaultStateForSlot(slotId);
-      if (currentSlotId === slotId) {
-        appState = savesBySlot[slotId];
-      }
-      saveState();
-      renderSaveSlotsUI();
-      showToast(`Save File ${slotId} wiped.`);
-    }
-
-    function openCharacterSetup() {
-      const nameInput = document.getElementById('trainer-name-input');
-      if (nameInput) {
-        nameInput.value = appState.trainerName || '';
-      }
-      renderTrainerStyleOptions();
-      showScreen('character-setup-screen');
-      if (nameInput) setTimeout(() => nameInput.focus(), 50);
-    }
-
-    function renderTrainerStyleOptions() {
-      const container = document.getElementById('trainer-style-options');
-      if (!container) return;
-
-      container.innerHTML = TRAINER_STYLES.map((style) => {
-        const selected = appState.trainerStyle === style.id;
-        return `
-          <button
-            type="button"
-            onclick="chooseTrainerStyle('${style.id}')"
-            class="rounded-2xl border p-3 text-center transition cursor-pointer ${
-              selected
-                ? 'border-indigo-400 bg-indigo-500/20 text-white shadow-md'
-                : 'border-white/10 bg-slate-950/70 text-slate-300 hover:border-white/25'
-            }"
-          >
-            <div class="text-2xl">${style.emoji}</div>
-            <div class="mt-1 text-xs font-extrabold">${style.label}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function chooseTrainerStyle(styleId) {
-      appState.trainerStyle = styleId;
-      saveState();
-      renderTrainerStyleOptions();
-    }
-
-    function confirmCharacterAndGoToTutorial() {
-      const nameInput = document.getElementById('trainer-name-input');
-      const rawName = (nameInput ? nameInput.value : '').trim();
-      if (!rawName) {
-        showToast('Please type a name for your save file first.');
-        if (nameInput) nameInput.focus();
-        return;
-      }
-
-      appState.trainerName = rawName;
-      appState.hasSetupCharacter = true;
-      saveState();
-      openTutorial();
-    }
-
-    function openTutorial() {
-      tutorialStepIndex = 0;
-      renderTutorialStep();
-      showScreen('tutorial-screen');
-    }
-
-    function renderTutorialStep() {
-      const step = TUTORIAL_STEPS[tutorialStepIndex] || TUTORIAL_STEPS[0];
-      const badge = document.getElementById('tutorial-step-badge');
-      const title = document.getElementById('tutorial-title');
-      const body = document.getElementById('tutorial-body');
-      const prevBtn = document.getElementById('tutorial-prev-btn');
-      const nextBtn = document.getElementById('tutorial-next-btn');
-
-      if (badge) badge.textContent = `Tutorial ${tutorialStepIndex + 1} / ${TUTORIAL_STEPS.length}`;
-      if (title) title.textContent = step.title;
-      if (body) body.textContent = step.body;
-      if (prevBtn) prevBtn.disabled = tutorialStepIndex === 0;
-      if (nextBtn) {
-        nextBtn.textContent =
-          tutorialStepIndex === TUTORIAL_STEPS.length - 1 ? 'Finish Tutorial & Play ✓' : 'Next Step →';
-      }
-    }
-
-    function completeTutorialAndPlay() {
-      appState.completedTutorial = true;
-      saveState();
-      enterMainGame();
-      showToast(`Welcome, ${appState.trainerName}! Enjoy your starter packs & $500.`);
-    }
-
-    function enterMainGame() {
-      showScreen('main-game-shell');
-      updateHeaderStats();
-      switchTab(activeTab || 'packs');
-      if (!battleState.player || !battleState.enemy) {
-        startSparringBattle(false);
-      }
-    }
-
-    // =========================================================================
-    // 5. MAIN GAME HEADER, TABS & PACK OPENING
-    // =========================================================================
-    function updateHeaderStats() {
-      const styleObj = TRAINER_STYLES.find((s) => s.id === appState.trainerStyle) || TRAINER_STYLES[0];
-      const dexCount = Object.keys(appState.owned || {}).length;
-
-      setText('header-avatar', styleObj.emoji);
-      setText('header-trainer-name', appState.trainerName || 'Trainer');
-      setText('header-slot-label', `Slot ${currentSlotId}`);
-      setText('header-tower-floor', appState.towerFloor);
-      setText('header-badges', appState.badges);
-      setText('header-cash', appState.cash);
-      setText('header-dex-count', dexCount);
-      setText('free-packs-count', appState.freePacks);
-      setText('tower-btn-floor', appState.towerFloor);
-    }
-
-    function switchTab(tabName) {
-      activeTab = tabName;
-      document.querySelectorAll('.tab-panel').forEach((panel) => {
-        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-      });
-
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        const isCurrent = btn.dataset.tab === tabName;
-        btn.className = isCurrent
-          ? 'tab-btn rounded-xl bg-indigo-500 px-4 py-2 text-xs sm:text-sm font-extrabold text-white shadow cursor-pointer whitespace-nowrap'
-          : 'tab-btn rounded-xl bg-slate-800/80 px-4 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap';
-      });
-
-      if (tabName === 'jorgedex') renderJorgedex();
-      if (tabName === 'tower') renderTowerUI();
-      if (tabName === 'battle') renderBattleUI();
-      if (tabName === 'leaderboard') renderLeaderboard();
-    }
-
-    function pickRandomJorgemon() {
-      const roll = Math.random();
-      let pool = JORGEDEX;
-      if (roll < 0.08) {
-        pool = JORGEDEX.filter((j) => j.rarity === 'Mythic');
-      } else if (roll < 0.30) {
-        pool = JORGEDEX.filter((j) => j.rarity === 'Rare');
-      }
-      if (!pool.length) pool = JORGEDEX;
-      return pool[Math.floor(Math.random() * pool.length)];
-    }
-
-    function openPacks(packCount) {
-      const packCost = 100;
-      let pulledList = [];
-      let hadMythic = false;
-
-      for (let p = 0; p < packCount; p++) {
-        if (appState.freePacks > 0) {
-          appState.freePacks -= 1;
-        } else {
-          if (appState.cash < packCost) {
-            showToast('Not enough Cash! Win Battle Tower floors to earn more.');
-            break;
+      function loop() {
+        if (ctx && canvas) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles = particles.filter(p => p.life > 0);
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.22;
+            p.life -= 0.022;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
           }
-          appState.cash -= packCost;
+          ctx.globalAlpha = 1;
         }
+        requestAnimationFrame(loop);
+      }
+      loop();
 
-        for (let c = 0; c < 3; c++) {
-          const jorge = pickRandomJorgemon();
-          const isNew = !appState.owned[jorge.id];
-          appState.owned[jorge.id] = (appState.owned[jorge.id] || 0) + 1;
-          if (jorge.rarity === 'Mythic') hadMythic = true;
-          pulledList.push({ ...jorge, isNew });
+      return {
+        burst(x, y, colors = ['#fde047'], count = 30, speed = 8) {
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = (0.35 + Math.random() * 0.85) * speed;
+            particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 2,
+              size: 2.5 + Math.random() * 4,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              life: 0.7 + Math.random() * 0.5
+            });
+          }
         }
-      }
+      };
+    })();
 
-      if (!pulledList.length) {
-        updateHeaderStats();
-        return;
-      }
-
-      appState.recentPulls = pulledList;
-      saveState();
-      updateHeaderStats();
-      renderPulledCards(pulledList);
-
-      if (hadMythic) {
-        const overlay = document.getElementById('super-rare-overlay');
-        const textEl = document.getElementById('super-rare-text');
-        if (overlay && textEl) {
-          textEl.textContent = 'Mythic Jorgemon Pulled!';
-          overlay.classList.remove('hidden');
-          overlay.classList.add('flex');
-          setTimeout(() => {
-            overlay.classList.add('hidden');
-            overlay.classList.remove('flex');
-          }, 1500);
-        }
-      }
+    function screenShake() {
+      const root = document.getElementById('app');
+      if (!root) return;
+      root.classList.remove('shake');
+      void root.offsetWidth;
+      root.classList.add('shake');
     }
 
-    function renderPulledCards(cards) {
-      const grid = document.getElementById('pulled-cards-grid');
-      if (!grid) return;
+    function showToast(msg, borderClass = 'border-amber-400/60 text-amber-100') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `glass px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl ${borderClass}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
 
-      grid.innerHTML = cards
-        .map((card, i) => {
-          const rarityBadge =
-            card.rarity === 'Mythic'
-              ? 'bg-amber-400/20 text-amber-200 border-amber-300/40'
-              : card.rarity === 'Rare'
-              ? 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40'
-              : 'bg-slate-800 text-slate-300 border-white/10';
+    /* =========================================================================
+       3. GAME DATA: TYPES, RARITIES, & 120 JORGEMON
+    ========================================================================= */
+    const TYPES = {
+      Fire:     { icon: '🔥', color: '#ef4444', light: '#fb923c', dark: '#7f1d1d', accent: '#fde047', weak: 'Water',    resist: 'Ice' },
+      Water:    { icon: '💧', color: '#3b82f6', light: '#60a5fa', dark: '#1e3a8a', accent: '#bae6fd', weak: 'Electric', resist: 'Fire' },
+      Electric: { icon: '⚡', color: '#eab308', light: '#fde047', dark: '#713f12', accent: '#fef9c3', weak: 'Ground',   resist: 'Flying' },
+      Ground:   { icon: '🪨', color: '#a16207', light: '#d97706', dark: '#451a03', accent: '#fde68a', weak: 'Water',    resist: 'Electric' },
+      Flying:   { icon: '🌪️', color: '#0ea5e9', light: '#7dd3fc', dark: '#0c4a6e', accent: '#e0f2fe', weak: 'Electric', resist: 'Ground' },
+      Poison:   { icon: '☠️', color: '#a855f7', light: '#d8b4fe', dark: '#3b0764', accent: '#f3e8ff', weak: 'Ground',   resist: 'Poison' },
+      Dragon:   { icon: '🐉', color: '#6366f1', light: '#818cf8', dark: '#1e1b4b', accent: '#c7d2fe', weak: 'Ice',      resist: 'Fire' },
+      Ice:      { icon: '❄️', color: '#06b6d4', light: '#67e8f9', dark: '#164e63', accent: '#cffafe', weak: 'Fire',     resist: 'Water' },
+    };
+    const TYPE_LIST = Object.keys(TYPES);
 
-          return `
-            <div class="card-scene h-64 cursor-pointer" onclick="flipPulledCard(this)">
-              <div id="pull-card-inner-${i}" class="card-inner">
-                <div class="card-face flex flex-col items-center justify-center border border-indigo-400/40 bg-gradient-to-br from-indigo-900 via-slate-900 to-fuchsia-950 p-5 text-center shadow-xl">
-                  <div class="text-4xl float-slow">🃏</div>
-                  <p class="mt-3 text-xs font-extrabold uppercase tracking-widest text-indigo-300">Tap to Flip Card</p>
-                  <p class="mt-1 text-xs text-slate-400">#${String(card.id).padStart(3, '0')} • ${card.element}</p>
-                </div>
-                <div class="card-face card-front flex flex-col justify-between border border-white/15 bg-slate-900/95 p-5 shadow-xl">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${rarityBadge}">${card.rarity}</span>
-                    ${card.isNew ? '<span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-300">NEW!</span>' : '<span class="text-xs text-slate-400">Duplicate</span>'}
-                  </div>
-                  <div class="text-center my-2">
-                    <div class="text-5xl">${card.emoji}</div>
-                    <h3 class="mt-2 text-xl font-black text-white">${card.name}</h3>
-                    <p class="text-xs font-bold text-indigo-300">${card.element} Type</p>
-                  </div>
-                  <div class="flex items-center justify-between rounded-xl bg-slate-950/80 px-3 py-2 text-xs font-bold text-slate-300">
-                    <span>HP: ${card.maxHp}</span>
-                    <span>ATK: ${card.atk}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+    const RARITIES = [
+      { id: 'Common',          rank: 0, stars: 1, color: '#94a3b8', border: '#64748b', glow: 'rgba(148,163,184,0.3)', holo: false, sell: 15 },
+      { id: 'Rare',            rank: 1, stars: 2, color: '#38bdf8', border: '#0ea5e9', glow: 'rgba(56,189,248,0.45)', holo: false, sell: 35 },
+      { id: 'Epic',            rank: 2, stars: 3, color: '#c084fc', border: '#a855f7', glow: 'rgba(192,132,252,0.55)', holo: true,  sell: 80 },
+      { id: 'Legendary',       rank: 3, stars: 4, color: '#facc15', border: '#eab308', glow: 'rgba(250,204,21,0.65)', holo: true,  sell: 180 },
+      { id: 'Legendary Shiny', rank: 4, stars: 4, color: '#fde047', border: '#fbbf24', glow: 'rgba(253,224,71,0.8)',  holo: true,  sell: 300 },
+      { id: 'Shiny',           rank: 5, stars: 5, color: '#f472b6', border: '#ec4899', glow: 'rgba(244,114,182,0.8)', holo: true,  sell: 420 },
+      { id: 'Ultra Rare',      rank: 6, stars: 5, color: '#fb7185', border: '#f43f5e', glow: 'rgba(251,113,133,0.85)',holo: true,  sell: 600 },
+      { id: 'Mythic',          rank: 7, stars: 5, color: '#2dd4bf', border: '#14b8a6', glow: 'rgba(45,212,191,0.85)', holo: true,  sell: 900 },
+      { id: 'Mythic Shiny',    rank: 8, stars: 6, color: '#818cf8', border: '#6366f1', glow: 'rgba(129,140,248,0.9)', holo: true,  sell: 1400 },
+      { id: 'Universal',       rank: 9, stars: 6, color: '#f9a8d4', border: '#fde047', glow: 'rgba(250,204,21,1)',    holo: true,  sell: 2500 },
+    ];
+    const RARITY_MAP = Object.fromEntries(RARITIES.map(r => [r.id, r]));
+
+    // 15 unique names per type = 120 Jorgemon
+    // Across 8 types: 24 Stage-2 families (Basic -> Stage 1 -> Stage 2 = 72)
+    //                 12 Stage-3 families (Basic -> Stage 1 -> Stage 2 -> Stage 3 = 48)
+    // Total = 120 Jorgemon!
+    const JORGEMON_FAMILIES = {
+      Fire: [
+        { archetype: 'quadruped', names: ['Emberpup', 'Pyrofox', 'Infernox EX'] },
+        { archetype: 'golem',     names: ['Cindermole', 'Magmarupt', 'Volcanox', 'Calderon EX'] },
+        { archetype: 'brawler',   names: ['Sparkit', 'Blazelion', 'Solarex EX'] },
+        { archetype: 'avian',     names: ['Ashling', 'Scorchwing', 'Phoenixor', 'Sunflare EX'] },
+        { archetype: 'beast',     names: ['Coalcub', 'Lavabeast', 'Magmalord EX'] },
+      ],
+      Water: [
+        { archetype: 'serpent',   names: ['Bubblefin', 'Tidalsurge', 'Leviathor EX'] },
+        { archetype: 'amphibian', names: ['Dripplet', 'Aquaraptor', 'Tsunamex', 'Abyssalon EX'] },
+        { archetype: 'golem',     names: ['Shellbit', 'Coralguard', 'Poseidrake EX'] },
+        { archetype: 'spirit',    names: ['Dewdrop', 'Maelstrom', 'Hydroking', 'Oceanus EX'] },
+        { archetype: 'dragon',    names: ['Frostfin', 'Waveclaw', 'Krakenox EX'] },
+      ],
+      Electric: [
+        { archetype: 'quadruped', names: ['Zappup', 'Voltstrike', 'Thunderax EX'] },
+        { archetype: 'insect',    names: ['Sparkbug', 'Circuiton', 'Gigawatt', 'Voltking EX'] },
+        { archetype: 'feline',    names: ['Staticat', 'Shocklynx', 'Stormlord EX'] },
+        { archetype: 'crystal',   names: ['Ampbit', 'Teslaform', 'Magnetor', 'PlasmaEX'] },
+        { archetype: 'avian',     names: ['Boltkid', 'Ionwing', 'Zapfalcon EX'] },
+      ],
+      Ground: [
+        { archetype: 'golem',     names: ['Pebblet', 'Rockjaw', 'Terraxon EX'] },
+        { archetype: 'beast',     names: ['Sandmole', 'Dunecrusher', 'Quakeking', 'Titanrock EX'] },
+        { archetype: 'brawler',   names: ['Claycub', 'Bouldertitan', 'Obsidior EX'] },
+        { archetype: 'quadruped', names: ['Dustpup', 'Canyonback', 'Goliathor', 'Monolith EX'] },
+        { archetype: 'amphibian', names: ['Mudskip', 'Tremorbeast', 'Craterox EX'] },
+      ],
+      Flying: [
+        { archetype: 'avian',     names: ['Breezlet', 'Galewing', 'Tempestor EX'] },
+        { archetype: 'avian',     names: ['Chirpit', 'Skyraptor', 'Aetherhawk', 'Celestia EX'] },
+        { archetype: 'spirit',    names: ['Puffcloud', 'Stratos', 'Cyclonex EX'] },
+        { archetype: 'dragon',    names: ['Featherkid', 'Windblade', 'Zephyron', 'Solwind EX'] },
+        { archetype: 'insect',    names: ['Mistbird', 'Stormcrest', 'AeroEX'] },
+      ],
+      Poison: [
+        { archetype: 'insect',    names: ['Sludgebug', 'Venomfang', 'Toxiking EX'] },
+        { archetype: 'spirit',    names: ['Sporeskit', 'Blightmoth', 'Plagueor', 'Biohazard EX'] },
+        { archetype: 'serpent',   names: ['Acidpup', 'Vipercoil', 'Neurox EX'] },
+        { archetype: 'amphibian', names: ['Murklet', 'Miasma', 'Corrosia', 'Venomlord EX'] },
+        { archetype: 'hydra',     names: ['Gooey', 'Fumefang', 'Rotwyrm EX'] },
+      ],
+      Dragon: [
+        { archetype: 'dragon',    names: ['Drakeling', 'Wyvernox', 'Ignisdrake EX'] },
+        { archetype: 'hydra',     names: ['Scaledart', 'Chromafang', 'Astreon', 'OmegaEX'] },
+        { archetype: 'serpent',   names: ['Fanglet', 'Obsidrake', 'Infinityx EX'] },
+        { archetype: 'crystal',   names: ['Riftling', 'Starwyrm', 'Cosmodrake', 'AstralEX'] },
+        { archetype: 'brawler',   names: ['Gemscale', 'Mythdrake', 'Dracoking EX'] },
+      ],
+      Ice: [
+        { archetype: 'quadruped', names: ['Snowpup', 'Frostbite', 'Glacior EX'] },
+        { archetype: 'avian',     names: ['Icicle', 'Cryohawk', 'Blizzardex', 'Polaris EX'] },
+        { archetype: 'golem',     names: ['Chillbit', 'Permafrost', 'Avalanchon EX'] },
+        { archetype: 'crystal',   names: ['Flakelet', 'Subzero', 'Cryoking', 'AbsolEX'] },
+        { archetype: 'feline',    names: ['Rimecub', 'Tundrabeast', 'GlacierEX'] },
+      ],
+    };
+
+    const MOVE_TEMPLATES = {
+      Fire:     [['Ember Slash', 40], ['Roasting Heat', 80], ['Volcanic Meteor', 210], ['Blaze Nova', 150]],
+      Water:    [['Aqua Jet', 40], ['Tidal Crash', 85], ['Abyssal Surge', 200], ['Hydro Cannon', 160]],
+      Electric: [['Spark Jolt', 45], ['Thunder Fang', 90], ['Gigavolt Storm', 220], ['Plasma Beam', 155]],
+      Ground:   [['Sand Slam', 40], ['Magma Quake', 85], ['Tectonic Crush', 215], ['Rock Slide', 145]],
+      Flying:   [['Gust Slice', 35], ['Cyclone Dive', 80], ['Hurricane Strike', 195], ['Sky Fang', 150]],
+      Poison:   [['Toxic Spit', 40], ['Venom Burst', 75], ['Plague Vortex', 190], ['Acid Rain', 140]],
+      Dragon:   [['Dragon Claw', 50], ['Comet Breath', 95], ['Omega Flare', 240], ['Star Shred', 170]],
+      Ice:      [['Frost Shard', 40], ['Glacier Fang', 85], ['Absolute Zero', 210], ['Blizzard Roar', 155]],
+    };
+
+    const STATUS_BY_TYPE = {
+      Fire: 'Burn', Water: null, Electric: 'Paralyze', Ground: null,
+      Flying: null, Poison: 'Poison', Dragon: 'Burn', Ice: 'Freeze'
+    };
+
+    // Build all 120 Jorgemon with distinct evolutionary families & archetypes
+    // NOTE: 24 Stage-2 families (3 cards each) + 12 Stage-3 families (4 cards each) = 120 cards
+    // Every family is assigned a unique familyId so we can render evolution chains & thumbnails
+    const JORGEDEX = [];
+    let globalId = 1;
+    let familyCounter = 1;
+    for (const type of TYPE_LIST) {
+      const fams = JORGEMON_FAMILIES[type];
+      const movesPool = MOVE_TEMPLATES[type];
+      const tInfo = TYPES[type];
+
+      fams.forEach((fam, fIdx) => {
+        const famId = familyCounter++;
+        const len = fam.names.length; // 3 (Basic->Stage1->Stage2) or 4 (Basic->Stage1->Stage2->Stage3)
+        // Track ids in this family
+        const startId = globalId;
+        const familyIds = fam.names.map((_, k) => startId + k);
+
+        fam.names.forEach((name, stageIdx) => {
+          const isFinal = stageIdx === len - 1;
+          const stage =
+            stageIdx === 0 ? 'BASIC' :
+            stageIdx === 1 ? 'STAGE 1' :
+            stageIdx === 2 ? 'STAGE 2' : 'STAGE 3';
+
+          const evolvesFrom = stageIdx === 0 ? null : fam.names[stageIdx - 1];
+          const evolvesFromId = stageIdx === 0 ? null : (globalId - 1);
+          const hpBase = stageIdx === 0 ? 70 : stageIdx === 1 ? 140 : stageIdx === 2 ? 240 : 340;
+          const hp = hpBase + ((globalId * 17) % 5) * 10;
+
+          // Assign showcase rarity tier based on evolution stage & family
+          let rarityId = 'Common';
+          if (stageIdx === 0) rarityId = fIdx < 2 ? 'Common' : fIdx < 4 ? 'Rare' : 'Shiny';
+          else if (stageIdx === 1) rarityId = fIdx < 2 ? 'Rare' : fIdx < 4 ? 'Epic' : 'Legendary Shiny';
+          else if (stageIdx === 2) rarityId = isFinal ? (fIdx % 2 === 0 ? 'Legendary' : 'Ultra Rare') : 'Mythic';
+          else rarityId = fIdx % 2 === 0 ? 'Mythic Shiny' : 'Universal';
+
+          const m1 = movesPool[stageIdx === 0 ? 0 : 1];
+          const m2 = movesPool[isFinal ? 2 : 3];
+
+          JORGEDEX.push({
+            id: globalId,
+            num: String(globalId).padStart(3, '0'),
+            name,
+            type,
+            archetype: fam.archetype,
+            familyId: famId,
+            familyIds,
+            familyMaxStage: len - 1, // 2 or 3
+            stage,
+            stageIdx,
+            evolvesFrom,
+            evolvesFromId,
+            hp,
+            rarity: rarityId,
+            weakness: tInfo.weak,
+            resistance: tInfo.resist,
+            retreat: Math.min(4, stageIdx + 1),
+            moves: [
+              { name: m1[0], dmg: m1[1] + stageIdx * 20, cost: stageIdx >= 2 ? 2 : 1, desc: STATUS_BY_TYPE[type] ? `May inflict ${STATUS_BY_TYPE[type]} on the foe.` : 'A fierce elemental strike.', status: STATUS_BY_TYPE[type] },
+              { name: m2[0], dmg: m2[1] + (fIdx * 10) + (stageIdx === 3 ? 40 : 0), cost: stageIdx >= 2 ? 3 : 2, desc: 'Massive signature attack overflowing with energy.', status: null }
+            ]
+          });
+          globalId++;
+        });
+      });
+    }
+
+    const AI_TRAINERS = [
+      { id: 'blaze',  name: 'Blaze',  title: 'Fire Trainer',  type: 'Fire',     avatar: '🔥', reward: 160, cardIdx: 2 },
+      { id: 'marina', name: 'Marina', title: 'Wave Master',   type: 'Water',    avatar: '🌊', reward: 220, cardIdx: 17 },
+      { id: 'volt',   name: 'Volt',   title: 'Thunder Ace',   type: 'Electric', avatar: '⚡', reward: 280, cardIdx: 32 },
+      { id: 'terra',  name: 'Terra',  title: 'Quake King',    type: 'Ground',   avatar: '🪨', reward: 360, cardIdx: 47 },
+      { id: 'gale',   name: 'Gale',   title: 'Sky Pilot',     type: 'Flying',   avatar: '🌪️', reward: 440, cardIdx: 62 },
+      { id: 'venom',  name: 'Venom',  title: 'Toxic Expert',  type: 'Poison',   avatar: '☠️', reward: 540, cardIdx: 77 },
+      { id: 'draco',  name: 'Draco',  title: 'Dragon Lord',   type: 'Dragon',   avatar: '🐉', reward: 750, cardIdx: 92 },
+      { id: 'frost',  name: 'Frost',  title: 'Cryo Queen',    type: 'Ice',      avatar: '❄️', reward: 1000, cardIdx: 119 },
+    ];
+
+    const PACK_TYPES = [
+      {
+        id: 'base', name: 'Base Pack', price: 100, badge: 'SERIES 1',
+        desc: 'Standard odds across all 10 rarities. You earn 5 free packs from the tutorial!',
+        grad: 'linear-gradient(145deg,#1e3a8a 0%,#3b82f6 50%,#0f172a 100%)',
+        accent: '#60a5fa', icon: '📦', count: 5
+      },
+      {
+        id: 'evolution', name: 'Evolution Pack', price: 250, badge: 'STAGE 1 / 2 / 3',
+        desc: 'Massively boosted odds for Stage 1, Stage 2, and rare Stage 3 evolved Jorgemon!',
+        grad: 'linear-gradient(145deg,#4c1d95 0%,#9333ea 50%,#1e1b4b 100%)',
+        accent: '#d8b4fe', icon: '🧬', count: 5
+      },
+      {
+        id: 'guaranteed', name: 'Guaranteed Pack', price: 600, badge: 'LEGENDARY+',
+        desc: 'Guaranteed Legendary or higher rarity Jorgemon inside every single pack!',
+        grad: 'linear-gradient(145deg,#92400e 0%,#f59e0b 50%,#451a03 100%)',
+        accent: '#fde047', icon: '👑', count: 5
+      },
+      {
+        id: 'shiny', name: 'Shiny Pack', price: 1500, badge: 'ALL SHINY+',
+        desc: 'Every single card is Legendary Shiny, Shiny, Ultra Rare, Mythic, Mythic Shiny, or Universal!',
+        grad: 'linear-gradient(145deg,#831843 0%,#ec4899 35%,#06b6d4 70%,#0f172a 100%)',
+        accent: '#f9a8d4', icon: '✨', count: 5
+      },
+    ];
+
+    /* =========================================================================
+       4. UNIQUE PROCEDURAL SVG CREATURE GENERATOR (120 DISTINCT MODELS)
+          Every individual Jorgemon has its own distinct seed & silhouette, AND
+          every evolution stage (BASIC -> STAGE 1 -> STAGE 2 -> STAGE 3)
+          dramatically transforms the creature's body, pose, limbs, wings,
+          armor, horns, and energy aura so evolutions look unmistakably new!
+    ========================================================================= */
+    function seededRand(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function generateCreatureSVG(j, mini = false) {
+      const t = TYPES[j.type];
+      // Use j.id (not just familyId) so every single card & every evolution stage
+      // gets its own unique visual traits, color shift, markings, and accessories.
+      const famRng = seededRand(j.familyId * 7919 + 1337);
+      const rng = seededRand(j.id * 9973 + j.stageIdx * 313 + 77);
+
+      const s = j.stageIdx; // 0: Basic, 1: Stage 1, 2: Stage 2, 3: Stage 3
+      const scale = [0.76, 0.88, 0.98, 1.06][s] || 1.0;
+
+      // Noticeable color shift per stage so evolutions feel like real transformations
+      const baseHue = Math.floor(famRng() * 44 - 22);
+      const stageHueShift = [0, 18, -24, 42][s] * (j.familyId % 2 === 0 ? 1 : -1);
+      const hueShift = baseHue + stageHueShift;
+
+      const eyeStyle = (Math.floor(rng() * 5) + s) % 5;     // 0: fierce, 1: cute, 2: visor, 3: glowing, 4: slit
+      const hornStyle = (Math.floor(rng() * 5) + s) % 5;    // 0: spike, 1: twin curve, 2: antlers, 3: crown, 4: crest
+      const patternStyle = (Math.floor(rng() * 4) + s) % 4; // 0: stripes, 1: spots, 2: runes, 3: plates
+      const bgStyle = Math.floor(rng() * 3);                // 0: radial burst, 1: diagonal beam, 2: ringed eclipse
+
+      const gradId = `cg-${j.id}-${mini ? 'm' : 'f'}`;
+      const bgId = `bg-${j.id}-${mini ? 'm' : 'f'}`;
+      const accentGradId = `ag-${j.id}-${mini ? 'm' : 'f'}`;
+
+      // Dramatically different silhouettes per stage:
+      // Stage 0 (BASIC): compact, round, cute juvenile form
+      // Stage 1 (STAGE 1): taller, angular, elongated limbs/snout/fins, first spikes
+      // Stage 2 (STAGE 2): massive armored/winged/multi-limbed apex form
+      // Stage 3 (STAGE 3): godlike cosmic/mythic form with floating shields/halos/wings
+      const arch = j.archetype || 'quadruped';
+      let bodySVG = '';
+
+      if (s === 0) {
+        // BASIC: Small, cute, simple silhouettes varied by archetype
+        const rx = 34 + Math.floor(rng() * 10);
+        const ry = 28 + Math.floor(rng() * 10);
+        if (arch === 'serpent' || arch === 'hydra') {
+          bodySVG = `
+            <path d="M98,136 Q128,88 156,118 T208,92" fill="none" stroke="url(#${gradId})" stroke-width="20" stroke-linecap="round"/>
+            <circle cx="204" cy="92" r="18" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
           `;
-        })
-        .join('');
+        } else if (arch === 'avian') {
+          bodySVG = `
+            <ellipse cx="110" cy="108" rx="22" ry="12" transform="rotate(-25 110 108)" fill="${t.dark}" stroke="#0f172a" stroke-width="2.5"/>
+            <ellipse cx="190" cy="108" rx="22" ry="12" transform="rotate(25 190 108)" fill="${t.dark}" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="150" cy="106" r="32" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="142,102 150,114 158,102" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+          `;
+        } else if (arch === 'crystal' || arch === 'golem') {
+          bodySVG = `
+            <polygon points="150,56 186,98 170,144 130,144 114,98" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="150,66 170,98 150,126 130,98" fill="#fff" opacity="0.22"/>
+          `;
+        } else if (arch === 'insect') {
+          bodySVG = `
+            <ellipse cx="150" cy="120" rx="34" ry="22" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="150" cy="88" r="24" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <path d="M134,66 Q120,42 108,52 M166,66 Q180,42 192,52" fill="none" stroke="${t.accent}" stroke-width="3.5" stroke-linecap="round"/>
+          `;
+        } else {
+          bodySVG = `
+            <ellipse cx="150" cy="122" rx="${rx}" ry="${ry}" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <ellipse cx="150" cy="128" rx="${rx * 0.55}" ry="${ry * 0.5}" fill="${t.accent}" opacity="0.55"/>
+            <circle cx="150" cy="86" r="26" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <ellipse cx="122" cy="144" rx="10" ry="7" fill="${t.dark}" stroke="#0f172a" stroke-width="2.5"/>
+            <ellipse cx="178" cy="144" rx="10" ry="7" fill="${t.dark}" stroke="#0f172a" stroke-width="2.5"/>
+          `;
+        }
+      } else if (s === 1) {
+        // STAGE 1: Sleeker, angular, athletic mid-evolution with shoulder pads, fins, or flared wings
+        if (arch === 'serpent' || arch === 'hydra') {
+          bodySVG = `
+            <path d="M62,146 Q104,48 152,118 T240,68" fill="none" stroke="url(#${gradId})" stroke-width="28" stroke-linecap="round"/>
+            <path d="M88,108 L68,78 M148,108 L156,74 M204,88 L194,56" stroke="${t.accent}" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="222,50 264,66 238,88 214,72" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+          `;
+        } else if (arch === 'avian' || arch === 'flying') {
+          bodySVG = `
+            <path d="M150,94 Q88,28 28,62 Q76,94 128,116 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+            <path d="M150,94 Q212,28 272,62 Q224,94 172,116 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="150,52 184,104 164,148 136,148 116,104" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="138,82 150,104 162,82" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+          `;
+        } else if (arch === 'golem' || arch === 'crystal') {
+          bodySVG = `
+            <polygon points="150,34 202,68 188,148 112,148 98,68" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3.5"/>
+            <polygon points="88,68 58,104 82,138 106,104" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="212,68 242,104 218,138 194,104" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="150,52 174,90 150,126 126,90" fill="${t.accent}" opacity="0.5"/>
+          `;
+        } else if (arch === 'insect') {
+          bodySVG = `
+            <path d="M138,88 L72,42 L92,98 Z" fill="${t.accent}" opacity="0.7" stroke="#0f172a" stroke-width="2"/>
+            <path d="M162,88 L228,42 L208,98 Z" fill="${t.accent}" opacity="0.7" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="150,56 184,96 168,148 132,148 116,96" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <path d="M118,108 L76,128 M182,108 L224,128 M122,128 L86,154 M178,128 L214,154" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+          `;
+        } else {
+          bodySVG = `
+            <path d="M98,118 Q62,84 44,108 Q64,132 104,134 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="150,48 196,86 184,150 116,150 104,86" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="150,48 176,78 150,96 124,78" fill="${t.dark}" opacity="0.55"/>
+            <circle cx="150" cy="70" r="24" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <rect x="92" y="96" width="20" height="44" rx="8" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
+            <rect x="188" y="96" width="20" height="44" rx="8" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
+          `;
+        }
+      } else if (s === 2) {
+        // STAGE 2: Massive apex evolution — huge wings/armor/multi-head/blades
+        if (arch === 'hydra') {
+          bodySVG = `
+            <ellipse cx="150" cy="132" rx="64" ry="30" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3.5"/>
+            <path d="M126,118 Q84,66 70,50" stroke="url(#${gradId})" stroke-width="20" stroke-linecap="round" fill="none"/>
+            <path d="M174,118 Q216,66 230,50" stroke="url(#${gradId})" stroke-width="20" stroke-linecap="round" fill="none"/>
+            <path d="M150,112 L150,44" stroke="url(#${accentGradId})" stroke-width="22" stroke-linecap="round"/>
+            <circle cx="70" cy="48" r="19" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="230" cy="48" r="19" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="150" cy="42" r="22" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+          `;
+        } else if (arch === 'serpent') {
+          bodySVG = `
+            <path d="M116,96 Q38,16 14,82 Q66,102 108,118 Z" fill="url(#${accentGradId})" stroke="${t.accent}" stroke-width="3"/>
+            <path d="M184,96 Q262,16 286,82 Q234,102 192,118 Z" fill="url(#${accentGradId})" stroke="${t.accent}" stroke-width="3"/>
+            <path d="M54,152 Q100,44 150,124 T248,58" fill="none" stroke="url(#${gradId})" stroke-width="34" stroke-linecap="round"/>
+            <polygon points="222,34 274,56 242,88 208,64" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3.5"/>
+          `;
+        } else {
+          bodySVG = `
+            <path d="M114,90 Q42,10 14,78 Q62,106 108,122 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+            <path d="M186,90 Q258,10 286,78 Q238,106 192,122 Z" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="150,24 214,68 202,152 98,152 86,68" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3.5"/>
+            <polygon points="150,48 190,82 150,136 110,82" fill="${t.accent}" opacity="0.55" stroke="#0f172a" stroke-width="2"/>
+            <rect x="64" y="84" width="30" height="58" rx="10" fill="${t.dark}" stroke="${t.accent}" stroke-width="2.5"/>
+            <rect x="206" y="84" width="30" height="58" rx="10" fill="${t.dark}" stroke="${t.accent}" stroke-width="2.5"/>
+            <circle cx="150" cy="64" r="24" fill="url(#${gradId})" stroke="#0f172a" stroke-width="3"/>
+          `;
+        }
+      } else {
+        // STAGE 3: Mythic / Universal sovereign form — celestial halo, floating shards, grand wings & golden crest
+        bodySVG = `
+          <circle cx="150" cy="88" r="78" fill="none" stroke="#fde047" stroke-width="3.5" stroke-dasharray="14,8" opacity="0.85"/>
+          <path d="M150,90 Q58,2 8,58 Q48,118 118,126 Z" fill="url(#${accentGradId})" stroke="#fde047" stroke-width="3"/>
+          <path d="M150,90 Q242,2 292,58 Q252,118 182,126 Z" fill="url(#${accentGradId})" stroke="#fde047" stroke-width="3"/>
+          <polygon points="56,34 70,58 56,82 42,58" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
+          <polygon points="244,34 258,58 244,82 230,58" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
+          <polygon points="150,18 206,70 188,154 112,154 94,70" fill="url(#${gradId})" stroke="#fde047" stroke-width="3.5"/>
+          <polygon points="150,42 184,88 150,138 116,88" fill="#fff" opacity="0.32"/>
+          <circle cx="150" cy="66" r="26" fill="url(#${accentGradId})" stroke="#0f172a" stroke-width="3"/>
+          <polygon points="122,42 134,10 150,32 166,10 178,42" fill="#fde047" stroke="#0f172a" stroke-width="2.5"/>
+        `;
+      }
 
-      // Auto-flip cards smoothly one by one
-      cards.forEach((_, idx) => {
-        setTimeout(() => {
-          const inner = document.getElementById(`pull-card-inner-${idx}`);
-          if (inner) inner.classList.add('is-flipped');
-        }, 180 + idx * 140);
-      });
+      // Horns / Crest evolution (omitted on Stage 3 because Stage 3 already has the Sovereign Crown)
+      let hornSVG = '';
+      if (s < 3) {
+        if (hornStyle === 1) {
+          hornSVG = `<path d="M126,56 Q102,22 92,42 M174,56 Q198,22 208,42" fill="none" stroke="${t.accent}" stroke-width="${4.5 + s * 1.5}" stroke-linecap="round"/>`;
+        } else if (hornStyle === 2) {
+          hornSVG = `<path d="M124,52 L102,16 M112,34 L94,30 M176,52 L198,16 M188,34 L206,30" stroke="${t.accent}" stroke-width="5" stroke-linecap="round"/>`;
+        } else if (hornStyle === 3 && s >= 1) {
+          hornSVG = `<polygon points="126,50 134,22 150,42 166,22 174,50" fill="#fde047" stroke="#0f172a" stroke-width="2"/>`;
+        } else if (hornStyle === 4) {
+          hornSVG = `<polygon points="142,46 150,14 158,46" fill="${t.accent}" stroke="#0f172a" stroke-width="2"/>`;
+        }
+      }
+
+      // Expressive Eyes
+      let eyesSVG = '';
+      if (eyeStyle === 2) {
+        eyesSVG = `<rect x="124" y="64" width="52" height="11" rx="5.5" fill="#0f172a"/><rect x="128" y="67" width="44" height="5" rx="2.5" fill="${s === 3 ? '#fde047' : t.accent}"/>`;
+      } else if (eyeStyle === 3) {
+        eyesSVG = `<circle cx="134" cy="70" r="6.5" fill="#fef08a"/><circle cx="166" cy="70" r="6.5" fill="#fef08a"/>`;
+      } else if (eyeStyle === 4) {
+        eyesSVG = `<polygon points="122,66 144,74 124,76" fill="#fff"/><polygon points="178,66 156,74 176,76" fill="#fff"/>`;
+      } else {
+        eyesSVG = `
+          <ellipse cx="134" cy="70" rx="7.5" ry="6" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+          <ellipse cx="166" cy="70" rx="7.5" ry="6" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="136" cy="70" r="3.2" fill="#0f172a"/>
+          <circle cx="164" cy="70" r="3.2" fill="#0f172a"/>
+        `;
+      }
+
+      // Stage 2 & Stage 3 Energy Aura
+      const auraSVG = s >= 2 ? `
+        <path d="M18,165 Q55,35 110,88 Q150,6 190,88 Q245,35 282,165 Z" fill="${t.color}" opacity="${s === 3 ? 0.5 : 0.3}"/>
+      ` : '';
+
+      // Markings
+      let markingSVG = '';
+      if (patternStyle === 0) markingSVG = `<path d="M126,118 L174,118 M132,130 L168,130" stroke="#0f172a" stroke-width="3" opacity="0.35"/>`;
+      else if (patternStyle === 1) markingSVG = `<circle cx="132" cy="116" r="5" fill="#fff" opacity="0.35"/><circle cx="168" cy="122" r="6" fill="#fff" opacity="0.35"/>`;
+      else if (patternStyle === 2) markingSVG = `<path d="M150,108 L158,122 L150,136 L142,122 Z" fill="${t.accent}" opacity="0.65"/>`;
+
+      const bgDecor = bgStyle === 1
+        ? `<polygon points="0,175 110,0 190,0 80,175" fill="#fff" opacity="0.08"/>`
+        : bgStyle === 2
+        ? `<circle cx="150" cy="88" r="70" fill="none" stroke="#fff" stroke-width="2" opacity="0.14"/>`
+        : '';
+
+      return `
+        <svg viewBox="0 0 300 175" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="${bgId}" cx="50%" cy="40%" r="72%">
+              <stop offset="0%" stop-color="${t.light}"/>
+              <stop offset="55%" stop-color="${t.color}"/>
+              <stop offset="100%" stop-color="${t.dark}"/>
+            </radialGradient>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${t.light}"/>
+              <stop offset="50%" stop-color="${t.color}"/>
+              <stop offset="100%" stop-color="${t.dark}"/>
+            </linearGradient>
+            <linearGradient id="${accentGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${s === 3 ? '#fde047' : t.accent}"/>
+              <stop offset="55%" stop-color="${t.color}"/>
+              <stop offset="100%" stop-color="${t.dark}"/>
+            </linearGradient>
+          </defs>
+          <rect width="300" height="175" fill="url(#${bgId})"/>
+          ${bgDecor}
+          <g style="filter: hue-rotate(${hueShift}deg)">
+            ${auraSVG}
+            <g transform="translate(150,96) scale(${scale}) translate(-150,-96)">
+              ${bodySVG}
+              ${markingSVG}
+              ${hornSVG}
+              ${s < 3 || arch !== 'hydra' ? eyesSVG : ''}
+            </g>
+          </g>
+        </svg>
+      `;
     }
 
-    function flipPulledCard(sceneEl) {
-      const inner = sceneEl.querySelector('.card-inner');
-      if (inner) inner.classList.toggle('is-flipped');
-    }
+    /* =========================================================================
+       5. RENDER A COMPLETE HOLOGRAPHIC JORGEMON CARD
+    ========================================================================= */
+    function renderCardHTML(j, opts = {}) {
+      const {
+        unowned = false,
+        count = 0,
+        size = 'normal', // 'small' | 'normal' | 'large'
+        onClick = '',
+        extraClass = ''
+      } = opts;
 
-    // =========================================================================
-    // 6. JORGEDEX (UNOBTAINED GREYED OUT)
-    // =========================================================================
-    function renderJorgedex() {
-      const grid = document.getElementById('jorgedex-grid');
-      const searchInput = document.getElementById('jorgedex-search');
-      if (!grid) return;
+      const t = TYPES[j.type];
+      const r = RARITY_MAP[j.rarity] || RARITIES[0];
+      const isHigh = r.rank >= 3; // Legendary+
+      const starsStr = '★'.repeat(Math.min(5, r.stars)) + (r.stars > 5 ? `+` : '');
+      const widthClass = size === 'small' ? 'w-full' : size === 'large' ? 'w-full max-w-[330px]' : 'w-full max-w-[260px]';
+      const prevJ = j.evolvesFromId ? JORGEDEX[j.evolvesFromId - 1] : null;
 
-      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-      const filtered = JORGEDEX.filter((entry) => {
-        const ownedCount = appState.owned[entry.id] || 0;
-        if (jorgedexFilterOwnedOnly && ownedCount <= 0) return false;
-        if (!query) return true;
-        return (
-          entry.name.toLowerCase().includes(query) ||
-          entry.element.toLowerCase().includes(query) ||
-          String(entry.id).includes(query)
-        );
-      });
+      return `
+        <div class="card-scene ${widthClass} ${extraClass}">
+          <div
+            class="jorge-card ${unowned ? 'card-unowned' : ''} ${r.holo && !unowned ? 'rarity-glow' : ''}"
+            style="--glow-col:${r.glow}; border: 4px solid ${unowned ? '#334155' : r.border}; background: linear-gradient(160deg, #111827 0%, ${t.dark} 45%, #090d16 100%);"
+            onmousemove="tiltCard(event, this)"
+            onmouseleave="resetTilt(this)"
+            ${onClick ? `onclick="${onClick}"` : ''}
+          >
+            ${r.holo && !unowned ? '<div class="holo-sheen"></div>' : ''}
 
-      grid.innerHTML = filtered
-        .map((entry) => {
-          const count = appState.owned[entry.id] || 0;
-          const isOwned = count > 0;
-
-          return `
-            <div class="rounded-2xl border p-4 transition ${
-              isOwned
-                ? 'border-white/15 bg-slate-950/80'
-                : 'border-white/5 bg-slate-950/35 opacity-55 grayscale'
-            }">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-extrabold text-slate-400">#${String(entry.id).padStart(3, '0')}</span>
-                <span class="rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                  isOwned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
-                }">
-                  ${isOwned ? `Owned ×${count}` : 'Greyed Out'}
+            <!-- Card Top Header -->
+            <div class="relative z-10 flex items-center justify-between px-2.5 pt-2 pb-1 gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${prevJ && !unowned && size !== 'small' ? `
+                  <div class="w-7 h-7 rounded-full overflow-hidden border-2 border-amber-300 shrink-0 bg-slate-900" title="Evolves from ${prevJ.name}">
+                    ${generateCreatureSVG(prevJ, true)}
+                  </div>
+                ` : ''}
+                <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-900/90 border border-white/25 text-amber-300 shrink-0">
+                  ${unowned ? '???' : j.stage}
+                </span>
+                <span class="font-display font-bold text-white truncate ${size === 'small' ? 'text-xs' : 'text-sm'}">
+                  ${unowned ? 'Unknown' : j.name}
                 </span>
               </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-[9px] font-bold text-amber-200">HP</span>
+                <span class="font-display font-black text-white ${size === 'small' ? 'text-xs' : 'text-base'}">${unowned ? '???' : j.hp}</span>
+                <span class="text-sm leading-none">${t.icon}</span>
+              </div>
+            </div>
 
-              <div class="mt-3 flex items-center gap-3">
-                <div class="text-3xl">${entry.emoji}</div>
-                <div>
-                  <h3 class="text-base font-black text-white">${entry.name}</h3>
-                  <p class="text-xs font-semibold text-indigo-300">${entry.element} • ${entry.rarity}</p>
+            <!-- Procedural Artwork Window -->
+            <div class="relative z-10 mx-2 rounded-lg overflow-hidden border-2" style="border-color: ${unowned ? '#334155' : t.accent}; height: ${size === 'small' ? '105px' : size === 'large' ? '175px' : '135px'};">
+              ${generateCreatureSVG(j)}
+              ${isHigh && !unowned ? `<div class="absolute top-1.5 right-1.5 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-black/70 border border-amber-300 text-amber-300">${r.id.toUpperCase()}</div>` : ''}
+              ${count > 1 && !unowned ? `<div class="absolute bottom-1.5 right-1.5 text-[10px] font-black px-1.5 py-0.5 rounded-md bg-emerald-600/90 border border-emerald-300 text-white">x${count}</div>` : ''}
+            </div>
+
+            <!-- Moves Section -->
+            <div class="relative z-10 px-2.5 py-2 space-y-1.5 ${size === 'small' ? 'text-[10px]' : 'text-xs'}">
+              ${unowned ? `
+                <div class="text-center py-4 text-slate-400 font-bold tracking-widest">NOT DISCOVERED</div>
+              ` : j.moves.map(m => `
+                <div class="bg-black/40 border border-white/10 rounded-lg px-2 py-1">
+                  <div class="flex items-center justify-between font-bold text-white">
+                    <span class="flex items-center gap-1 truncate">
+                      <span>${t.icon}</span>
+                      <span class="truncate">${m.name}</span>
+                    </span>
+                    <span class="font-display text-amber-300 font-black ml-1">${m.dmg}</span>
+                  </div>
+                  ${size !== 'small' ? `<div class="text-[10px] text-slate-300 leading-tight mt-0.5">${m.desc}</div>` : ''}
                 </div>
-              </div>
-
-              <p class="mt-3 text-xs text-slate-400 line-clamp-2">${entry.lore}</p>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-bold text-slate-400">
-                <span>HP ${entry.maxHp}</span>
-                <span>ATK ${entry.atk}</span>
-              </div>
+              `).join('')}
             </div>
-          `;
-        })
-        .join('');
-    }
 
-    // =========================================================================
-    // 7. BATTLE TOWER (CUTSCENE -> LIVE BATTLE EVERY FLOOR)
-    // =========================================================================
-    function getTowerFloorEnemy(floor) {
-      const base = JORGEDEX[(floor - 1) % JORGEDEX.length];
-      const scale = 1 + (floor - 1) * 0.08;
-      const isBoss = floor % 10 === 0;
-      return {
-        ...base,
-        name: isBoss ? `Tower Warden ${base.name}` : `Floor ${floor} ${base.name}`,
-        maxHp: Math.round(base.maxHp * scale * (isBoss ? 1.3 : 1)),
-        hp: Math.round(base.maxHp * scale * (isBoss ? 1.3 : 1)),
-        atk: Math.round(base.atk * scale * (isBoss ? 1.2 : 1)),
-        cashReward: 120 + floor * 25 + (isBoss ? 250 : 0),
-        isBoss
-      };
-    }
-
-    function renderTowerUI() {
-      const floor = appState.towerFloor;
-      const enemy = getTowerFloorEnemy(floor);
-      setText('tower-btn-floor', floor);
-      setText('tower-cutscene-title', `Floor ${floor}: ${enemy.name}`);
-      setText(
-        'tower-cutscene-desc',
-        `Step into the Tower elevator and ascend to Floor ${floor} to face ${enemy.name} (${enemy.element} Type, ${enemy.maxHp} HP).`
-      );
-      setText(
-        'tower-reward-preview',
-        `Reward: +$${enemy.cashReward} Cash${floor % 10 === 0 ? ' + 🏅 Trainer Badge!' : ''}`
-      );
-
-      const listEl = document.getElementById('tower-floors-list');
-      if (!listEl) return;
-
-      const floors = [floor, floor + 1, floor + 2, floor + 3, floor + 4];
-      listEl.innerHTML = floors
-        .map((f) => {
-          const foe = getTowerFloorEnemy(f);
-          const isCurrent = f === floor;
-          return `
-            <div class="rounded-2xl border p-3.5 ${
-              isCurrent ? 'border-amber-400/50 bg-amber-500/10' : 'border-white/10 bg-slate-950/65'
-            }">
-              <div class="flex items-center justify-between text-xs font-extrabold">
-                <span class="${isCurrent ? 'text-amber-300' : 'text-slate-300'}">Floor ${f}</span>
-                ${f % 10 === 0 ? '<span class="text-amber-300">🏅 Boss</span>' : '<span class="text-slate-400">Battle</span>'}
-              </div>
-              <p class="mt-1.5 text-sm font-black text-white truncate">${foe.emoji} ${foe.name}</p>
-              <p class="text-[11px] text-slate-400">HP ${foe.maxHp} • ATK ${foe.atk}</p>
+            <!-- Footer Bar: Weakness / Resistance / Card # -->
+            <div class="relative z-10 flex items-center justify-between px-2.5 pb-2 pt-0.5 text-[9px] text-slate-300 font-semibold border-t border-white/10">
+              <span>W:${TYPES[j.weakness].icon}×2</span>
+              <span class="font-display tracking-wider" style="color:${unowned ? '#64748b' : r.color};">${unowned ? j.num : `${j.num}/120 ${starsStr}`}</span>
+              <span>R:${TYPES[j.resistance].icon}-30</span>
             </div>
-          `;
-        })
-        .join('');
+          </div>
+        </div>
+      `;
     }
 
-    function enterTowerCutsceneAndBattle(targetFloor = appState.towerFloor) {
-      appState.towerFloor = targetFloor;
-      saveState();
-      updateHeaderStats();
-
-      const foe = getTowerFloorEnemy(targetFloor);
-      setText('tower-cutscene-title', `Entering Tower Floor ${targetFloor}...`);
-      setText(
-        'tower-cutscene-desc',
-        `The heavy bronze gates slide open! Your footsteps echo up the spiral stairs toward ${foe.name}. Battle begins now!`
-      );
-      showToast(`Entering Battle Tower Floor ${targetFloor}!`);
-
-      setTimeout(() => {
-        startTowerFloorBattle(targetFloor);
-      }, 650);
+    function tiltCard(e, el) {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const rx = ((y / rect.height) - 0.5) * -14;
+      const ry = ((x / rect.width) - 0.5) * 14;
+      el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
+      el.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+      el.style.setProperty('--my', `${(y / rect.height) * 100}%`);
     }
 
-    function getPlayerStarterFighter() {
-      const ownedIds = Object.keys(appState.owned || {})
-        .map(Number)
-        .filter((id) => (appState.owned[id] || 0) > 0 && JORGEDEX_BY_ID[id]);
+    function resetTilt(el) {
+      el.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+    }
 
-      const chosen = ownedIds.length ? JORGEDEX_BY_ID[ownedIds[0]] : JORGEDEX[0];
+    /* =========================================================================
+       6. SAVE SYSTEM (3 Persistent Slots via localStorage)
+    ========================================================================= */
+    const STORAGE_KEY = 'jorgemon_tcg_series1_saves_v1';
+
+    function loadAllSaves() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [null, null, null];
+    }
+
+    function persistAllSaves(saves) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saves)); } catch (e) {}
+    }
+
+    function createNewSave(name) {
       return {
-        ...chosen,
-        hp: chosen.maxHp
+        name: name.trim() || 'Trainer',
+        money: 200,
+        packs: { base: 0, evolution: 0, guaranteed: 0, shiny: 0 },
+        collection: {}, // { [jorgemonId]: count }
+        tutorialDone: false,
+        wins: 0,
+        updatedAt: new Date().toLocaleDateString()
       };
     }
 
-    function startTowerFloorBattle(floor) {
-      const player = getPlayerStarterFighter();
-      const enemy = getTowerFloorEnemy(floor);
+    /* =========================================================================
+       7. APP STATE
+    ========================================================================= */
+    let saves = loadAllSaves();
+    let activeSlot = null;
+    let state = {
+      screen: 'saves', // saves | name | cutscene | tut_pack | tut_battle | mode | hub
+      tab: 'packs',    // packs | jorgedex | battle | sell
+      filterType: 'All',
+      filterOwned: 'All',
+      openingPack: null, // { type, cards: [], revealed: [] }
+      battle: null,
+      selectedCardId: null,
+    };
 
-      battleState = {
-        mode: 'tower',
-        towerFloor: floor,
-        player,
-        enemy,
-        finished: false,
-        wonTowerFloor: false
-      };
-
-      switchTab('battle');
-      renderBattleUI();
-      clearBattleLog();
-      appendBattleLog(`🏰 Tower Floor ${floor} battle started against ${enemy.name}!`);
+    function currentSave() { return saves[activeSlot]; }
+    function saveGame() {
+      if (activeSlot === null || !saves[activeSlot]) return;
+      saves[activeSlot].updatedAt = new Date().toLocaleDateString();
+      persistAllSaves(saves);
     }
 
-    function startSparringBattle(switchToArena = true) {
-      const player = getPlayerStarterFighter();
-      const randEntry = JORGEDEX[Math.floor(Math.random() * JORGEDEX.length)];
-
-      battleState = {
-        mode: 'sparring',
-        towerFloor: appState.towerFloor,
-        player,
-        enemy: {
-          ...randEntry,
-          hp: randEntry.maxHp,
-          cashReward: 60
-        },
-        finished: false,
-        wonTowerFloor: false
-      };
-
-      if (switchToArena) {
-        switchTab('battle');
-      }
-      renderBattleUI();
-      clearBattleLog();
-      appendBattleLog(`⚔️ Sparring match began: ${player.name} vs ${randEntry.name}!`);
+    function ownedUniqueCount(s = currentSave()) {
+      if (!s) return 0;
+      return Object.values(s.collection).filter(c => c > 0).length;
     }
 
-    // =========================================================================
-    // 8. BATTLE ENGINE & LOGGING
-    // =========================================================================
-    function renderBattleUI() {
-      const { mode, towerFloor, player, enemy, finished, wonTowerFloor } = battleState;
-      if (!player || !enemy) return;
-
-      setText(
-        'battle-mode-badge',
-        mode === 'tower' ? `🏰 Battle Tower • Floor ${towerFloor}` : '⚔️ Arena Sparring'
-      );
-      setText(
-        'battle-title',
-        mode === 'tower' ? `Tower Floor ${towerFloor}: ${enemy.name}` : `Sparring vs ${enemy.name}`
-      );
-      setText('enemy-label', mode === 'tower' ? `Tower Floor ${towerFloor} Guardian` : 'Sparring Rival');
-
-      setText('player-fighter-emoji', player.emoji);
-      setText('player-fighter-name', player.name);
-      setText('player-fighter-type', player.element);
-      setText('player-fighter-atk', player.atk);
-      setText('player-fighter-hp-text', `${Math.max(0, player.hp)} / ${player.maxHp}`);
-
-      const pPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
-      const pBar = document.getElementById('player-fighter-hp-bar');
-      if (pBar) pBar.style.width = `${pPct}%`;
-
-      setText('enemy-fighter-emoji', enemy.emoji);
-      setText('enemy-fighter-name', enemy.name);
-      setText('enemy-fighter-type', enemy.element);
-      setText('enemy-fighter-atk', enemy.atk);
-      setText('enemy-fighter-hp-text', `${Math.max(0, enemy.hp)} / ${enemy.maxHp}`);
-
-      const ePct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
-      const eBar = document.getElementById('enemy-fighter-hp-bar');
-      if (eBar) eBar.style.width = `${ePct}%`;
-
-      for (const btnId of ['move-quick-btn', 'move-power-btn', 'move-heal-btn']) {
-        const btn = document.getElementById(btnId);
-        if (btn) btn.disabled = finished;
-      }
-
-      const nextBanner = document.getElementById('next-tower-floor-banner');
-      const nextText = document.getElementById('next-tower-floor-text');
-      if (nextBanner) {
-        nextBanner.classList.toggle('hidden', !(mode === 'tower' && wonTowerFloor));
-      }
-      if (nextText) {
-        nextText.textContent = `Floor ${towerFloor} defeated! Advance to Floor ${towerFloor + 1} for an even bigger reward.`;
-      }
+    function addCardToSave(jId) {
+      const s = currentSave();
+      s.collection[jId] = (s.collection[jId] || 0) + 1;
+      saveGame();
     }
 
-    function executePlayerMove(moveType) {
-      if (battleState.finished) return;
-      const { player, enemy, mode, towerFloor } = battleState;
-
-      if (moveType === 'heal') {
-        const healAmt = 35;
-        player.hp = Math.min(player.maxHp, player.hp + healAmt);
-        const dmg = Math.max(10, Math.round(player.atk * 0.8));
-        enemy.hp = Math.max(0, enemy.hp - dmg);
-        appendBattleLog(`💚 ${player.name} restored ${healAmt} HP and struck ${enemy.name} for ${dmg} damage!`);
-      } else if (moveType === 'power') {
-        const dmg = Math.max(15, Math.round(player.atk * 1.45));
-        enemy.hp = Math.max(0, enemy.hp - dmg);
-        appendBattleLog(`💥 ${player.name} unleashed Heavy Surge on ${enemy.name} for ${dmg} damage!`);
-      } else {
-        const dmg = Math.max(12, Math.round(player.atk));
-        enemy.hp = Math.max(0, enemy.hp - dmg);
-        appendBattleLog(`⚡ ${player.name} hit ${enemy.name} with Quick Strike for ${dmg} damage!`);
+    /* =========================================================================
+       8. PACK OPENING LOGIC
+    ========================================================================= */
+    function rollRarityForPack(packId, isLastCard = false) {
+      const r = Math.random() * 100;
+      if (packId === 'shiny') {
+        if (r < 28) return 'Legendary Shiny';
+        if (r < 54) return 'Shiny';
+        if (r < 74) return 'Ultra Rare';
+        if (r < 88) return 'Mythic';
+        if (r < 96) return 'Mythic Shiny';
+        return 'Universal';
       }
+      if (packId === 'guaranteed' && isLastCard) {
+        if (r < 35) return 'Legendary';
+        if (r < 58) return 'Legendary Shiny';
+        if (r < 75) return 'Shiny';
+        if (r < 88) return 'Ultra Rare';
+        if (r < 95) return 'Mythic';
+        if (r < 98.5) return 'Mythic Shiny';
+        return 'Universal';
+      }
+      // Base & Evolution standard rarity curve
+      if (r < 42) return 'Common';
+      if (r < 68) return 'Rare';
+      if (r < 84) return 'Epic';
+      if (r < 92) return 'Legendary';
+      if (r < 95.5) return 'Legendary Shiny';
+      if (r < 97.5) return 'Shiny';
+      if (r < 98.8) return 'Ultra Rare';
+      if (r < 99.5) return 'Mythic';
+      if (r < 99.85) return 'Mythic Shiny';
+      return 'Universal';
+    }
 
-      if (enemy.hp <= 0) {
-        battleState.finished = true;
-        const reward = enemy.cashReward || 75;
-        appState.cash += reward;
-
-        if (mode === 'tower') {
-          battleState.wonTowerFloor = true;
-          appState.towerFloor = Math.max(appState.towerFloor, towerFloor + 1);
-          if (towerFloor % 10 === 0) {
-            appState.badges += 1;
-            appendBattleLog(`🏅 Earned a Trainer Badge on Floor ${towerFloor}!`);
-          }
-          appendBattleLog(`🏆 Victory on Tower Floor ${towerFloor}! Earned +$${reward} Cash!`);
-          showToast(`Floor ${towerFloor} cleared! +$${reward}`);
-        } else {
-          appendBattleLog(`🏆 ${player.name} won the sparring match! Earned +$${reward} Cash!`);
-          showToast(`Victory! +$${reward} Cash`);
+    function generatePackCards(packId) {
+      const cards = [];
+      for (let i = 0; i < 5; i++) {
+        const rarity = rollRarityForPack(packId, i === 4);
+        let pool = JORGEDEX;
+        if (packId === 'evolution') {
+          pool = JORGEDEX.filter(j => j.stageIdx >= (Math.random() < 0.78 ? 1 : 0));
         }
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        cards.push({ ...pick, rarity });
+      }
+      return cards;
+    }
 
-        saveState();
-        updateHeaderStats();
-        renderBattleUI();
+    /* =========================================================================
+       9. RENDERING ENGINE
+    ========================================================================= */
+    const app = document.getElementById('app');
+
+    function render() {
+      if (state.screen === 'saves') return renderSavesScreen();
+      if (state.screen === 'name') return renderNameScreen();
+      if (state.screen === 'cutscene') return renderIntroCutscene();
+      if (state.screen === 'tut_pack') return renderTutorialPack();
+      if (state.screen === 'tut_battle') return renderBattleScreen(true);
+      if (state.screen === 'mode') return renderModeSelect();
+      if (state.screen === 'hub') return renderHub();
+    }
+
+    /* --- SCREEN 1: 3 SAVE FILES --- */
+    function renderSavesScreen() {
+      app.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
+          <div class="text-center mb-10">
+            <div class="inline-block px-4 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-[0.25em] mb-3">
+              SERIES 1 • 120 JORGEMON
+            </div>
+            <h1 class="font-display text-5xl md:text-7xl font-black tracking-tight bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-500 bg-clip-text text-transparent drop-shadow-2xl">
+              JORGEMON TCG
+            </h1>
+            <p class="text-slate-400 text-sm mt-2">Pronounced <span class="text-cyan-300 font-semibold">"Georgemon TCG"</span> • Choose a Save File</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+            ${[0, 1, 2].map(idx => {
+              const s = saves[idx];
+              if (!s) {
+                return `
+                  <button onclick="selectSaveSlot(${idx})" class="glass rounded-2xl p-8 border-dashed border-2 border-slate-600/80 hover:border-amber-400 transition-all group flex flex-col items-center justify-center min-h-[220px]">
+                    <div class="w-16 h-16 rounded-full bg-slate-800 group-hover:bg-amber-500/20 flex items-center justify-center text-3xl mb-4 transition">＋</div>
+                    <div class="font-display text-xl font-bold text-slate-300 group-hover:text-amber-300">Save File ${idx + 1}</div>
+                    <div class="text-xs text-slate-500 mt-1">Empty Slot • Click to Start</div>
+                  </button>
+                `;
+              }
+              return `
+                <div class="glass rounded-2xl p-6 border border-white/15 hover:border-cyan-400/70 transition-all flex flex-col justify-between min-h-[220px] relative">
+                  <button onclick="event.stopPropagation(); deleteSave(${idx})" title="Delete Save" class="absolute top-3 right-3 text-slate-500 hover:text-rose-400 text-xs font-bold px-2 py-1 rounded bg-black/30">✕</button>
+                  <div onclick="selectSaveSlot(${idx})" class="cursor-pointer flex-1 flex flex-col justify-between">
+                    <div>
+                      <div class="text-xs text-cyan-400 font-bold tracking-widest uppercase">Save File ${idx + 1}</div>
+                      <div class="font-display text-2xl font-black text-white mt-1">${s.name}</div>
+                    </div>
+                    <div class="space-y-2 mt-5 text-sm">
+                      <div class="flex justify-between"><span class="text-slate-400">Jorgedex</span><span class="font-bold text-amber-300">${ownedUniqueCount(s)} / 120</span></div>
+                      <div class="flex justify-between"><span class="text-slate-400">Balance</span><span class="font-bold text-emerald-400">$${s.money.toLocaleString()}</span></div>
+                      <div class="flex justify-between"><span class="text-slate-400">Status</span><span class="text-xs text-slate-300">${s.tutorialDone ? 'TCG Ready' : 'In Tutorial'}</span></div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/10 text-center text-xs font-bold text-cyan-300">CONTINUE ▶</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSaveSlot(idx) {
+      Sound.click();
+      activeSlot = idx;
+      if (!saves[idx]) {
+        state.screen = 'name';
+      } else if (!saves[idx].tutorialDone) {
+        state.screen = 'cutscene';
+      } else {
+        state.screen = 'mode';
+      }
+      render();
+    }
+
+    function deleteSave(idx) {
+      Sound.click();
+      saves[idx] = null;
+      persistAllSaves(saves);
+      showToast(`Save File ${idx + 1} cleared.`);
+      render();
+    }
+
+    /* --- SCREEN 2: NAME SELECTION --- */
+    function renderNameScreen() {
+      app.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
+          <div class="glass rounded-3xl p-8 md:p-10 w-full max-w-md border border-white/15 shadow-2xl">
+            <div class="text-xs text-amber-300 font-bold tracking-[0.2em] uppercase mb-2">Save File ${activeSlot + 1}</div>
+            <h2 class="font-display text-3xl font-black text-white mb-2">Welcome, Trainer!</h2>
+            <p class="text-slate-400 text-sm mb-6">Enter your name to begin your Jorgemon TCG: Series 1 journey.</p>
+            <input id="trainer-name-input" type="text" maxlength="16" placeholder="e.g. George"
+              class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-600 focus:border-amber-400 outline-none text-white font-bold text-lg mb-6" />
+            <div class="flex gap-3">
+              <button onclick="state.screen='saves'; render();" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Back</button>
+              <button onclick="confirmTrainerName()" class="btn-gold flex-1 py-3 rounded-xl text-base">Start Adventure →</button>
+            </div>
+          </div>
+        </div>
+      `;
+      setTimeout(() => document.getElementById('trainer-name-input')?.focus(), 50);
+    }
+
+    function confirmTrainerName() {
+      const inp = document.getElementById('trainer-name-input');
+      const name = (inp?.value || '').trim();
+      if (!name) return showToast('Please enter a trainer name!', 'border-rose-400 text-rose-200');
+      Sound.shiny();
+      saves[activeSlot] = createNewSave(name);
+      saveGame();
+      state.screen = 'cutscene';
+      render();
+    }
+
+    /* --- SCREEN 3: ANIMATED INTRO CUTSCENE --- */
+    function renderIntroCutscene() {
+      const s = currentSave();
+      app.innerHTML = `
+        <div class="cinema-bar top-0"></div>
+        <div class="cinema-bar bottom-0"></div>
+        <div class="fixed inset-0 flex flex-col items-center justify-center bg-black/95 z-[80] p-6 text-center">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.22),transparent_65%)]"></div>
+          <div class="relative z-10 max-w-2xl space-y-6">
+            <div class="text-xs font-bold tracking-[0.4em] text-amber-300 uppercase">A New Era Begins</div>
+            <h1 class="font-display text-4xl md:text-6xl font-black text-white leading-tight">
+              Welcome, <span class="text-amber-400">${s.name}</span>!
+            </h1>
+            <p class="text-slate-300 text-base md:text-lg leading-relaxed">
+              120 legendary Jorgemon across 8 elemental types await discovery.
+              Open holographic booster packs, complete your Jorgedex, and battle rival AI Trainers for glory!
+            </p>
+            <div class="flex justify-center gap-4 pt-2">
+              <button onclick="startTutorialPack()" class="btn-gold px-8 py-3.5 rounded-xl text-base">Begin Tutorial ▶</button>
+              <button onclick="startTutorialPack()" class="px-5 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-sm font-bold">Skip</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startTutorialPack() {
+      Sound.click();
+      // Tutorial pack gives a guaranteed great starter pull
+      const starter = [
+        { ...JORGEDEX[0], rarity: 'Common' },
+        { ...JORGEDEX[15], rarity: 'Rare' },
+        { ...JORGEDEX[30], rarity: 'Epic' },
+        { ...JORGEDEX[1], rarity: 'Legendary' },
+        { ...JORGEDEX[2], rarity: 'Legendary Shiny' },
+      ];
+      state.openingPack = { type: 'base', cards: starter, revealed: [false,false,false,false,false], ripped: false, isTutorial: true };
+      state.screen = 'tut_pack';
+      render();
+    }
+
+    /* --- SCREEN 4: TUTORIAL PACK OPENING --- */
+    function renderTutorialPack() {
+      app.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
+          <div class="mb-4 text-center">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-bold tracking-widest">TUTORIAL • STEP 1 OF 2</span>
+            <h2 class="font-display text-3xl font-black text-white mt-2">Open Your First Booster Pack!</h2>
+          </div>
+          ${renderPackOpeningInner()}
+        </div>
+      `;
+    }
+
+    function renderPackOpeningInner() {
+      const op = state.openingPack;
+      const pInfo = PACK_TYPES.find(p => p.id === op.type) || PACK_TYPES[0];
+      if (!op.ripped) {
+        return `
+          <div class="flex flex-col items-center">
+            <div id="pack-wrapper" onclick="ripOpenPack()" class="pack-float cursor-pointer w-64 h-96 rounded-3xl p-1 shadow-2xl border-2 border-white/30 relative overflow-hidden" style="background:${pInfo.grad};">
+              <div class="holo-sheen"></div>
+              <div class="h-full w-full rounded-[20px] border border-white/25 flex flex-col items-center justify-between p-6 text-center relative z-10">
+                <div class="text-xs font-black tracking-[0.25em] text-white/90 bg-black/40 px-3 py-1 rounded-full">${pInfo.badge}</div>
+                <div>
+                  <div class="text-6xl mb-3 drop-shadow-xl">${pInfo.icon}</div>
+                  <div class="font-display text-2xl font-black text-white">${pInfo.name}</div>
+                  <div class="text-xs text-white/80 mt-1">5 Holographic Cards</div>
+                </div>
+                <div class="btn-gold px-5 py-2 rounded-full text-xs">TAP TO RIP OPEN!</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const allRevealed = op.revealed.every(Boolean);
+      return `
+        <div class="w-full max-w-6xl">
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 justify-items-center mb-8">
+            ${op.cards.map((c, i) => {
+              if (!op.revealed[i]) {
+                return `
+                  <button onclick="revealCard(${i})" class="w-full max-w-[210px] aspect-[2.5/3.5] rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 flex flex-col items-center justify-center shadow-xl hover:scale-105 transition">
+                    <div class="text-4xl mb-2">❓</div>
+                    <div class="text-xs font-bold text-amber-300 tracking-wider">TAP TO FLIP</div>
+                  </button>
+                `;
+              }
+              return `<div class="reveal-pop w-full flex justify-center">${renderCardHTML(c, { size: 'small', onClick: `inspectCard(${c.id})` })}</div>`;
+            }).join('')}
+          </div>
+          <div class="flex justify-center gap-4">
+            ${!allRevealed ? `<button onclick="revealAllCards()" class="btn-primary px-6 py-3 rounded-xl">Reveal All ✨</button>` : ''}
+            ${allRevealed ? (op.isTutorial
+              ? `<button onclick="startTutorialBattle()" class="btn-gold px-8 py-3.5 rounded-xl text-base">Next: First Battle →</button>`
+              : `<button onclick="finishPackOpening()" class="btn-gold px-8 py-3.5 rounded-xl text-base">Awesome! Back to Packs</button>`) : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function ripOpenPack() {
+      const el = document.getElementById('pack-wrapper');
+      Sound.rip();
+      if (el) el.classList.add('rip-animate');
+      FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047','#38bdf8','#f472b6','#fff'], 45, 11);
+      setTimeout(() => {
+        state.openingPack.ripped = true;
+        render();
+      }, 600);
+    }
+
+    function revealCard(i) {
+      const op = state.openingPack;
+      if (op.revealed[i]) return;
+      op.revealed[i] = true;
+      const c = op.cards[i];
+      addCardToSave(c.id);
+      const r = RARITY_MAP[c.rarity];
+      if (r.rank >= 3) {
+        Sound.shiny();
+        screenShake();
+        FX.burst(window.innerWidth / 2, window.innerHeight / 2, [r.color, '#fde047', '#fff'], 55, 12);
+        showToast(`✨ ${c.rarity.toUpperCase()} PULL: ${c.name}!`);
+      } else {
+        Sound.flip();
+      }
+      render();
+    }
+
+    function revealAllCards() {
+      const op = state.openingPack;
+      op.cards.forEach((c, i) => {
+        if (!op.revealed[i]) {
+          op.revealed[i] = true;
+          addCardToSave(c.id);
+        }
+      });
+      Sound.shiny();
+      FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047','#38bdf8','#f472b6'], 50, 11);
+      render();
+    }
+
+    function finishPackOpening() {
+      state.openingPack = null;
+      render();
+    }
+
+    /* --- TUTORIAL BATTLE & MAIN BATTLE ENGINE --- */
+    function startTutorialBattle() {
+      Sound.click();
+      const playerCard = JORGEDEX[2]; // Infernox EX from tutorial pack
+      const enemyCard = JORGEDEX[15]; // Bubblefin
+      state.battle = {
+        isTutorial: true,
+        trainer: { name: 'Rival Guide', avatar: '🧑‍🎓', reward: 100 },
+        player: { card: playerCard, hp: playerCard.hp, maxHp: playerCard.hp, status: null },
+        enemy: { card: enemyCard, hp: enemyCard.hp, maxHp: enemyCard.hp, status: null },
+        turn: 'player',
+        log: `Tutorial Battle started! Use ${playerCard.name}'s moves to defeat ${enemyCard.name}!`,
+        finished: false,
+        winner: null
+      };
+      state.screen = 'tut_battle';
+      render();
+    }
+
+    function startTrainerBattle(trainerId) {
+      const s = currentSave();
+      const ownedIds = Object.keys(s.collection).map(Number).filter(id => s.collection[id] > 0);
+      if (!ownedIds.length) return showToast('Open a pack first to get Jorgemon!');
+      // Auto-select strongest owned Jorgemon if none selected
+      const chosenId = state.selectedCardId && s.collection[state.selectedCardId] > 0
+        ? state.selectedCardId
+        : ownedIds.sort((a, b) => JORGEDEX[b - 1].hp - JORGEDEX[a - 1].hp)[0];
+      const playerCard = JORGEDEX[chosenId - 1];
+      const trainer = AI_TRAINERS.find(t => t.id === trainerId);
+      const enemyCard = JORGEDEX[trainer.cardIdx];
+
+      Sound.click();
+      state.battle = {
+        isTutorial: false,
+        trainer,
+        player: { card: playerCard, hp: playerCard.hp, maxHp: playerCard.hp, status: null },
+        enemy: { card: enemyCard, hp: enemyCard.hp, maxHp: enemyCard.hp, status: null },
+        turn: 'player',
+        log: `${trainer.name} sent out ${enemyCard.name}! Choose your move!`,
+        finished: false,
+        winner: null
+      };
+      render();
+    }
+
+    function spawnFloatingDamage(targetId, text, color = '#fde047') {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const span = document.createElement('div');
+      span.className = 'dmg-float fixed z-[140] font-display text-4xl font-black pointer-events-none drop-shadow-2xl';
+      span.style.left = `${rect.left + rect.width / 2}px`;
+      span.style.top = `${rect.top + rect.height / 3}px`;
+      span.style.color = color;
+      span.textContent = text;
+      document.body.appendChild(span);
+      FX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, [color, '#fff'], 28, 9);
+      setTimeout(() => span.remove(), 1100);
+    }
+
+    function executeMove(moveIdx) {
+      const b = state.battle;
+      if (!b || b.finished || b.turn !== 'player') return;
+      const move = b.player.card.moves[moveIdx];
+      let dmg = move.dmg;
+      let note = '';
+      if (b.enemy.card.weakness === b.player.card.type) { dmg *= 2; note = ' SUPER EFFECTIVE (×2)!'; Sound.superHit(); }
+      else if (b.enemy.card.resistance === b.player.card.type) { dmg = Math.max(10, dmg - 30); note = ' Resisted (-30).'; Sound.hit(); }
+      else { Sound.hit(); }
+
+      b.enemy.hp = Math.max(0, b.enemy.hp - dmg);
+      b.turn = 'busy';
+      b.log = `${b.player.card.name} used ${move.name} for ${dmg} DMG!${note}`;
+      screenShake();
+      spawnFloatingDamage('enemy-card-box', `-${dmg}`, note.includes('SUPER') ? '#fde047' : '#fb7185');
+      render();
+
+      if (b.enemy.hp <= 0) {
+        setTimeout(() => {
+          b.finished = true;
+          b.winner = 'player';
+          Sound.victory();
+          FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047','#4ade80','#38bdf8'], 65, 13);
+          const s = currentSave();
+          if (b.isTutorial) {
+            s.tutorialDone = true;
+            s.packs.base = (s.packs.base || 0) + 5;
+            s.money += 100;
+            b.log = `VICTORY! Tutorial complete! You earned 5 Base Packs and $100!`;
+          } else {
+            s.money += b.trainer.reward;
+            s.wins = (s.wins || 0) + 1;
+            b.log = `VICTORY! You defeated ${b.trainer.name} and earned $${b.trainer.reward}!`;
+          }
+          saveGame();
+          render();
+        }, 700);
         return;
       }
 
-      // Enemy counterattack
-      const enemyDmg = Math.max(8, Math.round(enemy.atk * (0.85 + Math.random() * 0.25)));
-      player.hp = Math.max(0, player.hp - enemyDmg);
-      appendBattleLog(`🔥 ${enemy.name} countered for ${enemyDmg} damage!`);
+      // Enemy counter-attack
+      setTimeout(() => {
+        const em = b.enemy.card.moves[Math.random() < 0.6 ? 0 : 1];
+        let edmg = Math.max(20, Math.floor(em.dmg * (b.isTutorial ? 0.35 : 0.72)));
+        b.player.hp = Math.max(0, b.player.hp - edmg);
+        b.log = `${b.enemy.card.name} used ${em.name} for ${edmg} DMG!`;
+        Sound.hit();
+        screenShake();
+        spawnFloatingDamage('player-card-box', `-${edmg}`, '#ef4444');
+        if (b.player.hp <= 0) {
+          b.finished = true;
+          b.winner = 'enemy';
+          b.log = `Defeated by ${b.trainer.name}! Open more packs to power up and rematch!`;
+        } else {
+          b.turn = 'player';
+        }
+        render();
+      }, 950);
+    }
 
-      if (player.hp <= 0) {
-        battleState.finished = true;
-        appendBattleLog(`💫 ${player.name} was knocked out!`);
-        showToast('Your Jorgemon fainted! Start a battle to try again.');
+    function renderBattleScreen(isStandalone = false) {
+      const b = state.battle;
+      const pPct = Math.max(0, (b.player.hp / b.player.maxHp) * 100);
+      const ePct = Math.max(0, (b.enemy.hp / b.enemy.maxHp) * 100);
+
+      const content = `
+        <div class="w-full max-w-5xl mx-auto p-4 md:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              ${isStandalone ? `<span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-bold tracking-widest">TUTORIAL • STEP 2 OF 2</span>` : ''}
+              <h2 class="font-display text-2xl md:text-3xl font-black text-white mt-1">
+                VS ${b.trainer.avatar} ${b.trainer.name}
+              </h2>
+            </div>
+            ${!isStandalone ? `<button onclick="state.battle=null; render();" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Leave Battle</button>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-6">
+            <!-- Player Side -->
+            <div class="glass rounded-2xl p-4 flex flex-col items-center">
+              <div class="w-full flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-emerald-300">YOU • ${b.player.card.name}</span>
+                <span>${b.player.hp} / ${b.player.maxHp} HP</span>
+              </div>
+              <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-4">
+                <div class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-500" style="width:${pPct}%"></div>
+              </div>
+              <div id="player-card-box" class="w-full flex justify-center">${renderCardHTML(b.player.card, { size: 'normal' })}</div>
+            </div>
+
+            <!-- Enemy Side -->
+            <div class="glass rounded-2xl p-4 flex flex-col items-center">
+              <div class="w-full flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-rose-300">${b.trainer.name.toUpperCase()} • ${b.enemy.card.name}</span>
+                <span>${b.enemy.hp} / ${b.enemy.maxHp} HP</span>
+              </div>
+              <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-4">
+                <div class="h-full bg-gradient-to-r from-rose-600 to-amber-400 transition-all duration-500" style="width:${ePct}%"></div>
+              </div>
+              <div id="enemy-card-box" class="w-full flex justify-center">${renderCardHTML(b.enemy.card, { size: 'normal' })}</div>
+            </div>
+          </div>
+
+          <!-- Battle Log & Move Controls -->
+          <div class="glass rounded-2xl p-5 border border-white/15">
+            <div class="text-sm md:text-base font-bold text-amber-200 mb-4 text-center">${b.log}</div>
+            ${b.finished ? `
+              <div class="flex justify-center">
+                ${b.isTutorial
+                  ? `<button onclick="state.battle=null; state.screen='mode'; render();" class="btn-gold px-8 py-3.5 rounded-xl text-base">Claim 5 Base Packs & Continue →</button>`
+                  : `<button onclick="state.battle=null; render();" class="btn-gold px-8 py-3 rounded-xl">Back to Battle Arena</button>`
+                }
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${b.player.card.moves.map((m, i) => `
+                  <button onclick="executeMove(${i})" ${b.turn !== 'player' ? 'disabled' : ''}
+                    class="p-4 rounded-xl border border-amber-400/50 bg-gradient-to-r from-slate-800 to-slate-900 hover:from-amber-500/20 hover:to-orange-500/20 transition flex items-center justify-between disabled:opacity-50">
+                    <span class="font-display font-bold text-white text-base">${TYPES[b.player.card.type].icon} ${m.name}</span>
+                    <span class="font-display font-black text-amber-300 text-lg">${m.dmg} DMG</span>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      if (isStandalone) app.innerHTML = `<div class="min-h-screen flex items-center justify-center">${content}</div>`;
+      return content;
+    }
+
+    /* --- SCREEN 5: MODE SELECT (TCG vs STORY COMING SOON) --- */
+    function renderModeSelect() {
+      const s = currentSave();
+      app.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
+          <div class="text-center mb-10">
+            <div class="text-xs font-bold tracking-[0.25em] text-cyan-300 uppercase mb-2">Welcome back, ${s.name}</div>
+            <h1 class="font-display text-5xl md:text-6xl font-black bg-gradient-to-r from-amber-200 via-yellow-400 to-orange-500 bg-clip-text text-transparent">
+              JORGEMON TCG: SERIES 1
+            </h1>
+            <p class="text-slate-400 text-sm mt-2">Jorgedex: <strong class="text-amber-300">${ownedUniqueCount()}/120</strong> • Cash: <strong class="text-emerald-400">$${s.money.toLocaleString()}</strong></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
+            <button onclick="Sound.click(); state.screen='hub'; state.tab='packs'; render();"
+              class="glass rounded-3xl p-8 text-left border-2 border-amber-400/60 hover:border-amber-300 hover:scale-[1.02] transition shadow-2xl relative overflow-hidden">
+              <div class="holo-sheen"></div>
+              <div class="relative z-10">
+                <div class="text-5xl mb-4">🃏</div>
+                <div class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black tracking-widest mb-2">PLAYABLE NOW</div>
+                <h2 class="font-display text-3xl font-black text-white">TCG Mode</h2>
+                <p class="text-slate-300 text-sm mt-2">Open Base, Evolution, Guaranteed & Shiny Packs, complete your Jorgedex, sell duplicates, and battle AI Trainers!</p>
+              </div>
+            </button>
+
+            <div class="glass rounded-3xl p-8 text-left border border-white/10 opacity-65 relative overflow-hidden cursor-not-allowed">
+              <div class="text-5xl mb-4 grayscale">🗺️</div>
+              <div class="inline-block px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-black tracking-widest mb-2">COMING SOON</div>
+              <h2 class="font-display text-3xl font-black text-slate-300">Story Mode</h2>
+              <p class="text-slate-400 text-sm mt-2">Embark on a grand region-wide adventure to uncover the secret of the Universal Jorgemon.</p>
+            </div>
+          </div>
+
+          <button onclick="state.screen='saves'; render();" class="mt-8 text-xs font-bold text-slate-400 hover:text-white underline">
+            ← Switch Save File
+          </button>
+        </div>
+      `;
+    }
+
+    /* --- SCREEN 6: TCG MODE MAIN HUB --- */
+    function renderHub() {
+      const s = currentSave();
+      let bodyHTML = '';
+      if (state.openingPack) {
+        bodyHTML = `<div class="flex flex-col items-center py-6">${renderPackOpeningInner()}</div>`;
+      } else if (state.battle) {
+        bodyHTML = renderBattleScreen(false);
+      } else if (state.tab === 'packs') {
+        bodyHTML = renderPacksTab();
+      } else if (state.tab === 'jorgedex') {
+        bodyHTML = renderJorgedexTab();
+      } else if (state.tab === 'battle') {
+        bodyHTML = renderBattleTab();
+      } else if (state.tab === 'sell') {
+        bodyHTML = renderSellTab();
       }
 
-      renderBattleUI();
+      app.innerHTML = `
+        <!-- Top Navigation Bar -->
+        <header class="glass sticky top-0 z-50 border-b border-white/10 px-4 py-3">
+          <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="state.screen='mode'; state.battle=null; state.openingPack=null; render();" class="font-display font-black text-xl text-amber-400 hover:text-amber-300">
+                JORGEMON
+              </button>
+              <span class="hidden sm:inline text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">${s.name}</span>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black">$${s.money.toLocaleString()}</span>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black">${ownedUniqueCount()}/120</span>
+            </div>
+
+            <nav class="flex items-center gap-1.5 flex-wrap">
+              ${[
+                ['packs', '📦 Packs'],
+                ['jorgedex', '📖 Jorgedex'],
+                ['battle', '⚔️ Battle'],
+                ['sell', '💰 Sell Dupes'],
+              ].map(([id, label]) => `
+                <button onclick="Sound.click(); state.tab='${id}'; state.battle=null; state.openingPack=null; render();"
+                  class="px-3 py-2 rounded-xl text-xs font-bold transition ${state.tab === id ? 'bg-amber-400 text-slate-950' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">
+                  ${label}
+                </button>
+              `).join('')}
+              <button onclick="const m = Sound.toggleMute(); render();" class="px-3 py-2 rounded-xl bg-slate-800/80 text-xs font-bold">
+                ${Sound.isMuted() ? '🔇' : '🔊'}
+              </button>
+            </nav>
+          </div>
+        </header>
+
+        <main class="max-w-7xl w-full mx-auto p-4 md:p-6 flex-1">
+          ${bodyHTML}
+        </main>
+      `;
     }
 
-    function clearBattleLog() {
-      const log = document.getElementById('battle-log');
-      if (log) log.innerHTML = '';
-    }
-
-    function appendBattleLog(text) {
-      const log = document.getElementById('battle-log');
-      if (!log) return;
-      const line = document.createElement('p');
-      line.textContent = text;
-      log.appendChild(line);
-      log.scrollTop = log.scrollHeight;
-    }
-
-    // =========================================================================
-    // 9. LEADERBOARD
-    // =========================================================================
-    function renderLeaderboard() {
-      const listEl = document.getElementById('leaderboard-list');
-      const sortSelect = document.getElementById('leaderboard-sort');
-      if (!listEl) return;
-
-      const dexCaught = Object.keys(appState.owned || {}).length;
-      const playerEntry = {
-        name: `${appState.trainerName || 'You'} (You)`,
-        avatar: (TRAINER_STYLES.find((s) => s.id === appState.trainerStyle) || TRAINER_STYLES[0]).emoji,
-        towerFloor: appState.towerFloor,
-        badges: appState.badges,
-        dexCaught,
-        cash: appState.cash,
-        isPlayer: true
-      };
-
-      const all = [playerEntry, ...RIVAL_TRAINERS].map((row) => ({
-        ...row,
-        score: row.towerFloor * 120 + row.dexCaught * 45 + row.badges * 500 + Math.floor(row.cash / 10)
-      }));
-
-      const sortBy = sortSelect ? sortSelect.value : 'score';
-      all.sort((a, b) => {
-        if (sortBy === 'tower') return b.towerFloor - a.towerFloor;
-        if (sortBy === 'dex') return b.dexCaught - a.dexCaught;
-        if (sortBy === 'cash') return b.cash - a.cash;
-        return b.score - a.score;
-      });
-
-      listEl.innerHTML = all
-        .map((entry, idx) => {
-          const rankColor =
-            idx === 0 ? 'text-amber-300' : idx === 1 ? 'text-slate-200' : idx === 2 ? 'text-orange-300' : 'text-slate-400';
-
-          return `
-            <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 ${
-              entry.isPlayer ? 'border-indigo-400/50 bg-indigo-500/15' : 'border-white/10 bg-slate-950/75'
-            }">
-              <div class="flex items-center gap-3.5">
-                <span class="w-8 text-center text-lg font-black ${rankColor}">#${idx + 1}</span>
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-800 text-2xl">${entry.avatar}</div>
-                <div>
-                  <p class="text-base font-black text-white">${escapeHtml(entry.name)}</p>
-                  <p class="text-xs text-slate-400">Rank Score: <span class="font-bold text-indigo-300">${entry.score}</span></p>
+    /* --- TAB 1: PACK SELECTION --- */
+    function renderPacksTab() {
+      const s = currentSave();
+      return `
+        <div class="mb-6">
+          <h2 class="font-display text-3xl font-black text-white">Booster Pack Shop</h2>
+          <p class="text-slate-400 text-sm">Select a pack to rip open. You start with 5 free Base Packs from the tutorial!</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          ${PACK_TYPES.map(p => {
+            const owned = s.packs[p.id] || 0;
+            return `
+              <div class="glass rounded-3xl p-4 flex flex-col justify-between border border-white/15 hover:border-amber-400/60 transition">
+                <div class="h-56 rounded-2xl p-4 flex flex-col items-center justify-between text-center relative overflow-hidden mb-4 border border-white/25" style="background:${p.grad};">
+                  <div class="holo-sheen"></div>
+                  <span class="relative z-10 text-[10px] font-black tracking-widest bg-black/50 px-2.5 py-0.5 rounded-full text-white">${p.badge}</span>
+                  <div class="relative z-10 text-6xl drop-shadow-xl">${p.icon}</div>
+                  <div class="relative z-10 font-display text-xl font-black text-white">${p.name}</div>
+                </div>
+                <p class="text-xs text-slate-300 mb-4 min-h-[40px]">${p.desc}</p>
+                <div class="space-y-2">
+                  ${owned > 0 ? `
+                    <button onclick="openOwnedPack('${p.id}')" class="btn-gold w-full py-2.5 rounded-xl text-sm">
+                      Open Pack (${owned} left)
+                    </button>
+                  ` : ''}
+                  <button onclick="buyAndOpenPack('${p.id}')" class="btn-primary w-full py-2.5 rounded-xl text-sm">
+                    Buy & Open • $${p.price.toLocaleString()}
+                  </button>
                 </div>
               </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
 
-              <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-bold">
-                <span class="text-amber-300">🏰 Floor ${entry.towerFloor}</span>
-                <span class="text-indigo-300">📖 ${entry.dexCaught}/120</span>
-                <span class="text-emerald-300">💵 $${entry.cash}</span>
+    function openOwnedPack(packId) {
+      const s = currentSave();
+      if ((s.packs[packId] || 0) <= 0) return;
+      s.packs[packId] -= 1;
+      saveGame();
+      state.openingPack = { type: packId, cards: generatePackCards(packId), revealed: [false,false,false,false,false], ripped: false, isTutorial: false };
+      Sound.click();
+      render();
+    }
+
+    function buyAndOpenPack(packId) {
+      const s = currentSave();
+      const p = PACK_TYPES.find(x => x.id === packId);
+      if (s.money < p.price) return showToast(`Need $${p.price.toLocaleString()} to buy ${p.name}!`, 'border-rose-400 text-rose-200');
+      s.money -= p.price;
+      saveGame();
+      state.openingPack = { type: packId, cards: generatePackCards(packId), revealed: [false,false,false,false,false], ripped: false, isTutorial: false };
+      Sound.cash();
+      render();
+    }
+
+    /* --- TAB 2: JORGEDEX (ALL 120) --- */
+    function renderJorgedexTab() {
+      const s = currentSave();
+      const filtered = JORGEDEX.filter(j => {
+        const owned = (s.collection[j.id] || 0) > 0;
+        if (state.filterType !== 'All' && j.type !== state.filterType) return false;
+        if (state.filterOwned === 'Owned' && !owned) return false;
+        if (state.filterOwned === 'Unowned' && owned) return false;
+        return true;
+      });
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-black text-white">Jorgedex <span class="text-amber-400">(${ownedUniqueCount()}/120)</span></h2>
+            <p class="text-slate-400 text-sm">Owned Jorgemon shine in full color. Unowned entries are silhouetted.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select onchange="state.filterType=this.value; render();" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="All" ${state.filterType === 'All' ? 'selected' : ''}>All Types</option>
+              ${TYPE_LIST.map(t => `<option value="${t}" ${state.filterType === t ? 'selected' : ''}>${TYPES[t].icon} ${t}</option>`).join('')}
+            </select>
+            <select onchange="state.filterOwned=this.value; render();" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="All" ${state.filterOwned === 'All' ? 'selected' : ''}>All Cards</option>
+              <option value="Owned" ${state.filterOwned === 'Owned' ? 'selected' : ''}>Owned Only</option>
+              <option value="Unowned" ${state.filterOwned === 'Unowned' ? 'selected' : ''}>Unowned Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          ${filtered.map(j => {
+            const count = s.collection[j.id] || 0;
+            const unowned = count === 0;
+            return renderCardHTML(j, {
+              size: 'small',
+              unowned,
+              count,
+              onClick: unowned ? '' : `inspectCard(${j.id})`
+            });
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* --- TAB 3: BATTLE MODE (AI TRAINERS) --- */
+    function renderBattleTab() {
+      const s = currentSave();
+      const ownedIds = Object.keys(s.collection).map(Number).filter(id => s.collection[id] > 0);
+      return `
+        <div class="mb-6">
+          <h2 class="font-display text-3xl font-black text-white">Battle Arena</h2>
+          <p class="text-slate-400 text-sm">Defeat AI Trainers to earn prize money for packs!</p>
+        </div>
+
+        ${ownedIds.length ? `
+          <div class="glass rounded-2xl p-4 mb-6 flex flex-wrap items-center gap-3">
+            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Active Jorgemon:</span>
+            <select onchange="state.selectedCardId=Number(this.value);" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-amber-300">
+              ${ownedIds.sort((a,b) => JORGEDEX[b-1].hp - JORGEDEX[a-1].hp).map(id => {
+                const j = JORGEDEX[id - 1];
+                return `<option value="${j.id}" ${state.selectedCardId === j.id ? 'selected' : ''}>${TYPES[j.type].icon} ${j.name} (${j.hp} HP)</option>`;
+              }).join('')}
+            </select>
+          </div>
+        ` : ''}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          ${AI_TRAINERS.map(tr => `
+            <div class="glass rounded-2xl p-5 border border-white/15 hover:border-rose-400/60 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-4xl">${tr.avatar}</span>
+                  <span class="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">+$${tr.reward}</span>
+                </div>
+                <div class="font-display text-xl font-black text-white">${tr.name}</div>
+                <div class="text-xs text-slate-400 mb-4">${tr.title} • ${tr.type}</div>
               </div>
+              <button onclick="startTrainerBattle('${tr.id}')" class="btn-danger w-full py-2.5 rounded-xl text-sm">Battle ▶</button>
             </div>
-          `;
-        })
-        .join('');
+          `).join('')}
+        </div>
+      `;
     }
 
-    // =========================================================================
-    // 10. EVENT BINDING & INITIALIZATION
-    // =========================================================================
-    function setText(id, value) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = String(value);
+    /* --- TAB 4: SELL DUPLICATES --- */
+    function renderSellTab() {
+      const s = currentSave();
+      const dupes = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 1);
+      const totalValue = dupes.reduce((sum, j) => sum + ((s.collection[j.id] - 1) * RARITY_MAP[j.rarity].sell), 0);
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-3xl font-black text-white">Sell Duplicates</h2>
+            <p class="text-slate-400 text-sm">Sell extra copies of Jorgemon you own to earn cash for more packs.</p>
+          </div>
+          ${dupes.length ? `
+            <button onclick="sellAllDuplicates()" class="btn-gold px-6 py-3 rounded-xl text-sm">
+              Sell All Duplicates (+$${totalValue.toLocaleString()})
+            </button>
+          ` : ''}
+        </div>
+        ${!dupes.length ? `
+          <div class="glass rounded-3xl p-12 text-center text-slate-400">
+            <div class="text-5xl mb-3">💎</div>
+            <div class="font-display text-xl font-bold text-white">No duplicates to sell yet!</div>
+            <p class="text-sm mt-1">Open more packs to collect extra cards.</p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            ${dupes.map(j => {
+              const extra = s.collection[j.id] - 1;
+              const price = RARITY_MAP[j.rarity].sell;
+              return `
+                <div class="glass rounded-2xl p-3 flex flex-col gap-2">
+                  ${renderCardHTML(j, { size: 'small', count: s.collection[j.id] })}
+                  <button onclick="sellOneDuplicate(${j.id})" class="btn-primary w-full py-2 rounded-xl text-xs">
+                    Sell 1 (+$${price}) • ${extra} extra
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function sellOneDuplicate(jId) {
+      const s = currentSave();
+      if ((s.collection[jId] || 0) <= 1) return;
+      const j = JORGEDEX[jId - 1];
+      const val = RARITY_MAP[j.rarity].sell;
+      s.collection[jId] -= 1;
+      s.money += val;
+      saveGame();
+      Sound.cash();
+      showToast(`Sold duplicate ${j.name} for $${val}!`);
+      render();
     }
 
-    function bindEvents() {
-      document.getElementById('back-to-slots-btn')?.addEventListener('click', () => {
-        renderSaveSlotsUI();
-        showScreen('save-slot-screen');
-      });
-
-      document.getElementById('confirm-character-btn')?.addEventListener('click', confirmCharacterAndGoToTutorial);
-      document.getElementById('trainer-name-input')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') confirmCharacterAndGoToTutorial();
-      });
-
-      document.getElementById('tutorial-prev-btn')?.addEventListener('click', () => {
-        if (tutorialStepIndex > 0) {
-          tutorialStepIndex -= 1;
-          renderTutorialStep();
+    function sellAllDuplicates() {
+      const s = currentSave();
+      let earned = 0;
+      JORGEDEX.forEach(j => {
+        const c = s.collection[j.id] || 0;
+        if (c > 1) {
+          earned += (c - 1) * RARITY_MAP[j.rarity].sell;
+          s.collection[j.id] = 1;
         }
       });
-
-      document.getElementById('tutorial-next-btn')?.addEventListener('click', () => {
-        if (tutorialStepIndex < TUTORIAL_STEPS.length - 1) {
-          tutorialStepIndex += 1;
-          renderTutorialStep();
-        } else {
-          completeTutorialAndPlay();
-        }
-      });
-
-      document.getElementById('skip-tutorial-btn')?.addEventListener('click', completeTutorialAndPlay);
-
-      document.getElementById('switch-save-btn')?.addEventListener('click', () => {
-        renderSaveSlotsUI();
-        showScreen('save-slot-screen');
-      });
-
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      document.getElementById('open-one-pack-btn')?.addEventListener('click', () => openPacks(1));
-      document.getElementById('open-three-packs-btn')?.addEventListener('click', () => openPacks(3));
-
-      document.getElementById('jorgedex-search')?.addEventListener('input', renderJorgedex);
-      document.getElementById('jorgedex-filter-owned')?.addEventListener('click', (e) => {
-        jorgedexFilterOwnedOnly = !jorgedexFilterOwnedOnly;
-        e.currentTarget.textContent = jorgedexFilterOwnedOnly ? 'Filter: Owned Only' : 'Filter: All';
-        renderJorgedex();
-      });
-
-      document.getElementById('enter-tower-cutscene-btn')?.addEventListener('click', () => {
-        enterTowerCutsceneAndBattle(appState.towerFloor);
-      });
-
-      document.getElementById('launch-tower-battle-now-btn')?.addEventListener('click', () => {
-        startTowerFloorBattle(appState.towerFloor);
-      });
-
-      document.getElementById('start-wild-battle-btn')?.addEventListener('click', () => {
-        startSparringBattle(true);
-      });
-
-      document.getElementById('move-quick-btn')?.addEventListener('click', () => executePlayerMove('quick'));
-      document.getElementById('move-power-btn')?.addEventListener('click', () => executePlayerMove('power'));
-      document.getElementById('move-heal-btn')?.addEventListener('click', () => executePlayerMove('heal'));
-
-      document.getElementById('advance-next-tower-floor-btn')?.addEventListener('click', () => {
-        enterTowerCutsceneAndBattle(appState.towerFloor);
-      });
-
-      document.getElementById('leaderboard-sort')?.addEventListener('change', renderLeaderboard);
+      if (earned <= 0) return;
+      s.money += earned;
+      saveGame();
+      Sound.cash();
+      FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047', '#4ade80'], 50, 10);
+      showToast(`💰 Sold all duplicates for $${earned.toLocaleString()}!`);
+      render();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadPersistedData();
-      bindEvents();
-      renderSaveSlotsUI();
-      showScreen('save-slot-screen');
-    });
+    /* --- 3D CARD INSPECTOR MODAL --- */
+    function inspectCard(jId) {
+      const j = JORGEDEX[jId - 1];
+      const s = currentSave();
+      const count = s.collection[j.id] || 0;
+      const r = RARITY_MAP[j.rarity];
+      const chainHTML = j.familyIds.map(id => {
+        const mem = JORGEDEX[id - 1];
+        const owned = (s.collection[id] || 0) > 0;
+        return `
+          <button onclick="inspectCard(${id})" class="flex flex-col items-center p-1.5 rounded-xl border ${id === j.id ? 'border-amber-400 bg-amber-500/15' : 'border-white/10 bg-black/30'} hover:border-cyan-400 transition">
+            <div class="w-14 h-10 rounded-md overflow-hidden ${owned ? '' : 'grayscale brightness-50'}">${generateCreatureSVG(mem, true)}</div>
+            <div class="text-[9px] font-bold text-slate-200 mt-1 truncate max-w-[60px]">${mem.name}</div>
+            <div class="text-[8px] text-amber-300">${mem.stage}</div>
+          </button>
+        `;
+      }).join('<span class="text-slate-500 font-bold text-xs">→</span>');
+
+      document.getElementById('inspector-card-slot').innerHTML = renderCardHTML(j, { size: 'large', count });
+      document.getElementById('inspector-info').innerHTML = `
+        <div class="text-xs font-black tracking-widest uppercase" style="color:${r.color}">${j.rarity} • #${j.num}/120 • ${j.archetype.toUpperCase()}</div>
+        <h3 class="font-display text-3xl font-black text-white">${j.name}</h3>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="bg-black/30 rounded-xl p-3"><div class="text-xs text-slate-400">Type</div><div class="font-bold">${TYPES[j.type].icon} ${j.type}</div></div>
+          <div class="bg-black/30 rounded-xl p-3"><div class="text-xs text-slate-400">Stage</div><div class="font-bold text-amber-300">${j.stage}</div></div>
+          <div class="bg-black/30 rounded-xl p-3"><div class="text-xs text-slate-400">Owned</div><div class="font-bold text-emerald-400">x${count}</div></div>
+          <div class="bg-black/30 rounded-xl p-3"><div class="text-xs text-slate-400">Sell Value</div><div class="font-bold text-amber-300">$${r.sell}</div></div>
+        </div>
+        ${j.evolvesFrom ? `<div class="text-xs text-slate-300">Evolves from: <strong class="text-cyan-300">${j.evolvesFrom}</strong></div>` : `<div class="text-xs text-slate-400">Basic Form</div>`}
+        <div class="pt-2 border-t border-white/10">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Evolution Line (Max Stage ${j.familyMaxStage})</div>
+          <div class="flex items-center gap-1.5 flex-wrap">${chainHTML}</div>
+        </div>
+        <button onclick="closeInspector()" class="btn-gold w-full py-2.5 rounded-xl text-sm">Close</button>
+      `;
+      const modal = document.getElementById('inspector-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      Sound.click();
+    }
+
+    function closeInspector() {
+      const modal = document.getElementById('inspector-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Boot the game
+    window.onload = () => render();
   </script>
 </body>
 </html>
