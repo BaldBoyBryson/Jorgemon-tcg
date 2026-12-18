@@ -458,32 +458,34 @@
       Flying: null, Poison: 'Poison', Dragon: 'Burn', Ice: 'Freeze'
     };
 
-    // Build all 120 Jorgemon with distinct evolutionary families & archetypes
-    // NOTE: 24 Stage-2 families (3 cards each) + 12 Stage-3 families (4 cards each) = 120 cards
-    // Every family is assigned a unique familyId so we can render evolution chains & thumbnails
+    // Build strictly 120 Jorgemon with distinct evolutionary families & archetypes
+    const MAX_JORGEMON = 120;
     const JORGEDEX = [];
     let globalId = 1;
     let familyCounter = 1;
     for (const type of TYPE_LIST) {
+      if (globalId > MAX_JORGEMON) break;
       const fams = JORGEMON_FAMILIES[type];
       const movesPool = MOVE_TEMPLATES[type];
       const tInfo = TYPES[type];
 
       fams.forEach((fam, fIdx) => {
+        if (globalId > MAX_JORGEMON) return;
         const famId = familyCounter++;
-        const len = fam.names.length; // 3 (Basic->Stage1->Stage2) or 4 (Basic->Stage1->Stage2->Stage3)
-        // Track ids in this family
+        const remaining = MAX_JORGEMON - globalId + 1;
+        const namesToAdd = fam.names.slice(0, remaining);
+        const len = namesToAdd.length;
         const startId = globalId;
-        const familyIds = fam.names.map((_, k) => startId + k);
+        const familyIds = namesToAdd.map((_, k) => startId + k);
 
-        fam.names.forEach((name, stageIdx) => {
+        namesToAdd.forEach((name, stageIdx) => {
           const isFinal = stageIdx === len - 1;
           const stage =
             stageIdx === 0 ? 'BASIC' :
             stageIdx === 1 ? 'STAGE 1' :
             stageIdx === 2 ? 'STAGE 2' : 'STAGE 3';
 
-          const evolvesFrom = stageIdx === 0 ? null : fam.names[stageIdx - 1];
+          const evolvesFrom = stageIdx === 0 ? null : namesToAdd[stageIdx - 1];
           const evolvesFromId = stageIdx === 0 ? null : (globalId - 1);
           const hpBase = stageIdx === 0 ? 70 : stageIdx === 1 ? 140 : stageIdx === 2 ? 240 : 340;
           const hp = hpBase + ((globalId * 17) % 5) * 10;
@@ -506,7 +508,7 @@
             archetype: fam.archetype,
             familyId: famId,
             familyIds,
-            familyMaxStage: len - 1, // 2 or 3
+            familyMaxStage: Math.max(0, len - 1),
             stage,
             stageIdx,
             evolvesFrom,
