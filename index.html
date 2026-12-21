@@ -158,6 +158,36 @@
       0% { opacity: 0.7; }
       100% { opacity: 0; }
     }
+    .move-banner {
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 55;
+      pointer-events: none;
+      animation: bannerPop 1.05s cubic-bezier(.2,.9,.2,1) forwards;
+    }
+    @keyframes bannerPop {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+      78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+    }
+    .recoil-left { animation: recoilL 0.42s ease; }
+    @keyframes recoilL {
+      0%, 100% { transform: translateX(0); }
+      30% { transform: translateX(-22px) rotate(-3deg); }
+      60% { transform: translateX(8px) rotate(1deg); }
+    }
+    .recoil-right { animation: recoilR 0.42s ease; }
+    @keyframes recoilR {
+      0%, 100% { transform: translateX(0); }
+      30% { transform: translateX(22px) rotate(3deg); }
+      60% { transform: translateX(-8px) rotate(-1deg); }
+    }
+    .hp-bar-fill {
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body>
@@ -1645,12 +1675,25 @@
       setTimeout(() => el.remove(), 450);
     }
 
+    function showMoveBanner(attacker, moveName, color = '#fbbf24') {
+      const el = document.createElement('div');
+      el.className = 'move-banner glass px-6 py-2.5 rounded-2xl border-2 text-center shadow-2xl';
+      el.style.borderColor = color;
+      el.innerHTML = `
+        <div class="text-[10px] font-black uppercase tracking-[0.25em]" style="color:${color}">${attacker}</div>
+        <div class="font-display text-2xl md:text-3xl font-black text-white">${moveName}!</div>
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
     function startBattle(playerCard, enemyCard, reward, isTutorial, enemyName, towerMeta = null) {
       state.battle = {
         player: playerCard, enemy: enemyCard,
         pHp: playerCard.hp, eHp: enemyCard.hp,
         pCharge: 1,
         turn: 1,
+        busy: false,
         reward, isTutorial, enemyName, towerMeta,
         logs: [`${enemyName} challenges you with ${enemyCard.name}!`]
       };
@@ -1665,10 +1708,11 @@
       const ePct = Math.max(0, (b.eHp / b.enemy.hp) * 100);
       const s = currentSave();
       const altCards = getActiveTeam(s).filter(j => j.id !== b.player.id);
+      const disabledAttr = b.busy ? 'disabled style="opacity:0.5;pointer-events:none;"' : '';
 
       app.innerHTML = `
         <div class="flex-1 flex flex-col items-center justify-center p-4 md:p-6 min-h-screen gap-5">
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 flex-wrap justify-center">
             <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-xs font-black tracking-[0.22em] text-amber-300 uppercase">
               ${isTutorial ? 'Tutorial Battle' : b.enemyName}
             </span>
@@ -1676,22 +1720,24 @@
             ${b.pCharge > 1 ? `<span class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-400 text-[11px] font-black text-cyan-300 animate-pulse">⚡ CHARGED 1.5×</span>` : ''}
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl items-center justify-items-center">
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-5 md:gap-8 w-full max-w-5xl items-center justify-items-center">
             <div id="player-arena" class="flex flex-col items-center gap-2 w-full">
               <div class="w-full max-w-[260px]">
-                <div class="flex justify-between text-xs font-bold mb-1"><span>YOU: ${b.player.name}</span><span class="text-emerald-300">${Math.max(0,b.pHp)}/${b.player.hp} HP</span></div>
+                <div class="flex justify-between text-xs font-bold mb-1"><span>YOU: ${b.player.name}</span><span id="player-hp-text" class="text-emerald-300">${Math.max(0,b.pHp)}/${b.player.hp} HP</span></div>
                 <div class="h-4 bg-slate-900 rounded-full overflow-hidden border border-white/20 shadow-inner">
-                  <div class="h-full bg-gradient-to-r from-emerald-500 to-lime-300 transition-all duration-300" style="width:${pPct}%"></div>
+                  <div id="player-hp-bar" class="hp-bar-fill h-full bg-gradient-to-r from-emerald-500 to-lime-300" style="width:${pPct}%"></div>
                 </div>
               </div>
-              ${renderCardHTML(b.player, { size: 'normal' })}
+              <div class="${b.pCharge > 1 ? 'ring-4 ring-cyan-400/70 rounded-2xl' : ''}">${renderCardHTML(b.player, { size: 'normal' })}</div>
             </div>
+
+            <div class="font-display text-3xl md:text-4xl font-black text-amber-300/80 select-none">VS</div>
 
             <div id="enemy-arena" class="flex flex-col items-center gap-2 w-full">
               <div class="w-full max-w-[260px]">
-                <div class="flex justify-between text-xs font-bold mb-1"><span>FOE: ${b.enemy.name}</span><span class="text-rose-300">${Math.max(0,b.eHp)}/${b.enemy.hp} HP</span></div>
+                <div class="flex justify-between text-xs font-bold mb-1"><span>FOE: ${b.enemy.name}</span><span id="enemy-hp-text" class="text-rose-300">${Math.max(0,b.eHp)}/${b.enemy.hp} HP</span></div>
                 <div class="h-4 bg-slate-900 rounded-full overflow-hidden border border-white/20 shadow-inner">
-                  <div class="h-full bg-gradient-to-r from-rose-600 to-orange-400 transition-all duration-300" style="width:${ePct}%"></div>
+                  <div id="enemy-hp-bar" class="hp-bar-fill h-full bg-gradient-to-r from-rose-600 to-orange-400" style="width:${ePct}%"></div>
                 </div>
               </div>
               ${renderCardHTML(b.enemy, { size: 'normal' })}
@@ -1704,46 +1750,82 @@
 
           <div class="flex flex-wrap justify-center gap-3 max-w-3xl">
             ${b.player.moves.map((m, i) => `
-              <button onclick="useMove(${i})" class="btn-gold px-6 py-3 rounded-xl text-sm">
+              <button ${disabledAttr} onclick="useMove(${i})" class="btn-gold px-6 py-3 rounded-xl text-sm">
                 ${TYPES[b.player.type].icon} ${m.name} (${Math.round(m.dmg * b.pCharge)} DMG)
               </button>
             `).join('')}
-            <button onclick="chargeEnergy()" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg transition">
+            <button ${disabledAttr} onclick="chargeEnergy()" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg transition">
               ⚡ Charge (+50% Next)
             </button>
             ${!isTutorial && altCards.length ? altCards.map(c => `
-              <button onclick="switchBattleCard(${c.id})" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
+              <button ${disabledAttr} onclick="switchBattleCard(${c.id})" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
                 ⇄ ${c.name}
               </button>
             `).join('') : ''}
-            ${!isTutorial ? `<button onclick="state.battle=null; state.screen='hub'; render();" class="px-5 py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-xs font-bold border border-rose-500/30">Run</button>` : ''}
+            ${!isTutorial ? `<button ${disabledAttr} onclick="state.battle=null; state.screen='hub'; render();" class="px-5 py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-xs font-bold border border-rose-500/30">Run</button>` : ''}
           </div>
         </div>
       `;
     }
 
-    function chargeEnergy() {
+    function updateBattleHPBars() {
       const b = state.battle;
       if (!b) return;
+      const pPct = Math.max(0, (b.pHp / b.player.hp) * 100);
+      const ePct = Math.max(0, (b.eHp / b.enemy.hp) * 100);
+      const pBar = document.getElementById('player-hp-bar');
+      const eBar = document.getElementById('enemy-hp-bar');
+      const pTxt = document.getElementById('player-hp-text');
+      const eTxt = document.getElementById('enemy-hp-text');
+      if (pBar) pBar.style.width = `${pPct}%`;
+      if (eBar) eBar.style.width = `${ePct}%`;
+      if (pTxt) pTxt.textContent = `${Math.max(0, b.pHp)}/${b.player.hp} HP`;
+      if (eTxt) eTxt.textContent = `${Math.max(0, b.eHp)}/${b.enemy.hp} HP`;
+    }
+
+    function chargeEnergy() {
+      const b = state.battle;
+      if (!b || b.busy) return;
+      b.busy = true;
       b.pCharge = 1.5;
       b.turn++;
       Sound.rare();
+      showMoveBanner(b.player.name, 'Charge Energy (+50%)', '#22d3ee');
       flashAttackScreen('#22d3ee');
-      spawnFloatingDamage('⚡ CHARGED!', 32, 38, '#67e8f9');
-      const em = b.enemy.moves[Math.floor(Math.random() * b.enemy.moves.length)];
-      b.pHp -= Math.round(em.dmg * 0.7);
-      b.logs.push(`You charged energy (next attack 1.5×)! ${b.enemy.name} hit with ${em.name} (-${Math.round(em.dmg * 0.7)}).`);
-      if (b.pHp <= 0) {
-        showToast('Defeated! Try again or pull stronger cards.', '#f87171');
-        state.battle = null; state.screen = b.isTutorial ? 'mode' : 'hub'; render(); return;
-      }
+      spawnFloatingDamage('⚡ CHARGED!', 28, 38, '#67e8f9');
       renderBattleScreen(document.getElementById('app'), b.isTutorial);
+
+      setTimeout(() => {
+        const em = b.enemy.moves[Math.floor(Math.random() * b.enemy.moves.length)];
+        const edmg = Math.round(em.dmg * 0.7);
+        showMoveBanner(b.enemy.name, em.name, TYPES[b.enemy.type].color);
+        const pEl = document.getElementById('player-arena');
+        const eEl = document.getElementById('enemy-arena');
+        if (eEl) { eEl.classList.remove('lunge-left'); void eEl.offsetWidth; eEl.classList.add('lunge-left'); }
+        if (pEl) { pEl.classList.remove('hit-flash', 'recoil-left'); void pEl.offsetWidth; pEl.classList.add('hit-flash', 'recoil-left'); }
+        Sound.hit(); screenShake();
+        flashAttackScreen(TYPES[b.enemy.type].color);
+        spawnFloatingDamage(`-${edmg}`, 28, 38, '#fb7185');
+        b.pHp -= edmg;
+        updateBattleHPBars();
+        b.logs.push(`You charged energy (1.5×)! ${b.enemy.name} used ${em.name} (-${edmg}).`);
+
+        setTimeout(() => {
+          b.busy = false;
+          if (b.pHp <= 0) {
+            showToast('Defeated! Try again or pull stronger cards.', '#f87171');
+            state.battle = null; navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Returning...'); return;
+          }
+          renderBattleScreen(document.getElementById('app'), b.isTutorial);
+        }, 780);
+      }, 950);
     }
 
     function switchBattleCard(cardId) {
       const b = state.battle;
+      if (!b || b.busy) return;
       const next = JORGEDEX[cardId - 1];
-      if (!b || !next) return;
+      if (!next) return;
       b.player = next;
       b.pHp = Math.min(next.hp, Math.max(40, b.pHp));
       b.pCharge = 1;
@@ -1754,60 +1836,92 @@
 
     function useMove(idx) {
       const b = state.battle;
-      if (!b) return;
+      if (!b || b.busy) return;
+      b.busy = true;
       const m = b.player.moves[idx];
       const isWeak = b.enemy.weakness === b.player.type;
       const dmg = Math.round(m.dmg * b.pCharge * (isWeak ? 2 : 1));
       b.pCharge = 1;
-      b.eHp -= dmg;
       b.turn++;
 
-      const pEl = document.getElementById('player-arena');
-      const eEl = document.getElementById('enemy-arena');
-      if (pEl) { pEl.classList.remove('lunge-right'); void pEl.offsetWidth; pEl.classList.add('lunge-right'); }
-      if (eEl) { eEl.classList.remove('hit-flash'); void eEl.offsetWidth; eEl.classList.add('hit-flash'); }
-
-      Sound.hit(); screenShake();
-      flashAttackScreen(TYPES[b.player.type].color);
-      FX.burst(window.innerWidth * 0.65, window.innerHeight * 0.4, TYPES[b.player.type].color, 34);
-      spawnFloatingDamage(isWeak ? `-${dmg} WEAK ×2!` : `-${dmg}`, 68, 36, isWeak ? '#fde047' : '#fb7185');
-
-      if (b.eHp <= 0) {
-        const s = currentSave();
-        s.money += b.reward; s.wins = (s.wins || 0) + 1;
-        s.tutorialDone = true;
-        if (b.towerMeta) {
-          const fl = b.towerMeta.floor;
-          if (!s.towerGems) s.towerGems = [];
-          if (b.towerMeta.gemId && !s.towerGems.includes(b.towerMeta.gemId)) {
-            s.towerGems.push(b.towerMeta.gemId);
-            const g = TOWER_GEMS.find(x => x.id === b.towerMeta.gemId);
-            showToast(`Earned ${g.icon} ${g.name}! Floor ${fl} cleared (+$${b.reward})!`, g.color);
-          } else {
-            showToast(`Tower Floor ${fl} Cleared! (+$${b.reward})`, '#34d399');
-          }
-          if (fl === (s.towerFloor || 1)) s.towerFloor = fl + 1;
-          state.tab = 'tower';
-        } else if (b.isTutorial) { showToast('Tutorial Complete! +5 Free Base Packs & $50!', '#fde047'); }
-        else showToast(`Victory! Earned $${b.reward}!`, '#34d399');
-        Sound.win(); FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 55);
-        saveGame(); checkAchievements();
-        state.battle = null;
-        navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Victory! Returning...');
-        return;
-      }
-
-      const enemyMove = b.enemy.moves[Math.floor(Math.random() * b.enemy.moves.length)];
-      b.pHp -= enemyMove.dmg;
-      b.logs.push(`You used ${m.name} (-${dmg}${isWeak ? ' SUPER EFFECTIVE!' : ''})! ${b.enemy.name} used ${enemyMove.name} (-${enemyMove.dmg})!`);
-
-      if (b.pHp <= 0) {
-        showToast('Defeated! Try again or pull stronger cards.', '#f87171');
-        state.battle = null;
-        navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Returning...');
-        return;
-      }
+      // Step 1: Player attacks
+      showMoveBanner(b.player.name, m.name, TYPES[b.player.type].color);
       renderBattleScreen(document.getElementById('app'), b.isTutorial);
+
+      setTimeout(() => {
+        b.eHp -= dmg;
+        const pEl = document.getElementById('player-arena');
+        const eEl = document.getElementById('enemy-arena');
+        if (pEl) { pEl.classList.remove('lunge-right'); void pEl.offsetWidth; pEl.classList.add('lunge-right'); }
+        if (eEl) { eEl.classList.remove('hit-flash', 'recoil-right'); void eEl.offsetWidth; eEl.classList.add('hit-flash', 'recoil-right'); }
+
+        Sound.hit(); screenShake();
+        flashAttackScreen(TYPES[b.player.type].color);
+        FX.burst(window.innerWidth * 0.72, window.innerHeight * 0.42, TYPES[b.player.type].color, 38);
+        spawnFloatingDamage(isWeak ? `-${dmg} WEAK ×2!` : `-${dmg}`, 72, 36, isWeak ? '#fde047' : '#fb7185');
+        updateBattleHPBars();
+        b.logs.push(`You used ${m.name} (-${dmg}${isWeak ? ' SUPER EFFECTIVE!' : ''})!`);
+
+        // Check victory after HP bar finishes draining
+        if (b.eHp <= 0) {
+          setTimeout(() => {
+            const s = currentSave();
+            s.money += b.reward; s.wins = (s.wins || 0) + 1;
+            s.tutorialDone = true;
+            if (b.towerMeta) {
+              const fl = b.towerMeta.floor;
+              if (!s.towerGems) s.towerGems = [];
+              if (b.towerMeta.gemId && !s.towerGems.includes(b.towerMeta.gemId)) {
+                s.towerGems.push(b.towerMeta.gemId);
+                const g = TOWER_GEMS.find(x => x.id === b.towerMeta.gemId);
+                showToast(`Earned ${g.icon} ${g.name}! Floor ${fl} cleared (+$${b.reward})!`, g.color);
+              } else {
+                showToast(`Tower Floor ${fl} Cleared! (+$${b.reward})`, '#34d399');
+              }
+              if (fl === (s.towerFloor || 1)) s.towerFloor = fl + 1;
+              state.tab = 'tower';
+            } else if (b.isTutorial) { showToast('Tutorial Complete! +5 Free Base Packs & $50!', '#fde047'); }
+            else showToast(`Victory! Earned $${b.reward}!`, '#34d399');
+            Sound.win(); FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 60);
+            saveGame(); checkAchievements();
+            state.battle = null;
+            navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Victory! Returning...');
+          }, 900);
+          return;
+        }
+
+        // Step 2: Enemy counterattack sequence
+        setTimeout(() => {
+          const enemyMove = b.enemy.moves[Math.floor(Math.random() * b.enemy.moves.length)];
+          showMoveBanner(b.enemy.name, enemyMove.name, TYPES[b.enemy.type].color);
+
+          setTimeout(() => {
+            b.pHp -= enemyMove.dmg;
+            const pEl2 = document.getElementById('player-arena');
+            const eEl2 = document.getElementById('enemy-arena');
+            if (eEl2) { eEl2.classList.remove('lunge-left'); void eEl2.offsetWidth; eEl2.classList.add('lunge-left'); }
+            if (pEl2) { pEl2.classList.remove('hit-flash', 'recoil-left'); void pEl2.offsetWidth; pEl2.classList.add('hit-flash', 'recoil-left'); }
+
+            Sound.hit(); screenShake();
+            flashAttackScreen(TYPES[b.enemy.type].color);
+            FX.burst(window.innerWidth * 0.28, window.innerHeight * 0.42, TYPES[b.enemy.type].color, 32);
+            spawnFloatingDamage(`-${enemyMove.dmg}`, 28, 36, '#fb7185');
+            updateBattleHPBars();
+            b.logs.push(`${b.enemy.name} used ${enemyMove.name} (-${enemyMove.dmg})!`);
+
+            setTimeout(() => {
+              b.busy = false;
+              if (b.pHp <= 0) {
+                showToast('Defeated! Try again or pull stronger cards.', '#f87171');
+                state.battle = null;
+                navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Returning...');
+                return;
+              }
+              renderBattleScreen(document.getElementById('app'), b.isTutorial);
+            }, 720);
+          }, 420);
+        }, 880);
+      }, 420);
     }
 
     window.onload = () => { FX.init(); render(); };
