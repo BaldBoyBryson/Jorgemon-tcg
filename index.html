@@ -452,6 +452,32 @@
        5. SAVE SYSTEM & PACKS
     ========================================================================= */
     const SAVE_KEY = 'jorgemon_tcg_s1_saves_v2';
+    const SHOP_ITEMS = [
+      {
+        id: 'exp_share',
+        name: 'EXP Share',
+        cost: 250,
+        icon: '🎓',
+        badge: 'Passive Item',
+        desc: 'Splits battle EXP across all your Jorgemon, while the fighter in battle gets the biggest share!'
+      },
+      {
+        id: 'upgrade_core',
+        name: 'Upgrade Core',
+        cost: 180,
+        icon: '✨',
+        badge: 'Instant Boost',
+        desc: 'Grants +1 Upgrade Point right away for Power, Health, or Speed.'
+      },
+      {
+        id: 'lucky_cash',
+        name: 'Trainer Bounty',
+        cost: 100,
+        icon: '💰',
+        badge: 'Instant Reward',
+        desc: 'Boosts your next battle payout by +$75.'
+      }
+    ];
     const PACKS = [
       { id: 'base',       name: 'Base Pack',       cost: 50,   icon: '📦', grad: 'from-slate-700 via-indigo-900 to-slate-900', border: '#60a5fa', desc: 'Balanced Series 1 odds. You get 5 free from the tutorial!' },
       { id: 'evolution',  name: 'Evolution Pack',  cost: 120,  icon: '🧬', grad: 'from-emerald-900 via-teal-800 to-cyan-950',  border: '#34d399', desc: 'Much higher chance to pull Stage 1, 2, & 3 evolutions.' },
@@ -486,7 +512,7 @@
     function createNewSave(name) {
       return {
         name, money: 100, freeBasePacks: 5, collection: {},
-        cardStats: {}, upgradePoints: 0,
+        cardStats: {}, upgradePoints: 0, items: {}, nextBattleBonusCash: 0,
         packsOpened: 0, wins: 0, soldCount: 0, achievements: [],
         towerFloor: 1, towerGems: [], team: [],
         tutorialDone: false, updatedAt: new Date().toLocaleDateString()
@@ -534,6 +560,41 @@
       if (!s) return;
       if (!s.cardStats || typeof s.cardStats !== 'object') s.cardStats = {};
       if (typeof s.upgradePoints !== 'number') s.upgradePoints = 0;
+      if (!s.items || typeof s.items !== 'object') s.items = {};
+      if (typeof s.nextBattleBonusCash !== 'number') s.nextBattleBonusCash = 0;
+    }
+
+    function hasExpShare(s = currentSave()) {
+      ensureSaveProgression(s);
+      return Boolean(s && (s.items?.exp_share || 0) > 0);
+    }
+
+    function applyExpToCard(cid, expGain, s) {
+      const prog = getCardProg(cid, s);
+      let levels = 0;
+      if (prog.level >= 100) {
+        prog.level = 100;
+        prog.exp = 0;
+        s.cardStats[cid] = prog;
+        return 0;
+      }
+      prog.exp += Math.max(1, Math.round(expGain));
+      while (prog.level < 100) {
+        const req = expNeededForLevel(prog.level);
+        if (prog.exp >= req) {
+          prog.exp -= req;
+          prog.level += 1;
+          levels += 1;
+          if (prog.level === 100) {
+            prog.exp = 0;
+            break;
+          }
+        } else {
+          break;
+        }
+      }
+      s.cardStats[cid] = prog;
+      return levels;
     }
 
     function getCardProg(cardId, s = currentSave()) {
@@ -579,8 +640,7 @@
         }))
       };
     }
-
-    function awardBattleExpAndPoints(teamState, won, isTower, floor = 1, s = currentSave()) {
+    function awardBattleExpAndPoints(teamState, won, isTower, floor = 1, s = currentSave(), activeCardId = null) {
       if (!s || !Array.isArray(teamState)) return { levelsGained: 0, pointsEarned: 0 };
       ensureSaveProgression(s);
       const baseExp = isTower
@@ -589,39 +649,42 @@
 
       let levelsGained = 0;
       let pointsEarned = 0;
+      const expShareActive = hasExpShare(s);
 
-      teamState.forEach(member => {
-        if (!member || !member.card) return;
-        const cid = member.card.baseId || member.card.id;
-        const prog = getCardProg(cid, s);
-        if (prog.level >= 100) {
-          prog.level = 100;
-          prog.exp = 0;
-          s.cardStats[cid] = prog;
-          return;
-        }
-        prog.exp += baseExp;
-        while (prog.level < 100) {
-          const req = expNeededForLevel(prog.level);
-          if (prog.exp >= req) {
-            prog.exp -= req;
-            prog.level += 1;
-            levelsGained += 1;
-            pointsEarned += 1;
-            s.upgradePoints += 1;
-            if (prog.level === 100) {
-              prog.exp = 0;
-              break;
-            }
-          } else {
-            break;
-          }
-        }
-        s.cardStats[cid] = prog;
-      });
+      if (expShareActive) {
+        const ownedIds = Object.keys(s.collection || {})
+          .map(Number)
+          .filter(id => (s.collection[id] || 0) > 0 && JORGEDEX[id - 1]);
+        const fighterId = activeCardId || (teamState[0]?.card?.baseId || teamState[0]?.card?.id || ownedIds[0] || 1);
+        const allTargets = Array.from(new Set([fighterId, ...ownedIds]));
+        const totalPool = Math.max(baseExp, Math.round(baseExp * 1.4));
+        const fighterShare = Math.max(1, Math.round(totalPool * 0.55));
+        const benchCount = Math.max(0, allTargets.length - 1);
+        const remainingPool = Math.max(0, totalPool - fighterShare);
+        const eachOtherShare = benchCount > 0 ? Math.max(5, Math.round(remainingPool / benchCount)) : 0;
+
+        allTargets.forEach(cid => {
+          const share = cid === fighterId ? fighterShare : eachOtherShare;
+          const gainedLvs = applyExpToCard(cid, share, s);
+          levelsGained += gainedLvs;
+          pointsEarned += gainedLvs;
+        });
+      } else {
+        teamState.forEach(member => {
+          if (!member || !member.card) return;
+          const cid = member.card.baseId || member.card.id;
+          const gainedLvs = applyExpToCard(cid, baseExp, s);
+          levelsGained += gainedLvs;
+          pointsEarned += gainedLvs;
+        });
+      }
+
+      if (pointsEarned > 0) {
+        s.upgradePoints += pointsEarned;
+      }
 
       if (won && pointsEarned === 0 && (isTower ? floor % 3 === 0 : true)) {
-        const bonusPts = isTower ? 1 : 1;
+        const bonusPts = 1;
         s.upgradePoints += bonusPts;
         pointsEarned += bonusPts;
       }
@@ -1329,18 +1392,46 @@
       render();
     }
 
-    function sellOneDuplicate(id) {
+    function buyShopItem(itemId) {
       const s = currentSave();
-      const j = JORGEDEX[id - 1];
-      if (!s || !j || (s.collection?.[id] || 0) <= 1) return;
-      const price = RARITY_MAP[j.rarity]?.sell || 10;
-      s.collection[id] -= 1;
-      s.money += price;
-      s.soldCount = (s.soldCount || 0) + 1;
-      Sound.click();
+      if (!s) return;
+      ensureSaveProgression(s);
+      const item = SHOP_ITEMS.find(x => x.id === itemId);
+      if (!item) return;
+
+      if (s.money < item.cost) {
+        Sound.hit();
+        state.kimberlyMsg = `You need $${item.cost} for the ${item.name}, ${s.name}!`;
+        showToast(`Need $${item.cost} for ${item.name}!`, '#f87171');
+        render();
+        return;
+      }
+
+      if (item.id === 'exp_share' && (s.items.exp_share || 0) > 0) {
+        Sound.click();
+        state.kimberlyMsg = `You already own the EXP Share! It automatically splits battle EXP across your Jorgemon.`;
+        showToast('You already own EXP Share!', '#fbbf24');
+        render();
+        return;
+      }
+
+      s.money -= item.cost;
+      if (item.id === 'exp_share') {
+        s.items.exp_share = 1;
+        state.kimberlyMsg = `Awesome! Your EXP Share will give the fighter in battle the biggest EXP slice and share the rest with your other Jorgemon!`;
+        showToast('🎓 Bought EXP Share!', '#34d399');
+      } else if (item.id === 'upgrade_core') {
+        s.upgradePoints = (s.upgradePoints || 0) + 1;
+        state.kimberlyMsg = `Here's +1 Upgrade Point! Boost Power, Health, or Speed on any card.`;
+        showToast('✨ Gained +1 Upgrade Point!', '#fde047');
+      } else if (item.id === 'lucky_cash') {
+        s.nextBattleBonusCash = (s.nextBattleBonusCash || 0) + 75;
+        state.kimberlyMsg = `Your next battle victory will pay an extra +$75!`;
+        showToast('💰 Next battle win +$75!', '#34d399');
+      }
+
+      Sound.rare();
       saveGame();
-      checkAchievements();
-      showToast(`Sold duplicate ${j.name} for +$${price}!`, '#34d399');
       render();
     }
 
@@ -1540,7 +1631,8 @@
     }
 
     function renderPacksTab(s) {
-      const msg = state.kimberlyMsg || `Welcome to my shop, ${s.name}! Ready to rip some Series 1 packs?`;
+      ensureSaveProgression(s);
+      const msg = state.kimberlyMsg || `Welcome to my shop, ${s.name}! Ready to rip some Series 1 packs or grab handy items?`;
       return `
         <div class="bg-shop rounded-3xl p-5 md:p-7 space-y-6">
           ${getShopSceneSVG()}
@@ -1574,45 +1666,30 @@
               `;
             }).join('')}
           </div>
-        </div>
-      `;
-    }
 
-    function renderTeamTab(s) {
-      const team = getActiveTeam(s);
-      const teamIds = team.map(c => c.baseId || c.id);
-      const owned = JORGEDEX.filter(j => (s.collection?.[j.id] || 0) > 0);
-      return `
-        <div class="space-y-6">
-          <div class="glass rounded-3xl p-5 border border-white/15 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-2xl font-black text-white">🛡️ Active Battle Team (${team.length}/4)</h2>
-              <p class="text-xs text-slate-300">Used in Arena Battles, The Tower, and mid-battle switching.</p>
-            </div>
-            <button onclick="autoPickStrongestTeam()" class="btn-gold px-5 py-2.5 rounded-xl text-xs">
-              ⚡ Auto-Pick Strongest
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            ${team.map((c, idx) => `
-              <div class="glass rounded-2xl p-3 border border-amber-400/40 flex flex-col items-center gap-2">
-                <div class="text-[10px] font-black uppercase text-amber-300">${idx === 0 ? '★ Lead Fighter' : `Bench ${idx}`}</div>
-                ${renderCardHTML(c, { size: 'small', onClick: `openCardInspector(${c.baseId || c.id})` })}
+          <div class="relative z-10 space-y-3 pt-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="font-display text-xl font-black text-amber-200">🎒 Kimberly's Shop Items</div>
+              <div class="text-xs font-bold text-cyan-300">
+                ${hasExpShare(s) ? '🎓 EXP Share: ACTIVE' : '🎓 EXP Share: Not Owned'}
+                ${(s.nextBattleBonusCash || 0) > 0 ? ` • 💰 Next Win Bonus: +$${s.nextBattleBonusCash}` : ''}
               </div>
-            `).join('')}
-          </div>
-
-          <div class="glass rounded-3xl p-5 border border-white/15 space-y-4">
-            <div class="font-display text-lg font-black text-white">Your Owned Jorgemon (Click to Toggle Team)</div>
-            <div class="flex flex-wrap gap-3">
-              ${owned.map(j => {
-                const active = teamIds.includes(j.id);
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${SHOP_ITEMS.map(it => {
+                const ownedShare = it.id === 'exp_share' && hasExpShare(s);
                 return `
-                  <div class="flex flex-col items-center gap-1.5">
-                    ${renderCardHTML(j, { size: 'small', count: s.collection[j.id], onClick: `toggleTeamMember(${j.id})` })}
-                    <button onclick="toggleTeamMember(${j.id})" class="px-3 py-1 rounded-lg text-[10px] font-black ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200'}">
-                      ${active ? '✓ In Team' : '+ Add'}
+                  <div class="glass rounded-2xl p-4 border border-amber-300/30 flex flex-col justify-between gap-3">
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between">
+                        <span class="text-2xl">${it.icon}</span>
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">${it.badge}</span>
+                      </div>
+                      <div class="font-display text-lg font-black text-white">${it.name}</div>
+                      <p class="text-xs text-slate-300 leading-relaxed">${it.desc}</p>
+                    </div>
+                    <button onclick="buyShopItem('${it.id}')" ${ownedShare ? 'disabled style="opacity:0.65;"' : ''} class="btn-gold w-full py-2.5 rounded-xl text-xs">
+                      ${ownedShare ? '✓ Owned (Active)' : `Buy • $${it.cost}`}
                     </button>
                   </div>
                 `;
@@ -2005,7 +2082,8 @@
         const hasAlive = b.team.some(m => !m.fainted);
         if (!hasAlive) {
           const s = currentSave();
-          const progRes = awardBattleExpAndPoints(b.team, false, Boolean(b.towerMeta), b.towerMeta?.floor || 1, s);
+          const activeId = b.player?.baseId || b.player?.id || null;
+          const progRes = awardBattleExpAndPoints(b.team, false, Boolean(b.towerMeta), b.towerMeta?.floor || 1, s, activeId);
           saveGame();
           showToast(`All your Jorgemon fainted! (+EXP${progRes.pointsEarned ? `, +${progRes.pointsEarned} Upgrade Pt` : ''})`, '#f87171');
           state.battle = null;
@@ -2119,9 +2197,14 @@
           if (eEl) { eEl.classList.remove('ko-fall'); void eEl.offsetWidth; eEl.classList.add('ko-fall'); }
           setTimeout(() => {
             const s = currentSave();
-            s.money += b.reward; s.wins = (s.wins || 0) + 1;
+            ensureSaveProgression(s);
+            const bonusCash = s.nextBattleBonusCash || 0;
+            s.nextBattleBonusCash = 0;
+            const totalReward = b.reward + bonusCash;
+            s.money += totalReward; s.wins = (s.wins || 0) + 1;
             s.tutorialDone = true;
-            const progRes = awardBattleExpAndPoints(b.team, true, Boolean(b.towerMeta), b.towerMeta?.floor || 1, s);
+            const activeId = b.player?.baseId || b.player?.id || null;
+            const progRes = awardBattleExpAndPoints(b.team, true, Boolean(b.towerMeta), b.towerMeta?.floor || 1, s, activeId);
             const ptText = progRes.pointsEarned > 0 ? ` +${progRes.pointsEarned} Upgrade Pt!` : '';
             if (b.towerMeta) {
               const fl = b.towerMeta.floor;
@@ -2129,14 +2212,14 @@
               if (b.towerMeta.gemId && !s.towerGems.includes(b.towerMeta.gemId)) {
                 s.towerGems.push(b.towerMeta.gemId);
                 const g = TOWER_GEMS.find(x => x.id === b.towerMeta.gemId);
-                showToast(`Earned ${g.icon} ${g.name}! Floor ${fl} cleared (+$${b.reward})${ptText}`, g.color);
+                showToast(`Earned ${g.icon} ${g.name}! Floor ${fl} cleared (+$${totalReward})${ptText}`, g.color);
               } else {
-                showToast(`Tower Floor ${fl} Cleared! (+$${b.reward})${ptText}`, '#34d399');
+                showToast(`Tower Floor ${fl} Cleared! (+$${totalReward})${ptText}`, '#34d399');
               }
               if (fl === (s.towerFloor || 1)) s.towerFloor = fl + 1;
               state.tab = 'tower';
-            } else if (b.isTutorial) { showToast(`Tutorial Complete! +5 Free Base Packs & $50!${ptText}`, '#fde047'); }
-            else showToast(`Victory! Earned $${b.reward}!${ptText}`, '#34d399');
+            } else if (b.isTutorial) { showToast(`Tutorial Complete! +5 Free Base Packs & $${totalReward}!${ptText}`, '#fde047'); }
+            else showToast(`Victory! Earned $${totalReward}!${ptText}`, '#34d399');
             Sound.win(); FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 60);
             saveGame(); checkAchievements();
             state.battle = null;
