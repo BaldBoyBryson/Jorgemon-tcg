@@ -423,290 +423,205 @@
       return {
         name, money: 100, freeBasePacks: 5, collection: {},
         packsOpened: 0, wins: 0, soldCount: 0, achievements: [],
+        towerFloor: 1, towerGems: [],
         tutorialDone: false, updatedAt: new Date().toLocaleDateString()
       };
     }
 
+    const TOWER_GEMS = [
+      { id: 'gem_fire',   name: 'Ember Gem',   icon: '🔴', color: '#f97316', floor: 10, trainerIdx: 0 },
+      { id: 'gem_water',  name: 'Tide Gem',    icon: '🔵', color: '#3b82f6', floor: 20, trainerIdx: 1 },
+      { id: 'gem_volt',   name: 'Spark Gem',   icon: '🟡', color: '#eab308', floor: 30, trainerIdx: 2 },
+      { id: 'gem_earth',  name: 'Terra Gem',   icon: '🟤', color: '#a16207', floor: 40, trainerIdx: 3 },
+      { id: 'gem_sky',    name: 'Gale Gem',    icon: '🩵', color: '#38bdf8', floor: 50, trainerIdx: 4 },
+      { id: 'gem_venom',  name: 'Venom Gem',   icon: '🟣', color: '#a855f7', floor: 60, trainerIdx: 5 },
+      { id: 'gem_dragon', name: 'Draco Gem',   icon: '🟢', color: '#6366f1', floor: 70, trainerIdx: 6 },
+      { id: 'gem_crown',  name: 'Crown Gem',   icon: '💎', color: '#fde047', floor: 80, trainerIdx: 7 }
+    ];
+
+    const LOADING_TIPS = [
+      'Tip: Weakness hits deal 2× damage in battle!',
+      'Tip: Charge Energy boosts your next attack by 1.5×.',
+      'Tip: Shiny Packs guarantee all 5 cards are Legendary Shiny or above.',
+      'Tip: Every 10th floor in The Tower has a Boss Cutscene for a Gem!',
+      'Tip: Sell duplicate cards to buy more packs from Kimberly.',
+      'Tip: Click any card in the Jorgedex to inspect its full details.'
+    ];
+
     let saves = loadAllSaves();
-    let activeSlot = null;
-    function currentSave() { return activeSlot !== null ? saves[activeSlot] : null; }
+    let activeSlot = 0;
+    const state = {
+      screen: 'intro',
+      tab: 'packs',
+      dexFilter: 'ALL',
+      loading: null,
+      openingPack: null,
+      battle: null,
+      towerCutscene: null,
+      kimberlyMsg: null
+    };
+
+    function currentSave() {
+      return saves[activeSlot] || null;
+    }
     function saveGame() {
       const s = currentSave();
-      if (s) s.updatedAt = new Date().toLocaleDateString();
-      persistAllSaves(saves);
+      if (s) {
+        s.updatedAt = new Date().toLocaleDateString();
+        persistAllSaves(saves);
+      }
     }
-    function ownedUniqueCount(s) { return s ? Object.keys(s.collection).filter(k => s.collection[k] > 0).length : 0; }
-    function hasRarity(s, rId) { return Object.keys(s.collection).some(id => s.collection[id] > 0 && JORGEDEX[id - 1]?.rarity === rId); }
-
+    function ownedUniqueCount(s) {
+      if (!s || !s.collection) return 0;
+      return Object.keys(s.collection).filter(id => (s.collection[id] || 0) > 0).length;
+    }
+    function hasRarity(s, rarity) {
+      if (!s || !s.collection) return false;
+      return Object.keys(s.collection).some(id => (s.collection[id] || 0) > 0 && JORGEDEX[id - 1]?.rarity === rarity);
+    }
     function checkAchievements() {
       const s = currentSave();
       if (!s) return;
       if (!s.achievements) s.achievements = [];
-      let changed = false;
+      let unlockedAny = false;
       ACHIEVEMENTS.forEach(a => {
         if (!s.achievements.includes(a.id) && a.check(s)) {
           s.achievements.push(a.id);
           s.money += a.reward;
-          changed = true;
-          FX.burst(window.innerWidth / 2, window.innerHeight / 3, RARITY_MAP[a.rarity]?.color || '#fbbf24', 32);
-          showToast(`🏆 Unlocked: ${a.name} (+$${a.reward})`, RARITY_MAP[a.rarity]?.color || '#fbbf24');
+          unlockedAny = true;
+          const r = RARITY_MAP[a.rarity] || RARITIES[0];
+          showToast(`🏆 Unlocked: ${a.name} (+$${a.reward})`, r.color);
+          Sound.rare();
         }
       });
-      if (changed) saveGame();
+      if (unlockedAny) saveGame();
     }
 
-    /* =========================================================================
-       6. HIGH-GRAPHICS DISTINCT SVG MODEL GENERATOR
-    ========================================================================= */
-    function seededRandom(seed) {
-      let s = (seed * 9301 + 49297) % 233280;
-      return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    function rollRarityForPack(packId, isLastCard = false) {
+      const r = Math.random() * 100;
+      if (packId === 'shiny') {
+        if (r < 1.5) return 'Universal';
+        if (r < 6.0) return 'Mythic Shiny';
+        if (r < 16.0) return 'Mythic';
+        if (r < 34.0) return 'Ultra Rare';
+        if (r < 54.0) return 'Shiny';
+        return 'Legendary Shiny';
+      }
+      if (packId === 'guaranteed' && isLastCard) {
+        if (r < 0.03) return 'Universal';
+        if (r < 0.18) return 'Mythic Shiny';
+        if (r < 0.80) return 'Mythic';
+        if (r < 3.0) return 'Ultra Rare';
+        if (r < 7.0) return 'Shiny';
+        if (r < 14.0) return 'Legendary Shiny';
+        return 'Legendary';
+      }
+      if (r < 0.001) return 'Universal';
+      if (r < 0.006) return 'Mythic Shiny';
+      if (r < 0.025) return 'Mythic';
+      if (r < 0.09) return 'Ultra Rare';
+      if (r < 0.30) return 'Shiny';
+      if (r < 1.0) return 'Legendary Shiny';
+      if (r < 3.0) return 'Legendary';
+      if (r < 10.0) return 'Epic';
+      if (r < 30.0) return 'Rare';
+      return 'Common';
     }
 
-    function generateCreatureSVG(j, mini = false) {
+    function generatePackCards(packId) {
+      const cards = [];
+      for (let i = 0; i < 5; i++) {
+        const rarity = rollRarityForPack(packId, i === 4);
+        let pool = JORGEDEX.filter(j => j.rarity === rarity);
+        if (packId === 'evolution') {
+          const evoPool = pool.filter(j => j.stageIdx >= 1);
+          if (evoPool.length) pool = evoPool;
+        }
+        if (!pool.length) pool = JORGEDEX.filter(j => j.rarity === 'Common');
+        cards.push(pool[Math.floor(Math.random() * pool.length)] || JORGEDEX[0]);
+      }
+      return cards;
+    }
+
+    function generateCreatureSVG(j) {
       const t = TYPES[j.type] || TYPES.Fire;
-      const rng = seededRandom(j.id * 131 + j.stageIdx * 67 + j.familyId * 23);
-      const sIdx = j.stageIdx;
-      const arch = j.archetype;
-      const cx = 100, cy = 74;
-      const uid = `${j.id}_${mini ? 1 : 0}`;
-      const stroke = '#0f172a';
-      const sw = 2.4;
-
-      // Rich type-matched glowing background matching the screenshots
-      let bodyHTML = '';
-
-      // Subtle concentric aura circle
-      const auraCircle = sIdx === 0 && rng() > 0.35
-        ? `<circle cx="${cx}" cy="${cy}" r="36" fill="none" stroke="${t.light}" stroke-width="1" opacity="0.28"/>`
-        : '';
-
-      // Unique eye style per creature
-      const eyeType = (j.id * 3 + sIdx) % 4;
-      function drawEyes(ex, ey, gap = 7, r = 3.6) {
-        if (eyeType === 0) {
-          return `
-            <circle cx="${ex - gap}" cy="${ey}" r="${r}" fill="#fff" stroke="${stroke}" stroke-width="1.2"/>
-            <circle cx="${ex + gap}" cy="${ey}" r="${r}" fill="#fff" stroke="${stroke}" stroke-width="1.2"/>
-            <circle cx="${ex - gap}" cy="${ey}" r="${r * 0.48}" fill="#0f172a"/>
-            <circle cx="${ex + gap}" cy="${ey}" r="${r * 0.48}" fill="#0f172a"/>
-          `;
-        } else if (eyeType === 1) {
-          return `
-            <polygon points="${ex - gap - 3},${ey - 2} ${ex - gap + 4},${ey + 2} ${ex - gap - 2},${ey + 3}" fill="#fff" stroke="${stroke}" stroke-width="0.9"/>
-            <polygon points="${ex + gap + 3},${ey - 2} ${ex + gap - 4},${ey + 2} ${ex + gap + 2},${ey + 3}" fill="#fff" stroke="${stroke}" stroke-width="0.9"/>
-          `;
-        } else if (eyeType === 2) {
-          return `
-            <rect x="${ex - gap - 4}" y="${ey - 2}" width="${gap * 2 + 8}" height="4" rx="2" fill="#0f172a"/>
-            <rect x="${ex - gap - 2}" y="${ey - 1}" width="${gap * 2 + 4}" height="2" rx="1" fill="${t.accent}"/>
-          `;
-        } else {
-          return `
-            <circle cx="${ex - gap}" cy="${ey}" r="${r * 0.85}" fill="#fde047" stroke="${stroke}" stroke-width="1.1"/>
-            <circle cx="${ex + gap}" cy="${ey}" r="${r * 0.85}" fill="#fde047" stroke="${stroke}" stroke-width="1.1"/>
-          `;
-        }
+      const s = j.stageIdx || 0;
+      const eye = `<circle cx="44" cy="48" r="3" fill="#0f172a"/><circle cx="56" cy="48" r="3" fill="#0f172a"/><circle cx="45" cy="47" r="1" fill="#fff"/><circle cx="57" cy="47" r="1" fill="#fff"/>`;
+      if (s === 0) {
+        return `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <circle cx="50" cy="54" r="24" fill="${t.color}" stroke="#0f172a" stroke-width="3.5"/>
+          <circle cx="50" cy="58" r="14" fill="${t.light}" opacity="0.65"/>
+          <polygon points="50,18 44,32 56,32" fill="${t.accent}" stroke="#0f172a" stroke-width="2.5"/>
+          ${eye}
+        </svg>`;
       }
-
-      // Unique head horn / crest / antennae
-      const hornType = (j.id + sIdx) % 4;
-      function drawHorn(hx, hy, scale = 1) {
-        if (hornType === 0) {
-          return `<polygon points="${hx},${hy - 16 * scale} ${hx - 4 * scale},${hy} ${hx + 4 * scale},${hy}" fill="${t.accent}" stroke="${stroke}" stroke-width="1.5"/>`;
-        } else if (hornType === 1) {
-          return `
-            <path d="M ${hx - 6 * scale} ${hy} Q ${hx - 14 * scale} ${hy - 12 * scale} ${hx - 20 * scale} ${hy - 8 * scale}" fill="none" stroke="${t.light}" stroke-width="${2.6 * scale}" stroke-linecap="round"/>
-            <path d="M ${hx + 6 * scale} ${hy} Q ${hx + 14 * scale} ${hy - 12 * scale} ${hx + 20 * scale} ${hy - 8 * scale}" fill="none" stroke="${t.light}" stroke-width="${2.6 * scale}" stroke-linecap="round"/>
-          `;
-        } else if (hornType === 2) {
-          return `<rect x="${hx - 9 * scale}" y="${hy - 4 * scale}" width="${18 * scale}" height="${5 * scale}" rx="2" fill="${t.light}" stroke="${stroke}" stroke-width="1.4"/>`;
-        }
-        return '';
+      if (s === 1) {
+        return `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <polygon points="50,24 76,44 68,80 32,80 24,44" fill="${t.color}" stroke="#0f172a" stroke-width="3.5"/>
+          <polygon points="50,10 42,28 58,28" fill="${t.accent}" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="14" y="46" width="12" height="24" rx="5" fill="${t.light}" stroke="#0f172a" stroke-width="2.8"/>
+          <rect x="74" y="46" width="12" height="24" rx="5" fill="${t.light}" stroke="#0f172a" stroke-width="2.8"/>
+          ${eye}
+        </svg>`;
       }
-
-      if (sIdx === 0) {
-        // BASIC: Cute compact creatures matching screenshots (critter, crystal, bird, serpent)
-        if (arch === 'golem' || j.id % 5 === 4) {
-          // Floating crystal / rock gem
-          bodyHTML = `
-            ${drawHorn(cx, cy - 14, 0.85)}
-            <polygon points="${cx},${cy - 18} ${cx + 12},${cy - 6} ${cx + 9},${cy + 14} ${cx},${cy + 20} ${cx - 9},${cy + 14} ${cx - 12},${cy - 6}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-            <polygon points="${cx},${cy - 10} ${cx + 6},${cy + 2} ${cx},${cy + 12} ${cx - 6},${cy + 2}" fill="${t.light}" opacity="0.45"/>
-            ${drawEyes(cx, cy - 4, 5, 2.5)}
-          `;
-        } else if (arch === 'avian') {
-          // Cute round winged bird
-          bodyHTML = `
-            ${drawHorn(cx, cy - 10, 0.8)}
-            <ellipse cx="${cx - 16}" cy="${cy + 2}" rx="10" ry="6" transform="rotate(-25 ${cx - 16} ${cy + 2})" fill="${t.light}" stroke="${stroke}" stroke-width="1.8"/>
-            <ellipse cx="${cx + 16}" cy="${cy + 2}" rx="10" ry="6" transform="rotate(25 ${cx + 16} ${cy + 2})" fill="${t.light}" stroke="${stroke}" stroke-width="1.8"/>
-            <circle cx="${cx}" cy="${cy + 2}" r="12" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-            <polygon points="${cx - 3},${cy + 4} ${cx + 3},${cy + 4} ${cx},${cy + 9}" fill="#fde047" stroke="${stroke}" stroke-width="1"/>
-            ${drawEyes(cx, cy - 1, 4.5, 2.4)}
-          `;
-        } else if (arch === 'serpent') {
-          // Coiled sleek serpent
-          bodyHTML = `
-            ${drawHorn(cx, cy - 12, 0.85)}
-            <path d="M ${cx - 12} ${cy + 12} Q ${cx + 8} ${cy + 26} ${cx + 20} ${cy + 4}" fill="none" stroke="url(#body_${uid})" stroke-width="10" stroke-linecap="round"/>
-            <circle cx="${cx + 20}" cy="${cy + 2}" r="5.5" fill="${t.light}" stroke="${stroke}" stroke-width="1.6"/>
-            ${drawEyes(cx, cy - 2, 5, 2.4)}
-          `;
-        } else {
-          // Classic cute bipedal starter critter
-          bodyHTML = `
-            ${drawHorn(cx, cy - 12, 0.9)}
-            <ellipse cx="${cx}" cy="${cy + 10}" rx="13" ry="12" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-            <ellipse cx="${cx}" cy="${cy + 13}" rx="8" ry="6" fill="${t.light}" opacity="0.4"/>
-            <circle cx="${cx - 9}" cy="${cy + 19}" r="4.5" fill="${t.color}" stroke="${stroke}" stroke-width="1.8"/>
-            <circle cx="${cx + 9}" cy="${cy + 19}" r="4.5" fill="${t.color}" stroke="${stroke}" stroke-width="1.8"/>
-            <circle cx="${cx}" cy="${cy - 4}" r="10.5" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-            ${drawEyes(cx, cy - 5, 4.8, 2.6)}
-          `;
-        }
-      } else if (sIdx === 1) {
-        // STAGE 1: Armored bruisers, wide-winged birds, spiky bugs
-        if (arch === 'avian') {
-          bodyHTML = `
-            <path d="M ${cx - 8} ${cy} Q ${cx - 38} ${cy - 24} ${cx - 50} ${cy - 6} Q ${cx - 28} ${cy + 8} ${cx - 6} ${cy + 8} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2.2"/>
-            <path d="M ${cx + 8} ${cy} Q ${cx + 38} ${cy - 24} ${cx + 50} ${cy - 6} Q ${cx + 28} ${cy + 8} ${cx + 6} ${cy + 8} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2.2"/>
-            <polygon points="${cx},${cy - 18} ${cx + 15},${cy + 2} ${cx},${cy + 24} ${cx - 15},${cy + 2}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-            ${drawHorn(cx, cy - 16, 0.9)}
-            ${drawEyes(cx, cy - 2, 5.5, 2.6)}
-          `;
-        } else if (arch === 'golem') {
-          bodyHTML = `
-            <polygon points="${cx - 16},${cy + 4} ${cx - 36},${cy - 10} ${cx - 24},${cy + 16}" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2"/>
-            <polygon points="${cx + 16},${cy + 4} ${cx + 36},${cy - 10} ${cx + 24},${cy + 16}" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2"/>
-            <polygon points="${cx},${cy - 22} ${cx + 22},${cy - 2} ${cx + 16},${cy + 26} ${cx - 16},${cy + 26} ${cx - 22},${cy - 2}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-            <polygon points="${cx},${cy - 2} ${cx + 7},${cy + 10} ${cx},${cy + 20} ${cx - 7},${cy + 10}" fill="${t.light}" opacity="0.5"/>
-            ${drawHorn(cx, cy - 21, 0.9)}
-            ${drawEyes(cx, cy - 6, 7, 2.8)}
-          `;
-        } else if (arch === 'serpent') {
-          bodyHTML = `
-            <path d="M ${cx - 18} ${cy - 4} Q ${cx + 12} ${cy + 36} ${cx + 34} ${cy - 4}" fill="none" stroke="url(#body_${uid})" stroke-width="14" stroke-linecap="round"/>
-            <polygon points="${cx + 24},${cy - 8} ${cx + 42},${cy - 12} ${cx + 38},${cy + 4}" fill="${t.light}" stroke="${stroke}" stroke-width="2"/>
-            ${drawHorn(cx, cy - 12, 1)}
-            ${drawEyes(cx - 4, cy - 4, 6, 2.8)}
-          `;
-        } else {
-          // Heavy armored bipedal bruiser with big tail
-          bodyHTML = `
-            <path d="M ${cx - 16} ${cy + 12} Q ${cx - 42} ${cy - 6} ${cx - 48} ${cy + 12} Q ${cx - 34} ${cy + 24} ${cx - 14} ${cy + 18} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2"/>
-            <polygon points="${cx},${cy - 20} ${cx + 20},${cy + 2} ${cx + 16},${cy + 28} ${cx - 16},${cy + 28} ${cx - 20},${cy + 2}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-            <rect x="${cx - 25}" y="${cy + 4}" width="10" height="18" rx="4" fill="${t.color}" stroke="${stroke}" stroke-width="2"/>
-            <rect x="${cx + 15}" y="${cy + 4}" width="10" height="18" rx="4" fill="${t.color}" stroke="${stroke}" stroke-width="2"/>
-            <circle cx="${cx}" cy="${cy - 8}" r="11" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-            ${drawHorn(cx, cy - 18, 1.05)}
-            ${drawEyes(cx, cy - 9, 5.5, 2.8)}
-          `;
-        }
-      } else {
-        // STAGE 2 & STAGE 3: Massive geometric apex/sovereign form matching screenshots
-        const isS3 = sIdx === 3;
-        bodyHTML = `
-          ${isS3 ? `
-            <circle cx="${cx}" cy="${cy + 2}" r="42" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="7 5" opacity="0.85"/>
-          ` : ''}
-          <!-- Massive swept geometric wings -->
-          <path d="M ${cx - 22} ${cy - 4} Q ${cx - 64} ${cy - 42} ${cx - 76} ${cy - 8} Q ${cx - 58} ${cy + 22} ${cx - 24} ${cy + 18} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2.4"/>
-          <path d="M ${cx + 22} ${cy - 4} Q ${cx + 64} ${cy - 42} ${cx + 76} ${cy - 8} Q ${cx + 58} ${cy + 22} ${cx + 24} ${cy + 18} Z" fill="url(#wing_${uid})" stroke="${stroke}" stroke-width="2.4"/>
-          ${isS3 ? `
-            <polygon points="${cx - 54},${cy - 22} ${cx - 46},${cy - 6} ${cx - 54},${cy + 6} ${cx - 62},${cy - 6}" fill="#fde047" stroke="${stroke}" stroke-width="1.6"/>
-            <polygon points="${cx + 54},${cy - 22} ${cx + 46},${cy - 6} ${cx + 54},${cy + 6} ${cx + 62},${cy - 6}" fill="#fde047" stroke="${stroke}" stroke-width="1.6"/>
-          ` : ''}
-          <!-- Pentagonal armored chest torso -->
-          <polygon points="${cx},${cy - 34} ${cx + 34},${cy - 6} ${cx + 26},${cy + 36} ${cx - 26},${cy + 36} ${cx - 34},${cy - 6}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw + 0.4}"/>
-          <!-- Inner chest diamond/chevron -->
-          <polygon points="${cx},${cy - 8} ${cx + 16},${cy + 12} ${cx},${cy + 30} ${cx - 16},${cy + 12}" fill="${t.light}" opacity="0.38"/>
-          <!-- Heavy gauntlet arms -->
-          <rect x="${cx - 40}" y="${cy + 2}" width="14" height="28" rx="6" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="2.2"/>
-          <rect x="${cx + 26}" y="${cy + 2}" width="14" height="28" rx="6" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="2.2"/>
-          <!-- Head sphere -->
-          <circle cx="${cx}" cy="${cy - 10}" r="${isS3 ? 16 : 14}" fill="url(#body_${uid})" stroke="${stroke}" stroke-width="${sw}"/>
-          ${isS3
-            ? `<polygon points="${cx},${cy - 44} ${cx + 9},${cy - 28} ${cx + 19},${cy - 36} ${cx + 14},${cy - 20} ${cx - 14},${cy - 20} ${cx - 19},${cy - 36} ${cx - 9},${cy - 28}" fill="#fde047" stroke="${stroke}" stroke-width="1.8"/>`
-            : drawHorn(cx, cy - 22, 1.45)
-          }
-          ${drawEyes(cx, cy - 11, 7, 3.4)}
-        `;
+      if (s === 2) {
+        return `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <polygon points="10,36 30,44 26,64 6,54" fill="${t.light}" stroke="#0f172a" stroke-width="3"/>
+          <polygon points="90,36 70,44 74,64 94,54" fill="${t.light}" stroke="#0f172a" stroke-width="3"/>
+          <polygon points="50,20 80,44 70,84 30,84 20,44" fill="${t.color}" stroke="#0f172a" stroke-width="3.5"/>
+          <polygon points="50,36 62,50 50,70 38,50" fill="${t.accent}" stroke="#0f172a" stroke-width="2"/>
+          <rect x="16" y="48" width="14" height="28" rx="6" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
+          <rect x="70" y="48" width="14" height="28" rx="6" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
+          ${eye}
+        </svg>`;
       }
-
-      return `
-        <svg viewBox="0 0 200 140" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="bg_${uid}" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="${t.color}"/>
-              <stop offset="100%" stop-color="${t.dark}"/>
-            </linearGradient>
-            <radialGradient id="body_${uid}" cx="35%" cy="28%" r="72%">
-              <stop offset="0%" stop-color="${t.light}"/>
-              <stop offset="52%" stop-color="${t.color}"/>
-              <stop offset="100%" stop-color="${t.dark}"/>
-            </radialGradient>
-            <linearGradient id="wing_${uid}" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="${t.accent}"/>
-              <stop offset="55%" stop-color="${t.light}"/>
-              <stop offset="100%" stop-color="${t.color}"/>
-            </linearGradient>
-          </defs>
-          <rect width="200" height="140" fill="url(#bg_${uid})"/>
-          <circle cx="${cx}" cy="${cy}" r="58" fill="${t.light}" opacity="0.22"/>
-          ${auraCircle}
-          ${bodyHTML}
-        </svg>
-      `;
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <circle cx="50" cy="52" r="38" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <polygon points="8,32 30,42 26,68 4,54" fill="${t.light}" stroke="#0f172a" stroke-width="3"/>
+        <polygon points="92,32 70,42 74,68 96,54" fill="${t.light}" stroke="#0f172a" stroke-width="3"/>
+        <polygon points="50,22 78,44 68,84 32,84 22,44" fill="${t.color}" stroke="#0f172a" stroke-width="3.5"/>
+        <polygon points="36,24 44,10 50,20 56,10 64,24" fill="#fde047" stroke="#0f172a" stroke-width="2.4"/>
+        <polygon points="18,32 24,42 18,52 12,42" fill="#fde047" stroke="#0f172a" stroke-width="1.8"/>
+        <polygon points="82,32 88,42 82,52 76,42" fill="#fde047" stroke="#0f172a" stroke-width="1.8"/>
+        ${eye}
+      </svg>`;
     }
 
     function renderCardHTML(j, opts = {}) {
-      const { size = 'normal', unowned = false, count = 0, onClick = '' } = opts;
-      const t = TYPES[j.type] || TYPES.Fire;
+      if (!j) return '';
       const r = RARITY_MAP[j.rarity] || RARITIES[0];
-      const maxW = size === 'large' ? 'max-w-[330px]' : size === 'small' ? 'max-w-[205px]' : 'max-w-[255px]';
-      const clickAttr = onClick ? `onclick="${onClick}"` : '';
-      const preEvo = j.evolvesFrom ? JORGEDEX[j.evolvesFrom - 1] : null;
-
+      const t = TYPES[j.type] || TYPES.Fire;
+      const small = opts.size === 'small';
+      const wClass = small ? 'w-[155px] h-[222px]' : 'w-[215px] h-[300px]';
+      const clickAttr = opts.onClick ? `onclick="${opts.onClick}"` : '';
       return `
-        <div class="card-scene w-full ${maxW}">
-          <div ${clickAttr}
-            class="jorge-card ${unowned ? 'card-unowned' : ''} ${!unowned && r.rank >= 2 ? 'rarity-glow' : ''} border-2 rounded-2xl p-2 flex flex-col gap-1.5 select-none"
-            style="background: linear-gradient(155deg, ${t.dark} 0%, #0b1120 58%, ${t.dark} 100%); border-color: ${r.border}; --glow-col: ${r.glow};">
-            ${!unowned && r.holo ? '<div class="holo-sheen"></div>' : ''}
-            ${!unowned && r.id === 'Universal' ? '<div class="universal-prism"></div>' : ''}
-            <div class="flex items-center justify-between gap-1 px-1 relative z-10">
-              <div class="flex items-center gap-1 min-w-0">
-                <span class="text-[8px] font-black px-1.5 py-0.5 rounded bg-black/70 text-amber-300 border border-white/20 shrink-0">${j.stage}</span>
-                <span class="font-display font-bold text-white ${size==='small'?'text-xs':'text-sm'} truncate">${unowned ? '???' : j.name}</span>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <span class="font-display font-black text-amber-300 ${size==='small'?'text-[10px]':'text-xs'}">${j.hp} HP</span>
-                <span class="text-xs">${t.icon}</span>
-              </div>
+        <div ${clickAttr} class="card-scene ${wClass} ${opts.unowned ? 'card-unowned' : ''}">
+          <div class="jorge-card w-full h-full rounded-2xl border-2 p-2.5 flex flex-col justify-between ${r.holo ? 'rarity-glow' : ''}"
+               style="border-color:${r.border}; --glow-col:${r.glow}; background:linear-gradient(160deg, ${t.dark} 0%, #0f172a 100%)">
+            ${r.holo ? '<div class="holo-sheen"></div>' : ''}
+            ${j.rarity === 'Universal' ? '<div class="universal-prism"></div>' : ''}
+            <div class="flex items-center justify-between text-[10px] font-black z-10 gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-black/60 text-white">${j.stage}</span>
+              <span class="truncate text-white flex-1 text-center">${j.name}</span>
+              <span class="text-amber-300 shrink-0">${j.hp} ${t.icon}</span>
             </div>
-            <div class="relative rounded-xl overflow-hidden border-2 border-white/25 aspect-[200/140] bg-slate-950 z-10 shadow-inner">
-              ${generateCreatureSVG(j, size === 'small')}
-              ${preEvo && !unowned ? `
-                <div class="absolute top-1.5 left-1.5 w-9 h-7 rounded-md overflow-hidden border border-amber-300/80 shadow bg-slate-950" title="Evolves from ${preEvo.name}">
-                  ${generateCreatureSVG(preEvo, true)}
-                </div>
-              ` : ''}
-              ${count > 1 ? `<div class="absolute top-1.5 right-1.5 bg-amber-400 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full shadow">x${count}</div>` : ''}
+            <div class="flex-1 my-1.5 rounded-xl border border-white/15 flex items-center justify-center relative overflow-hidden z-10"
+                 style="background:radial-gradient(circle at 50% 45%, ${t.color}66 0%, ${t.dark} 85%)">
+              <div class="w-4/5 h-4/5">${generateCreatureSVG(j)}</div>
+              ${r.rank >= 3 ? `<span class="absolute top-1.5 right-1.5 text-[8px] font-black px-1.5 py-0.5 rounded-full bg-black/75 border" style="color:${r.color}; border-color:${r.border}">${j.rarity.toUpperCase()}</span>` : ''}
             </div>
-            <div class="space-y-1 px-1 py-0.5 relative z-10 text-left">
-              ${j.moves.slice(0, size === 'small' ? 1 : 2).map(m => `
-                <div class="bg-black/45 rounded-lg px-2 py-1 border border-white/10">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="font-bold text-white ${size==='small'?'text-[10px]':'text-xs'} truncate">${unowned ? 'Locked' : m.name}</span>
-                    <span class="font-display font-black text-amber-300 ${size==='small'?'text-[10px]':'text-xs'}">${m.dmg}</span>
-                  </div>
+            <div class="space-y-1 z-10 text-[9px]">
+              ${j.moves.map(m => `
+                <div class="flex items-center justify-between bg-black/45 rounded px-1.5 py-0.5 text-slate-200">
+                  <span class="truncate">${t.icon} ${m.name}</span>
+                  <span class="font-black text-amber-300">${m.dmg}</span>
                 </div>
               `).join('')}
-            </div>
-            <div class="flex items-center justify-between px-1 pt-0.5 text-[9px] font-bold relative z-10 border-t border-white/10">
-              <span style="color:${r.color}">${j.rarity}</span>
-              <span class="text-slate-400">#${j.num}/120</span>
+              <div class="flex items-center justify-between text-[8px] text-slate-300 pt-0.5 px-0.5">
+                <span>${j.num}/120</span>
+                <span style="color:${r.color}" class="font-black">${j.rarity}</span>
+                ${opts.count ? `<span class="text-emerald-300 font-black">×${opts.count}</span>` : ''}
+              </div>
             </div>
           </div>
         </div>
@@ -714,113 +629,23 @@
     }
 
     function openCardInspector(id) {
-      const s = currentSave();
       const j = JORGEDEX[id - 1];
-      if (!j) return;
-      const count = s?.collection[id] || 0;
-      const r = RARITY_MAP[j.rarity] || RARITIES[0];
-      const modal = document.getElementById('modal-root');
-      modal.innerHTML = `
-        <div class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50" onclick="if(event.target===this) closeModal()">
-          <div class="glass rounded-3xl p-6 max-w-2xl w-full border border-white/20 flex flex-col md:flex-row gap-6 items-center">
-            ${renderCardHTML(j, { size: 'large', unowned: count === 0, count })}
-            <div class="flex-1 space-y-4 text-left w-full">
-              <div>
-                <div class="text-xs font-black tracking-widest uppercase" style="color:${r.color}">${j.rarity} • #${j.num}/120</div>
-                <h3 class="font-display text-3xl font-black text-white">${count > 0 ? j.name : 'Undiscovered Jorgemon'}</h3>
-                <div class="text-xs text-slate-400 mt-1">Type: ${TYPES[j.type].icon} ${j.type} • Weakness: ${TYPES[j.weakness].icon} ${j.weakness}</div>
-              </div>
-              <div>
-                <div class="text-[10px] font-black uppercase tracking-widest text-amber-300 mb-2">Evolution Chain</div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  ${(j.familyIds || [j.id]).map((fid, idx) => {
-                    const fm = JORGEDEX[fid - 1];
-                    const owned = (s?.collection[fid] || 0) > 0;
-                    return `${idx > 0 ? '<span class="text-amber-400 font-black">→</span>' : ''}
-                      <button onclick="openCardInspector(${fid})" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold ${fid===j.id?'border-amber-400 bg-amber-400/20 text-white':'border-white/15 bg-slate-900/70 text-slate-300'}">
-                        ${owned ? fm.name : '???'} <span class="text-[9px] text-slate-400">(${fm.stage})</span>
-                      </button>`;
-                  }).join('')}
-                </div>
-              </div>
-              <button onclick="closeModal()" class="btn-gold w-full py-2.5 rounded-xl text-xs">Close Inspector</button>
+      const root = document.getElementById('modal-root');
+      if (!j || !root) return;
+      Sound.click();
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="document.getElementById('modal-root').innerHTML=''">
+          <div class="glass rounded-3xl p-6 border border-white/20 max-w-md w-full flex flex-col items-center gap-4" onclick="event.stopPropagation()">
+            ${renderCardHTML(j, { size: 'normal' })}
+            <div class="text-center">
+              <div class="font-display text-2xl font-black text-white">${j.name}</div>
+              <div class="text-xs text-slate-300">#${j.num} • ${j.type} • Weakness: ${TYPES[j.weakness].icon} ${j.weakness} ×2</div>
             </div>
+            <button onclick="document.getElementById('modal-root').innerHTML=''" class="btn-gold px-6 py-2 rounded-xl text-xs">Close</button>
           </div>
         </div>
       `;
     }
-    function closeModal() { const m = document.getElementById('modal-root'); if (m) m.innerHTML = ''; }
-
-    function rollRarityForPack(packId, slotIdx) {
-      const roll = Math.random() * 100;
-      if (packId === 'shiny') {
-        if (roll < 1.50) return 'Universal';
-        if (roll < 6.00) return 'Mythic Shiny';
-        if (roll < 16.0) return 'Mythic';
-        if (roll < 34.0) return 'Ultra Rare';
-        if (roll < 60.0) return 'Shiny';
-        return 'Legendary Shiny';
-      }
-      if (packId === 'guaranteed' && slotIdx === 4) {
-        if (roll < 0.03) return 'Universal';
-        if (roll < 0.18) return 'Mythic Shiny';
-        if (roll < 0.80) return 'Mythic';
-        if (roll < 2.50) return 'Ultra Rare';
-        if (roll < 6.50) return 'Shiny';
-        if (roll < 14.0) return 'Legendary Shiny';
-        return 'Legendary';
-      }
-      if (roll < 0.001) return 'Universal';
-      if (roll < 0.006) return 'Mythic Shiny';
-      if (roll < 0.025) return 'Mythic';
-      if (roll < 0.09)  return 'Ultra Rare';
-      if (roll < 0.40)  return 'Shiny';
-      if (roll < 1.10)  return 'Legendary Shiny';
-      if (roll < 2.80)  return 'Legendary';
-      if (roll < 8.50)  return 'Epic';
-      if (roll < 28.0)  return 'Rare';
-      return 'Common';
-    }
-
-    function generatePackCards(packId) {
-      const cards = [];
-      for (let i = 0; i < 5; i++) {
-        const rarityId = rollRarityForPack(packId, i);
-        let pool = JORGEDEX.filter(j => j.rarity === rarityId);
-        if (packId === 'evolution' && Math.random() < 0.72) {
-          const evoPool = pool.filter(j => j.stageIdx >= 1);
-          if (evoPool.length) pool = evoPool;
-        }
-        // Fallback strictly to matching lower/common pools so rarities never collapse into one card
-        if (!pool.length) pool = JORGEDEX.filter(j => j.rarity === 'Common');
-        if (!pool.length) pool = JORGEDEX;
-        cards.push(pool[Math.floor(Math.random() * pool.length)]);
-      }
-      return cards;
-    }
-
-    /* =========================================================================
-       7. APP STATE & SCREENS
-    ========================================================================= */
-    const state = {
-      screen: 'intro',
-      tab: 'packs',
-      openingPack: null,
-      dexFilter: 'ALL',
-      battle: null,
-      loading: null
-    };
-
-    const LOADING_TIPS = [
-      'Tip: Weakness hits deal 2× damage in Trainer Battles!',
-      'Tip: Universal Jorgemon have a rainbow spinning prism shader.',
-      'Tip: Use Energy Charge in battle to power up your next attack by +50%!',
-      'Tip: Shiny Packs guarantee ALL 5 cards are Legendary Shiny or above.',
-      'Tip: Click any card in the Jorgedex to inspect its full Evolution Chain.',
-      'Tip: Completing Achievements awards bonus cash for more booster packs!',
-      'Tip: Evolution Packs boost your odds of pulling Stage 1, 2, and 3 Jorgemon.',
-      'Tip: Sell duplicate Jorgemon in the Sell Dupes tab to fund your collection.'
-    ];
 
     function navigateWithLoading(nextScreen, label = 'Loading...', afterFn = null) {
       const tip = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
@@ -875,6 +700,7 @@
         if (state.screen === 'tut_pack') return renderPackOpening(app, true);
         if (state.screen === 'tut_battle') return renderBattleScreen(app, true);
         if (state.screen === 'battle') return renderBattleScreen(app, false);
+        if (state.screen === 'tower_cutscene') return renderTowerCutscene(app);
         if (state.screen === 'mode') return renderModeSelect(app);
         if (state.screen === 'hub') {
           if (state.openingPack && !state.openingPack.isTutorial) return renderPackOpening(app, false);
@@ -1237,6 +1063,7 @@
         { id: 'packs',  label: '📦 Packs' },
         { id: 'dex',    label: `📖 Jorgedex (${ownedUniqueCount(s)}/120)` },
         { id: 'battle', label: '⚔️ Battle' },
+        { id: 'tower',  label: `🗼 The Tower (F${s.towerFloor || 1}/90)` },
         { id: 'sell',   label: '💰 Sell Dupes' },
         { id: 'ach',    label: `🏆 Achievements (${(s.achievements||[]).length}/30)` }
       ];
@@ -1266,10 +1093,152 @@
           ${state.tab === 'packs' ? renderPacksTab(s) : ''}
           ${state.tab === 'dex' ? renderDexTab(s) : ''}
           ${state.tab === 'battle' ? renderBattleTab(s) : ''}
+          ${state.tab === 'tower' ? renderTowerTab(s) : ''}
           ${state.tab === 'sell' ? renderSellTab(s) : ''}
           ${state.tab === 'ach' ? renderAchievementsTab(s) : ''}
         </main>
       `;
+    }
+
+    function renderTowerTab(s) {
+      const floor = Math.min(90, s.towerFloor || 1);
+      const clearedAll = (s.towerFloor || 1) > 90;
+      const gems = s.towerGems || [];
+      const gemBoss = TOWER_GEMS.find(g => g.floor === floor);
+      const owned = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 0);
+      const playerCard = owned.sort((a, b) => b.hp - a.hp)[0] || JORGEDEX[0];
+      const pct = Math.min(100, Math.round(((floor - 1) / 90) * 100));
+
+      return `
+        <div class="space-y-6">
+          <div class="glass rounded-3xl p-6 border-2 border-indigo-400/50 space-y-5 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-black tracking-[0.3em] text-indigo-300 uppercase">90-Floor Gauntlet</div>
+                <h2 class="font-display text-3xl md:text-4xl font-black text-white">🗼 The Tower</h2>
+                <p class="text-xs text-slate-300 mt-1">
+                  Climb 90 escalating floors. Every 10th floor triggers a Trainer Boss Cutscene for one of the 8 Gems!
+                </p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400 font-bold">Current Floor</div>
+                <div class="font-display text-4xl font-black text-amber-300">${clearedAll ? 'CLEARED!' : `${floor} / 90`}</div>
+              </div>
+            </div>
+
+            <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-white/15">
+              <div class="h-full bg-gradient-to-r from-indigo-500 via-purple-400 to-amber-300 transition-all duration-300" style="width:${clearedAll ? 100 : pct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/75 rounded-2xl p-4 border border-white/10">
+              <div class="text-sm text-slate-200">
+                Active Fighter: <strong class="text-amber-300">${playerCard.name} (${playerCard.hp} HP)</strong>
+                ${gemBoss ? `<div class="text-xs text-pink-300 font-bold mt-1">⚠️ Boss Floor! ${AI_TRAINERS[gemBoss.trainerIdx].name} awaits with the ${gemBoss.icon} ${gemBoss.name}!</div>` : ''}
+                ${floor === 90 && !clearedAll ? `<div class="text-xs text-amber-300 font-bold mt-1">👑 Final Summit! The Tower Sovereign awaits!</div>` : ''}
+              </div>
+              ${clearedAll
+                ? `<div class="px-5 py-2.5 rounded-xl bg-emerald-600/30 border border-emerald-400 text-emerald-200 font-black text-xs">👑 Tower Master!</div>`
+                : `<button onclick="enterTowerFloor()" class="btn-gold px-7 py-3 rounded-xl text-sm">
+                    ${gemBoss ? `⚔️ Challenge Floor ${floor} Boss` : `🗼 Enter Floor ${floor}`}
+                  </button>`
+              }
+            </div>
+          </div>
+
+          <div class="glass rounded-3xl p-6 border border-white/15 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-xl font-black text-amber-300">The 8 Tower Gems (${gems.length}/8)</h3>
+              <span class="text-xs text-slate-400">Earned every 10 floors (10–80)</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${TOWER_GEMS.map(g => {
+                const earned = gems.includes(g.id);
+                const tr = AI_TRAINERS[g.trainerIdx];
+                return `
+                  <div class="rounded-2xl p-3.5 border-2 text-center transition ${earned ? 'bg-slate-900/90' : 'bg-slate-950/60 opacity-50'}"
+                    style="border-color:${earned ? g.color : 'rgba(255,255,255,0.12)'}">
+                    <div class="text-3xl mb-1">${earned ? g.icon : '🔒'}</div>
+                    <div class="font-display font-bold text-sm text-white">${g.name}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">Floor ${g.floor} • ${tr.name}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function enterTowerFloor() {
+      const s = currentSave();
+      if (!s) return;
+      const floor = s.towerFloor || 1;
+      if (floor > 90) return;
+      const gemBoss = TOWER_GEMS.find(g => g.floor === floor);
+      if (gemBoss) {
+        Sound.rare();
+        state.towerCutscene = { floor, gem: gemBoss, trainer: AI_TRAINERS[gemBoss.trainerIdx] };
+        state.screen = 'tower_cutscene';
+        render();
+        return;
+      }
+      launchTowerBattle(floor, null);
+    }
+
+    function renderTowerCutscene(app) {
+      const tc = state.towerCutscene;
+      if (!tc) { state.screen = 'hub'; state.tab = 'tower'; return render(); }
+      const { floor, gem, trainer } = tc;
+      const s = currentSave();
+      app.innerHTML = `
+        <div class="cinema-bar top-0"></div>
+        <div class="cinema-bar bottom-0"></div>
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center">
+          <div class="max-w-2xl space-y-6">
+            <div class="text-xs font-black tracking-[0.38em] uppercase animate-pulse" style="color:${gem.color}">
+              Tower Floor ${floor} • Boss Encounter
+            </div>
+            <div class="text-8xl drop-shadow-2xl">${trainer.badge}</div>
+            <h2 class="font-display text-4xl md:text-6xl font-black text-white">
+              ${trainer.name} Appears!
+            </h2>
+            <p class="text-slate-200 text-base leading-relaxed glass rounded-2xl p-5 border border-white/15">
+              “Impressive climb, <strong>${s?.name || 'Trainer'}</strong>... you've reached Floor ${floor} of The Tower!
+              Defeat me in battle and the <strong>${gem.icon} ${gem.name}</strong> is yours!”
+            </p>
+            <div class="flex justify-center gap-3">
+              <button onclick="state.screen='hub'; state.tab='tower'; state.towerCutscene=null; render();"
+                class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 font-bold text-sm border border-white/15">
+                Retreat
+              </button>
+              <button onclick="launchTowerBattle(${floor}, '${gem.id}')" class="btn-gold px-10 py-3.5 rounded-2xl text-sm">
+                ⚔️ Accept Challenge!
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function launchTowerBattle(floor, gemId) {
+      const s = currentSave();
+      if (!s) return;
+      const owned = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 0);
+      const playerCard = owned.sort((a, b) => b.hp - a.hp)[0] || JORGEDEX[0];
+      const gem = gemId ? TOWER_GEMS.find(g => g.id === gemId) : null;
+      const trainer = gem ? AI_TRAINERS[gem.trainerIdx] : null;
+      const baseIdx = gem ? trainer.cardId - 1 : (floor * 3 + 7) % JORGEDEX.length;
+      const rawEnemy = JORGEDEX[baseIdx] || JORGEDEX[0];
+      const scale = 1 + (floor - 1) * 0.045 + (gem ? 0.25 : 0) + (floor === 90 ? 0.45 : 0);
+      const scaledEnemy = {
+        ...rawEnemy,
+        hp: Math.round(rawEnemy.hp * scale),
+        moves: rawEnemy.moves.map(m => ({ ...m, dmg: Math.round(m.dmg * scale) }))
+      };
+      const reward = 45 + floor * 12 + (gem ? 250 : 0) + (floor === 90 ? 1500 : 0);
+      const enemyName = gem ? `${trainer.name} (F${floor})` : floor === 90 ? 'Tower Sovereign (F90)' : `Tower Foe (Floor ${floor})`;
+      state.towerCutscene = null;
+      startBattle(playerCard, scaledEnemy, reward, false, enemyName, { floor, gemId });
     }
 
     function renderPacksTab(s) {
@@ -1546,13 +1515,13 @@
       setTimeout(() => el.remove(), 450);
     }
 
-    function startBattle(playerCard, enemyCard, reward, isTutorial, enemyName) {
+    function startBattle(playerCard, enemyCard, reward, isTutorial, enemyName, towerMeta = null) {
       state.battle = {
         player: playerCard, enemy: enemyCard,
         pHp: playerCard.hp, eHp: enemyCard.hp,
         pCharge: 1,
         turn: 1,
-        reward, isTutorial, enemyName,
+        reward, isTutorial, enemyName, towerMeta,
         logs: [`${enemyName} challenges you with ${enemyCard.name}!`]
       };
       const targetScreen = isTutorial ? 'tut_battle' : 'battle';
@@ -1677,7 +1646,19 @@
         const s = currentSave();
         s.money += b.reward; s.wins = (s.wins || 0) + 1;
         s.tutorialDone = true;
-        if (b.isTutorial) { showToast('Tutorial Complete! +5 Free Base Packs & $50!', '#fde047'); }
+        if (b.towerMeta) {
+          const fl = b.towerMeta.floor;
+          if (!s.towerGems) s.towerGems = [];
+          if (b.towerMeta.gemId && !s.towerGems.includes(b.towerMeta.gemId)) {
+            s.towerGems.push(b.towerMeta.gemId);
+            const g = TOWER_GEMS.find(x => x.id === b.towerMeta.gemId);
+            showToast(`Earned ${g.icon} ${g.name}! Floor ${fl} cleared (+$${b.reward})!`, g.color);
+          } else {
+            showToast(`Tower Floor ${fl} Cleared! (+$${b.reward})`, '#34d399');
+          }
+          if (fl === (s.towerFloor || 1)) s.towerFloor = fl + 1;
+          state.tab = 'tower';
+        } else if (b.isTutorial) { showToast('Tutorial Complete! +5 Free Base Packs & $50!', '#fde047'); }
         else showToast(`Victory! Earned $${b.reward}!`, '#34d399');
         Sound.win(); FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 55);
         saveGame(); checkAchievements();
