@@ -382,7 +382,13 @@
       { id: 'a27', name: 'Cosmic Shimmer',    desc: 'Pull a Mythic Shiny card',     rarity: 'Mythic Shiny',    reward: 3000, check: s => hasRarity(s, 'Mythic Shiny') },
       { id: 'a28', name: 'Universal One',     desc: 'Pull a Universal card',        rarity: 'Universal',       reward: 5000, check: s => hasRarity(s, 'Universal') },
       { id: 'a29', name: 'Evolution Fan',     desc: 'Own a Stage 2 or 3 Jorgemon',  rarity: 'Epic',            reward: 250,  check: s => Object.keys(s.collection).some(id => (JORGEDEX[id-1]?.stageIdx || 0) >= 2) },
-      { id: 'a30', name: 'Series 1 Legend',   desc: 'Complete Tutorial & Win 3',    rarity: 'Ultra Rare',      reward: 500,  check: s => s.tutorialDone && (s.wins || 0) >= 3 }
+      { id: 'a30', name: 'Series 1 Legend',   desc: 'Complete Tutorial & Win 3',    rarity: 'Ultra Rare',      reward: 500,  check: s => s.tutorialDone && (s.wins || 0) >= 3 },
+      { id: 'a31', name: 'Tower Climber',     desc: 'Reach Floor 10 of The Tower',  rarity: 'Rare',            reward: 150,  check: s => (s.towerFloor || 1) >= 10 },
+      { id: 'a32', name: 'Tower Challenger',  desc: 'Reach Floor 30 of The Tower',  rarity: 'Epic',            reward: 400,  check: s => (s.towerFloor || 1) >= 30 },
+      { id: 'a33', name: 'Halfway Up',        desc: 'Reach Floor 50 of The Tower',  rarity: 'Legendary',       reward: 800,  check: s => (s.towerFloor || 1) >= 50 },
+      { id: 'a34', name: 'Gem Hunter',        desc: 'Collect 4 Tower Gems',         rarity: 'Shiny',           reward: 1000, check: s => (s.towerGems || []).length >= 4 },
+      { id: 'a35', name: 'Gem Master',        desc: 'Collect all 8 Tower Gems',     rarity: 'Mythic',          reward: 3500, check: s => (s.towerGems || []).length >= 8 },
+      { id: 'a36', name: 'Tower Sovereign',   desc: 'Conquer Floor 90 of The Tower',rarity: 'Universal',       reward: 7500, check: s => (s.towerFloor || 1) > 90 }
     ];
 
     /* =========================================================================
@@ -825,7 +831,9 @@
       const cur = saves[slot];
       if (cur) {
         cur.tutorialDone = true;
-        cur.freeBasePacks = Math.max(cur.freeBasePacks || 0, 5);
+        if (typeof cur.freeBasePacks !== 'number') cur.freeBasePacks = 0;
+        if (!cur.towerFloor) cur.towerFloor = 1;
+        if (!Array.isArray(cur.towerGems)) cur.towerGems = [];
         persistAllSaves(saves);
       }
       state.openingPack = null;
@@ -1073,7 +1081,7 @@
         { id: 'battle', label: '⚔️ Battle' },
         { id: 'tower',  label: `🗼 The Tower (F${s.towerFloor || 1}/90)` },
         { id: 'sell',   label: '💰 Sell Dupes' },
-        { id: 'ach',    label: `🏆 Achievements (${(s.achievements||[]).length}/30)` }
+        { id: 'ach',    label: `🏆 Achievements (${(s.achievements||[]).length}/${ACHIEVEMENTS.length})` }
       ];
       app.innerHTML = `
         <header class="glass border-b border-white/10 sticky top-0 z-30">
@@ -1542,7 +1550,7 @@
       const pPct = Math.max(0, (b.pHp / b.player.hp) * 100);
       const ePct = Math.max(0, (b.eHp / b.enemy.hp) * 100);
       const s = currentSave();
-      const altCards = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 0 && j.id !== b.player.id).slice(0, 3);
+      const altCards = (s && s.collection) ? JORGEDEX.filter(j => (s.collection[j.id] || 0) > 0 && j.id !== b.player.id).slice(0, 3) : [];
 
       app.innerHTML = `
         <div class="flex-1 flex flex-col items-center justify-center p-4 md:p-6 min-h-screen gap-5">
