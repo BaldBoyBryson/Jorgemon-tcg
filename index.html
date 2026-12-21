@@ -316,8 +316,9 @@
 
         for (let s = 0; s < totalStages && id <= 120; s++) {
           const stageLabel = s === 0 ? 'BASIC' : s === 1 ? 'STAGE 1' : s === 2 ? 'STAGE 2' : 'STAGE 3';
-          const rarityIdx = Math.min(RARITIES.length - 1, Math.floor((id * 7 + s * 3) % 10));
-          const rarity = s === 3 ? (id % 2 === 0 ? 'Mythic' : 'Ultra Rare') : RARITIES[rarityIdx].id;
+          // Evenly distribute all 10 rarities across the 120 Jorgemon for rich variety
+          const rarityIdx = (id * 3 + s * 5 + famIdx) % RARITIES.length;
+          const rarity = RARITIES[rarityIdx].id;
           const hp = 60 + s * 60 + (famIdx % 5) * 15;
           JORGEDEX.push({
             id,
@@ -530,6 +531,7 @@
 
     function generatePackCards(packId) {
       const cards = [];
+      const usedIds = new Set();
       for (let i = 0; i < 5; i++) {
         const rarity = rollRarityForPack(packId, i === 4);
         let pool = JORGEDEX.filter(j => j.rarity === rarity);
@@ -538,7 +540,13 @@
           if (evoPool.length) pool = evoPool;
         }
         if (!pool.length) pool = JORGEDEX.filter(j => j.rarity === 'Common');
-        cards.push(pool[Math.floor(Math.random() * pool.length)] || JORGEDEX[0]);
+        // Prefer cards not already pulled in this pack
+        let uniquePool = pool.filter(j => !usedIds.has(j.id));
+        if (!uniquePool.length) uniquePool = JORGEDEX.filter(j => !usedIds.has(j.id));
+        if (!uniquePool.length) uniquePool = pool;
+        const picked = uniquePool[Math.floor(Math.random() * uniquePool.length)] || JORGEDEX[0];
+        usedIds.add(picked.id);
+        cards.push(picked);
       }
       return cards;
     }
