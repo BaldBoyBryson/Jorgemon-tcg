@@ -486,6 +486,7 @@
     function createNewSave(name) {
       return {
         name, money: 100, freeBasePacks: 5, collection: {},
+        cardStats: {}, upgradePoints: 0,
         packsOpened: 0, wins: 0, soldCount: 0, achievements: [],
         towerFloor: 1, towerGems: [], team: [],
         tutorialDone: false, updatedAt: new Date().toLocaleDateString()
@@ -528,9 +529,133 @@
     function currentSave() {
       return saves[activeSlot] || null;
     }
+
+    function ensureSaveProgression(s) {
+      if (!s) return;
+      if (!s.cardStats || typeof s.cardStats !== 'object') s.cardStats = {};
+      if (typeof s.upgradePoints !== 'number') s.upgradePoints = 0;
+    }
+
+    function getCardProg(cardId, s = currentSave()) {
+      ensureSaveProgression(s);
+      if (!s || !s.cardStats[cardId]) {
+        return { level: 1, exp: 0, powerLv: 0, hpLv: 0, speedLv: 0 };
+      }
+      const p = s.cardStats[cardId];
+      return {
+        level: Math.min(100, Math.max(1, Number(p.level) || 1)),
+        exp: Math.max(0, Number(p.exp) || 0),
+        powerLv: Math.max(0, Number(p.powerLv) || 0),
+        hpLv: Math.max(0, Number(p.hpLv) || 0),
+        speedLv: Math.max(0, Number(p.speedLv) || 0)
+      };
+    }
+
+    function expNeededForLevel(level) {
+      const lv = Math.min(100, Math.max(1, level));
+      return 60 + (lv - 1) * 25;
+    }
+
+    function getScaledCard(j, s = currentSave()) {
+      if (!j) return null;
+      const p = getCardProg(j.id, s);
+      const hpBonus = (p.level - 1) * 8 + p.hpLv * 18;
+      const pwrMult = 1 + (p.level - 1) * 0.03 + p.powerLv * 0.12;
+      const spdBonus = p.speedLv * 6;
+      return {
+        ...j,
+        baseId: j.id,
+        level: p.level,
+        exp: p.exp,
+        expNeed: expNeededForLevel(p.level),
+        powerLv: p.powerLv,
+        hpLv: p.hpLv,
+        speedLv: p.speedLv,
+        speed: 20 + (j.stageIdx || 0) * 5 + spdBonus,
+        hp: j.hp + hpBonus,
+        moves: j.moves.map(m => ({
+          ...m,
+          dmg: Math.max(1, Math.round(m.dmg * pwrMult))
+        }))
+      };
+    }
+
+    function awardBattleExpAndPoints(teamState, won, isTower, floor = 1, s = currentSave()) {
+      if (!s || !Array.isArray(teamState)) return { levelsGained: 0, pointsEarned: 0 };
+      ensureSaveProgression(s);
+      const baseExp = isTower
+        ? (won ? 45 + floor * 6 : 20 + floor * 2)
+        : (won ? 55 : 22);
+
+      let levelsGained = 0;
+      let pointsEarned = 0;
+
+      teamState.forEach(member => {
+        if (!member || !member.card) return;
+        const cid = member.card.baseId || member.card.id;
+        const prog = getCardProg(cid, s);
+        if (prog.level >= 100) {
+          prog.level = 100;
+          prog.exp = 0;
+          s.cardStats[cid] = prog;
+          return;
+        }
+        prog.exp += baseExp;
+        while (prog.level < 100) {
+          const req = expNeededForLevel(prog.level);
+          if (prog.exp >= req) {
+            prog.exp -= req;
+            prog.level += 1;
+            levelsGained += 1;
+            pointsEarned += 1;
+            s.upgradePoints += 1;
+            if (prog.level === 100) {
+              prog.exp = 0;
+              break;
+            }
+          } else {
+            break;
+          }
+        }
+        s.cardStats[cid] = prog;
+      });
+
+      if (won && pointsEarned === 0 && (isTower ? floor % 3 === 0 : true)) {
+        const bonusPts = isTower ? 1 : 1;
+        s.upgradePoints += bonusPts;
+        pointsEarned += bonusPts;
+      }
+
+      return { levelsGained, pointsEarned };
+    }
+
+    function upgradeCardStat(cardId, statKey) {
+      const s = currentSave();
+      if (!s) return;
+      ensureSaveProgression(s);
+      if ((s.upgradePoints || 0) <= 0) {
+        showToast('No Upgrade Points available! Battle to earn more.', '#f87171');
+        return;
+      }
+      const prog = getCardProg(cardId, s);
+      if (statKey === 'power') prog.powerLv += 1;
+      else if (statKey === 'hp') prog.hpLv += 1;
+      else if (statKey === 'speed') prog.speedLv += 1;
+      else return;
+
+      s.cardStats[cardId] = prog;
+      s.upgradePoints -= 1;
+      Sound.rare();
+      FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 30);
+      saveGame();
+      showToast(`Upgraded ${statKey.toUpperCase()}!`, '#34d399');
+      render();
+    }
+
     function saveGame() {
       const s = currentSave();
       if (s) {
+        ensureSaveProgression(s);
         s.updatedAt = new Date().toLocaleDateString();
         persistAllSaves(saves);
       }
@@ -660,37 +785,43 @@
 
     function renderCardHTML(j, opts = {}) {
       if (!j) return '';
-      const r = RARITY_MAP[j.rarity] || RARITIES[0];
-      const t = TYPES[j.type] || TYPES.Fire;
+      const scaled = getScaledCard(j);
+      const r = RARITY_MAP[scaled.rarity] || RARITIES[0];
+      const t = TYPES[scaled.type] || TYPES.Fire;
       const small = opts.size === 'small';
       const wClass = small ? 'w-[155px] h-[222px]' : 'w-[215px] h-[300px]';
       const clickAttr = opts.onClick ? `onclick="${opts.onClick}"` : '';
+      const expText = scaled.level >= 100 ? 'MAX LV.100' : `LV.${scaled.level} • EXP ${scaled.exp}/${scaled.expNeed}`;
       return `
         <div ${clickAttr} class="card-scene ${wClass} ${opts.unowned ? 'card-unowned' : ''}">
           <div class="jorge-card w-full h-full rounded-2xl border-2 p-2.5 flex flex-col justify-between ${r.holo ? 'rarity-glow' : ''}"
                style="border-color:${r.border}; --glow-col:${r.glow}; background:linear-gradient(160deg, ${t.dark} 0%, #0f172a 100%)">
             ${r.holo ? '<div class="holo-sheen"></div>' : ''}
-            ${j.rarity === 'Universal' ? '<div class="universal-prism"></div>' : ''}
+            ${scaled.rarity === 'Universal' ? '<div class="universal-prism"></div>' : ''}
+            <div class="w-full bg-black/75 border border-white/15 rounded-lg px-2 py-0.5 mb-1 flex items-center justify-between text-[9px] font-black z-10 text-cyan-200">
+              <span>${expText}</span>
+              <span class="text-amber-300">⚡${scaled.speed}</span>
+            </div>
             <div class="flex items-center justify-between text-[10px] font-black z-10 gap-1">
-              <span class="px-1.5 py-0.5 rounded bg-black/60 text-white">${j.stage}</span>
-              <span class="truncate text-white flex-1 text-center">${j.name}</span>
-              <span class="text-amber-300 shrink-0">${j.hp} ${t.icon}</span>
+              <span class="px-1.5 py-0.5 rounded bg-black/60 text-white">${scaled.stage}</span>
+              <span class="truncate text-white flex-1 text-center">${scaled.name}</span>
+              <span class="text-amber-300 shrink-0">${scaled.hp} ${t.icon}</span>
             </div>
             <div class="flex-1 my-1.5 rounded-xl border border-white/15 flex items-center justify-center relative overflow-hidden z-10"
                  style="background:radial-gradient(circle at 50% 45%, ${t.color}66 0%, ${t.dark} 85%)">
-              <div class="w-4/5 h-4/5">${generateCreatureSVG(j)}</div>
-              ${r.rank >= 3 ? `<span class="absolute top-1.5 right-1.5 text-[8px] font-black px-1.5 py-0.5 rounded-full bg-black/75 border" style="color:${r.color}; border-color:${r.border}">${j.rarity.toUpperCase()}</span>` : ''}
+              <div class="w-4/5 h-4/5">${generateCreatureSVG(scaled)}</div>
+              ${r.rank >= 3 ? `<span class="absolute top-1.5 right-1.5 text-[8px] font-black px-1.5 py-0.5 rounded-full bg-black/75 border" style="color:${r.color}; border-color:${r.border}">${scaled.rarity.toUpperCase()}</span>` : ''}
             </div>
             <div class="space-y-1 z-10 text-[9px]">
-              ${j.moves.map(m => `
+              ${scaled.moves.map(m => `
                 <div class="flex items-center justify-between bg-black/45 rounded px-1.5 py-0.5 text-slate-200">
                   <span class="truncate">${t.icon} ${m.name}</span>
                   <span class="font-black text-amber-300">${m.dmg}</span>
                 </div>
               `).join('')}
               <div class="flex items-center justify-between text-[8px] text-slate-300 pt-0.5 px-0.5">
-                <span>${j.num}/120</span>
-                <span style="color:${r.color}" class="font-black">${j.rarity}</span>
+                <span>${scaled.num}/120</span>
+                <span style="color:${r.color}" class="font-black">${scaled.rarity}</span>
                 ${opts.count ? `<span class="text-emerald-300 font-black">×${opts.count}</span>` : ''}
               </div>
             </div>
@@ -700,17 +831,33 @@
     }
 
     function openCardInspector(id) {
-      const j = JORGEDEX[id - 1];
+      const raw = JORGEDEX[id - 1];
+      const j = getScaledCard(raw);
+      const s = currentSave();
+      ensureSaveProgression(s);
       const root = document.getElementById('modal-root');
       if (!j || !root) return;
       Sound.click();
+      const pts = s ? (s.upgradePoints || 0) : 0;
       root.innerHTML = `
         <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="document.getElementById('modal-root').innerHTML=''">
           <div class="glass rounded-3xl p-6 border border-white/20 max-w-md w-full flex flex-col items-center gap-4" onclick="event.stopPropagation()">
             ${renderCardHTML(j, { size: 'normal' })}
-            <div class="text-center">
-              <div class="font-display text-2xl font-black text-white">${j.name}</div>
-              <div class="text-xs text-slate-300">#${j.num} • ${j.type} • Weakness: ${TYPES[j.weakness].icon} ${j.weakness} ×2</div>
+            <div class="text-center space-y-1">
+              <div class="font-display text-2xl font-black text-white">${j.name} <span class="text-sm text-cyan-300">Lv.${j.level}/100</span></div>
+              <div class="text-xs text-slate-300">#${j.num} • ${j.type} • EXP: ${j.level >= 100 ? 'MAX' : `${j.exp}/${j.expNeed}`} • Speed: ${j.speed}</div>
+              <div class="text-xs font-black text-amber-300">Upgrade Points Available: ${pts}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 w-full">
+              <button onclick="upgradeCardStat(${j.baseId}, 'power')" ${pts <= 0 ? 'disabled style="opacity:0.45;"' : ''} class="px-2 py-2 rounded-xl bg-rose-900/70 hover:bg-rose-800 border border-rose-400/40 text-[11px] font-black text-rose-200">
+                ⚔️ Power (+${j.powerLv})
+              </button>
+              <button onclick="upgradeCardStat(${j.baseId}, 'hp')" ${pts <= 0 ? 'disabled style="opacity:0.45;"' : ''} class="px-2 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-400/40 text-[11px] font-black text-emerald-200">
+                ❤️ Health (+${j.hpLv})
+              </button>
+              <button onclick="upgradeCardStat(${j.baseId}, 'speed')" ${pts <= 0 ? 'disabled style="opacity:0.45;"' : ''} class="px-2 py-2 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/40 text-[11px] font-black text-cyan-200">
+                ⚡ Speed (+${j.speedLv})
+              </button>
             </div>
             <button onclick="document.getElementById('modal-root').innerHTML=''" class="btn-gold px-6 py-2 rounded-xl text-xs">Close</button>
           </div>
@@ -892,6 +1039,7 @@
         if (!cur.towerFloor) cur.towerFloor = 1;
         if (!Array.isArray(cur.towerGems)) cur.towerGems = [];
         if (!Array.isArray(cur.team)) cur.team = [];
+        ensureSaveProgression(cur);
         persistAllSaves(saves);
       }
       state.openingPack = null;
@@ -1051,102 +1199,70 @@
       if (s) {
         if (!s.collection) s.collection = {};
         s.collection[card.id] = (s.collection[card.id] || 0) + 1;
-      }
-      const rarityInfo = RARITY_MAP[card.rarity];
-      if ((rarityInfo?.rank || 0) >= 3) {
-        Sound.rare();
-        FX.burst(window.innerWidth / 2, window.innerHeight / 2, rarityInfo.color, 45);
-      } else {
-        Sound.flip();
-      }
-      saveGame();
-      checkAchievements();
-      render();
-    }
-    function revealAllCards() {
-      const op = state.openingPack;
-      if (!op) return;
-      const s = currentSave();
-      if (s && !s.collection) s.collection = {};
-      op.cards.forEach((c, i) => {
-        if (!op.revealed[i]) {
-          op.revealed[i] = true;
-          if (s && c) s.collection[c.id] = (s.collection[c.id] || 0) + 1;
-        }
-      });
-      Sound.rare();
-      FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 55);
-      saveGame();
-      checkAchievements();
-      render();
-    }
-    function finishPackOpening() {
-      const op = state.openingPack;
-      const isTut = Boolean(op?.isTutorial);
-      const s = currentSave();
-      if (s) {
-        if (!s.collection) s.collection = {};
-        if (op && Array.isArray(op.cards)) {
-          op.cards.forEach((c, i) => {
-            if (c && !op.revealed[i]) {
-              s.collection[c.id] = (s.collection[c.id] || 0) + 1;
-            }
-          });
-        }
         s.packsOpened = (s.packsOpened || 0) + 1;
-        if (!s.team || s.team.length === 0) {
-          const ownedIds = Object.keys(s.collection)
-            .filter(id => (s.collection[id] || 0) > 0)
-            .map(Number)
-            .sort((a, b) => (JORGEDEX[b - 1]?.hp || 0) - (JORGEDEX[a - 1]?.hp || 0))
-            .slice(0, 4);
-          if (ownedIds.length) s.team = ownedIds;
-        }
         saveGame();
         checkAchievements();
       }
+      const r = RARITY_MAP[card.rarity] || RARITIES[0];
+      if (r.rank >= 3) Sound.rare();
+      else Sound.flip();
+      FX.burst(window.innerWidth / 2, window.innerHeight / 2, r.color, r.rank >= 5 ? 48 : 22);
+      render();
+    }
+
+    function revealAllCards() {
+      const op = state.openingPack;
+      if (!op) return;
+      op.cards.forEach((_, idx) => {
+        if (!op.revealed[idx]) revealCard(idx);
+      });
+    }
+
+    function finishPackOpening() {
+      const op = state.openingPack;
       state.openingPack = null;
-      if (isTut) {
+      Sound.click();
+      if (op && op.isTutorial) {
+        const s = currentSave();
         const lead = getActiveTeam(s)[0] || JORGEDEX[0];
-        const enemy = JORGEDEX[3] || JORGEDEX[1];
-        startBattle(lead, enemy, 50, true, 'Guide Leo');
+        startBattle(lead, JORGEDEX[3] || JORGEDEX[0], 50, true, 'Guide Leo');
         return;
       }
       state.screen = 'hub';
       render();
     }
 
-    function getActiveTeam(s) {
-      if (!s) return [JORGEDEX[0]];
-      const validIds = (s.team || [])
-        .map(Number)
-        .filter(id => JORGEDEX[id - 1] && (s.collection?.[id] || 0) > 0);
-      if (validIds.length > 0) {
-        return validIds.slice(0, 4).map(id => JORGEDEX[id - 1]);
+    function getActiveTeam(s = currentSave()) {
+      if (!s) return [getScaledCard(JORGEDEX[0], null)];
+      if (!s.collection) s.collection = {};
+      const owned = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 0);
+      if (!owned.length) return [getScaledCard(JORGEDEX[0], s)];
+      if (!Array.isArray(s.team)) s.team = [];
+      s.team = s.team.filter(id => (s.collection[id] || 0) > 0).slice(0, 4);
+      if (!s.team.length) {
+        s.team = owned.slice(0, 4).map(j => j.id);
       }
-      const owned = JORGEDEX
-        .filter(j => (s.collection?.[j.id] || 0) > 0)
-        .sort((a, b) => b.hp - a.hp);
-      return owned.length > 0 ? owned.slice(0, 4) : [JORGEDEX[0]];
+      return s.team.map(id => getScaledCard(JORGEDEX[id - 1] || owned[0], s));
     }
 
     function toggleTeamMember(id) {
       const s = currentSave();
       if (!s || (s.collection?.[id] || 0) <= 0) return;
       if (!Array.isArray(s.team)) s.team = [];
+      Sound.click();
       const idx = s.team.indexOf(id);
-      if (idx !== -1) {
+      if (idx >= 0) {
+        if (s.team.length <= 1) {
+          showToast('You need at least 1 Jorgemon on your team!', '#f87171');
+          return;
+        }
         s.team.splice(idx, 1);
-        Sound.click();
-        showToast('Removed from team', '#94a3b8');
       } else {
         if (s.team.length >= 4) {
-          showToast('Team is full (max 4 Jorgemon)! Remove one first.', '#fbbf24');
+          showToast('Team is full (max 4). Remove one first!', '#fbbf24');
           return;
         }
         s.team.push(id);
-        Sound.flip();
-        showToast(`Added ${JORGEDEX[id - 1].name} to team!`, '#38bdf8');
       }
       saveGame();
       render();
@@ -1155,28 +1271,28 @@
     function autoPickStrongestTeam() {
       const s = currentSave();
       if (!s) return;
-      const top = JORGEDEX
-        .filter(j => (s.collection?.[j.id] || 0) > 0)
-        .sort((a, b) => b.hp - a.hp)
-        .slice(0, 4)
-        .map(j => j.id);
-      s.team = top;
-      saveGame();
+      const owned = JORGEDEX.filter(j => (s.collection?.[j.id] || 0) > 0);
+      if (!owned.length) return;
+      const sorted = [...owned]
+        .map(j => getScaledCard(j, s))
+        .sort((a, b) => (b.hp + b.speed * 2 + (b.moves[1]?.dmg || 0) * 2) - (a.hp + a.speed * 2 + (a.moves[1]?.dmg || 0) * 2));
+      s.team = sorted.slice(0, 4).map(c => c.baseId);
       Sound.rare();
-      showToast('Auto-picked your strongest team!', '#fde047');
+      saveGame();
+      showToast('Auto-selected your strongest team!', '#34d399');
       render();
     }
 
     function talkToKimberly() {
       const s = currentSave();
       const lines = [
-        `Need a lucky pull, ${s?.name || 'Trainer'}? Every pack holds a Series 1 surprise!`,
-        `Watch out for every 10th floor in The Tower — those Boss Trainers guard rare Gems!`,
-        `Type advantage deals 2× damage! Keep a balanced squad of 4 in the Team tab.`,
-        `Duplicate cards still have value! Sell extras to stock up on Shiny Packs.`
+        `Shiny Packs guarantee all 5 cards are Legendary Shiny or Universal, ${s?.name || 'Trainer'}!`,
+        `Selling duplicate cards is the fastest way to fund big pack openings.`,
+        `Every 10th floor of The Tower hides a Boss Trainer guarding a Tower Gem!`,
+        `Leveling up in battles awards Upgrade Points for Power, Health, and Speed!`
       ];
-      state.kimberlyMsg = lines[Math.floor(Math.random() * lines.length)];
       Sound.click();
+      state.kimberlyMsg = lines[Math.floor(Math.random() * lines.length)];
       render();
     }
 
@@ -1185,72 +1301,119 @@
       if (!s) return;
       const pack = PACKS.find(p => p.id === packId);
       if (!pack) return;
-      const usingFree = packId === 'base' && (s.freeBasePacks || 0) > 0;
-      if (!usingFree && s.money < pack.cost) {
-        state.kimberlyMsg = `Uh oh! You need $${pack.cost} for a ${pack.name}. Try selling dupes or battling!`;
-        Sound.tone(220, 0.14, 'sawtooth', 0.08);
-        showToast(`Not enough cash for ${pack.name}!`, '#f87171');
+      const useFree = pack.id === 'base' && (s.freeBasePacks || 0) > 0;
+      if (!useFree && s.money < pack.cost) {
+        Sound.hit();
+        state.kimberlyMsg = `Oh dear! ${pack.name} costs $${pack.cost}, and you only have $${s.money}.`;
+        showToast(`Need $${pack.cost} to buy ${pack.name}!`, '#f87171');
         render();
         return;
       }
-      if (usingFree) {
-        s.freeBasePacks--;
+      if (useFree) {
+        s.freeBasePacks -= 1;
+        state.kimberlyMsg = `Enjoy your free Base Pack! Let's see what you pull!`;
       } else {
         s.money -= pack.cost;
+        state.kimberlyMsg = `Great pick! Good luck with that ${pack.name}!`;
       }
       saveGame();
-      state.kimberlyMsg = `Enjoy ripping that ${pack.name}! Let me know if you pull a Mythic or Universal!`;
+      Sound.rare();
       state.openingPack = {
-        type: packId,
-        cards: generatePackCards(packId),
+        type: pack.id,
+        cards: generatePackCards(pack.id),
         revealed: [false, false, false, false, false],
         ripped: false,
         isTutorial: false
       };
+      state.screen = 'hub';
+      render();
+    }
+
+    function sellOneDuplicate(id) {
+      const s = currentSave();
+      const j = JORGEDEX[id - 1];
+      if (!s || !j || (s.collection?.[id] || 0) <= 1) return;
+      const price = RARITY_MAP[j.rarity]?.sell || 10;
+      s.collection[id] -= 1;
+      s.money += price;
+      s.soldCount = (s.soldCount || 0) + 1;
       Sound.click();
+      saveGame();
+      checkAchievements();
+      showToast(`Sold duplicate ${j.name} for +$${price}!`, '#34d399');
+      render();
+    }
+
+    function sellAllDuplicates() {
+      const s = currentSave();
+      if (!s || !s.collection) return;
+      let earned = 0;
+      let sold = 0;
+      JORGEDEX.forEach(j => {
+        const cnt = s.collection[j.id] || 0;
+        if (cnt > 1) {
+          const extra = cnt - 1;
+          const price = RARITY_MAP[j.rarity]?.sell || 10;
+          s.collection[j.id] = 1;
+          earned += extra * price;
+          sold += extra;
+        }
+      });
+      if (sold <= 0) {
+        showToast('No duplicates to sell!', '#fbbf24');
+        return;
+      }
+      s.money += earned;
+      s.soldCount = (s.soldCount || 0) + sold;
+      Sound.win();
+      saveGame();
+      checkAchievements();
+      showToast(`Sold ${sold} duplicates for +$${earned}!`, '#34d399');
       render();
     }
 
     function renderModeSelect(app) {
       const s = currentSave();
-      if (!s) { state.screen = 'saves'; return render(); }
+      if (!s) { state.screen = 'saves'; return renderSavesSelect ? renderSavesSelect(app) : renderSaveSelect(app); }
+      ensureSaveProgression(s);
       app.innerHTML = `
         <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen gap-7">
           <div class="text-center space-y-1">
             <div class="text-xs font-black tracking-[0.3em] text-amber-400 uppercase">Trainer Hub • ${s.name}</div>
             <h2 class="font-display text-4xl md:text-5xl font-black title-shimmer">Choose Your Path</h2>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
-            <button onclick="Sound.click(); state.screen='hub'; state.tab='packs'; render();"
-              class="glass rounded-3xl p-7 border-2 border-amber-400/50 hover:border-amber-300 transition text-left space-y-3 shadow-2xl">
-              <div class="text-5xl">🛍️</div>
-              <div class="font-display text-2xl font-black text-white">Card Shop, Dex & Arena</div>
-              <p class="text-xs text-slate-300">Visit Kimberly's Pack Shop, build your 4-card team, browse all 120 Jorgemon, sell dupes, battle trainers, and track achievements.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
+            <button onclick="Sound.rare(); state.screen='hub'; state.tab='packs'; render();"
+              class="glass rounded-3xl p-8 border-2 border-amber-400/50 hover:border-amber-300 transition text-left space-y-3 group">
+              <div class="text-5xl group-hover:scale-110 transition">🛍️</div>
+              <div class="font-display text-2xl font-black text-white">Kimberly's Pack Shop & Hub</div>
+              <p class="text-xs text-slate-300 leading-relaxed">Buy & open packs, build your 4-card team, spend Upgrade Points, climb The Tower, and battle trainers.</p>
             </button>
-            <button onclick="Sound.click(); state.screen='hub'; state.tab='tower'; render();"
-              class="glass rounded-3xl p-7 border-2 border-indigo-400/50 hover:border-indigo-300 transition text-left space-y-3 shadow-2xl">
-              <div class="text-5xl">🗼</div>
-              <div class="font-display text-2xl font-black text-white">The Tower (90 Floors)</div>
-              <p class="text-xs text-slate-300">Climb 90 escalating floors and battle Boss Trainers every 10th floor to collect all 8 Tower Gems.</p>
+            <button onclick="Sound.click(); state.screen='saves'; render();"
+              class="glass rounded-3xl p-8 border-2 border-white/15 hover:border-cyan-400/60 transition text-left space-y-3 group">
+              <div class="text-5xl group-hover:scale-110 transition">💾</div>
+              <div class="font-display text-2xl font-black text-white">Switch Save File</div>
+              <p class="text-xs text-slate-300 leading-relaxed">Manage your 3 save slots, check stats, or start a fresh trainer profile.</p>
             </button>
           </div>
-          <button onclick="state.screen='saves'; render();" class="text-xs text-slate-400 hover:text-white">← Switch Save File</button>
         </div>
       `;
     }
 
     function renderHub(app) {
       const s = currentSave();
-      if (!s) { state.screen = 'saves'; return render(); }
+      if (!s) { state.screen = 'saves'; return renderSaveSelect(app); }
+      ensureSaveProgression(s);
       const tabs = [
-        { id: 'packs', label: '🛍️ Packs' },
-        { id: 'team', label: '🛡️ Team' },
-        { id: 'dex', label: `📖 Dex (${ownedUniqueCount(s)}/120)` },
-        { id: 'battle', label: '⚔️ Battle' },
-        { id: 'tower', label: `🗼 Tower (F${Math.min(90, s.towerFloor || 1)})` },
-        { id: 'sell', label: '💰 Sell Dupes' },
-        { id: 'ach', label: `🏆 Achievements (${(s.achievements || []).length}/${ACHIEVEMENTS.length})` }
+        { id: 'packs', label: '🛍️ Shop' },
+        { id: 'team',  label: '🛡️ Team' },
+        { id: 'dex',   label: `📖 Jorgedex (${ownedUniqueCount(s)}/120)` },
+        { id: 'battle',label: '⚔️ Battle' },
+        { id: 'tower', label: `🗼 Tower (F${s.towerFloor || 1})` },
+        { id: 'sell',  label: '💰 Sell Dupes' },
+        { id: 'ach',   label: `🏆 Awards (${(s.achievements||[]).length}/${ACHIEVEMENTS.length})` }
       ];
+
       let bodyHTML = '';
       if (state.tab === 'packs') bodyHTML = renderPacksTab(s);
       else if (state.tab === 'team') bodyHTML = renderTeamTab(s);
@@ -1258,70 +1421,228 @@
       else if (state.tab === 'battle') bodyHTML = renderBattleTab(s);
       else if (state.tab === 'tower') bodyHTML = renderTowerTab(s);
       else if (state.tab === 'sell') bodyHTML = renderSellTab(s);
-      else if (state.tab === 'ach') bodyHTML = renderAchievementsTab(s);
+      else if (state.tab === 'ach') {
+        bodyHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${ACHIEVEMENTS.map(a => {
+              const done = (s.achievements || []).includes(a.id);
+              const r = RARITY_MAP[a.rarity] || RARITIES[0];
+              return `
+                <div class="glass rounded-2xl p-4 border ${done ? 'border-amber-400/60' : 'border-white/10 opacity-70'} flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-[10px] font-black uppercase" style="color:${r.color}">${a.rarity}</div>
+                    <div class="font-display text-base font-black text-white">${done ? '🏆 ' : '🔒 '}${a.name}</div>
+                    <div class="text-xs text-slate-300">${a.desc}</div>
+                  </div>
+                  <div class="text-xs font-black text-emerald-400 shrink-0">+$${a.reward}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
 
       app.innerHTML = `
-        <div class="flex-1 flex flex-col w-full max-w-6xl mx-auto p-4 md:p-6 gap-5">
+        <div class="max-w-7xl w-full mx-auto p-4 md:p-6 space-y-5 flex-1">
           <header class="glass rounded-3xl p-4 border border-white/15 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="text-[10px] font-black uppercase tracking-[0.25em] text-amber-300">Jorgemon TCG • Series 1</div>
-              <div class="font-display text-xl md:text-2xl font-black text-white">${s.name}</div>
+            <div class="flex items-center gap-3">
+              <button onclick="Sound.click(); state.screen='mode'; render();" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← Menu</button>
+              <div>
+                <div class="font-display text-xl font-black text-white">${s.name}</div>
+                <div class="text-[11px] text-slate-400">Gems: ${(s.towerGems||[]).length}/8 • Wins: ${s.wins||0}</div>
+              </div>
             </div>
-            <div class="flex items-center gap-3 flex-wrap">
-              <div class="px-3.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-400/40 text-xs font-black text-emerald-300">
-                $${(s.money || 0).toLocaleString()}
-              </div>
-              <div class="px-3.5 py-1.5 rounded-xl bg-indigo-950/80 border border-indigo-400/40 text-xs font-black text-indigo-300">
-                💎 ${(s.towerGems || []).length}/8 Gems
-              </div>
-              <button onclick="state.screen='saves'; render();" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
-                Saves
-              </button>
+            <div class="flex items-center gap-2.5 flex-wrap text-xs font-black">
+              <span class="px-3.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-400/40 text-emerald-300">💵 $${s.money.toLocaleString()}</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-amber-950/80 border border-amber-400/40 text-amber-300">✨ ${s.upgradePoints || 0} Upgrade Pts</span>
             </div>
           </header>
 
           <nav class="flex gap-2 flex-wrap">
             ${tabs.map(t => `
               <button onclick="Sound.click(); state.tab='${t.id}'; render();"
-                class="px-4 py-2.5 rounded-2xl text-xs font-black transition border ${state.tab === t.id ? 'btn-gold border-amber-200' : 'glass text-slate-300 hover:text-white border-white/10'}">
+                class="px-4 py-2 rounded-xl text-xs font-black border transition ${state.tab === t.id ? 'btn-gold border-amber-200' : 'glass text-slate-300 border-white/10 hover:border-white/25'}">
                 ${t.label}
               </button>
             `).join('')}
           </nav>
 
-          <main class="flex-1">${bodyHTML}</main>
+          <div>${bodyHTML}</div>
+        </div>
+      `;
+    }
+
+    function getShopSceneSVG() {
+      return `
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none opacity-45 z-0">
+          <rect width="1200" height="700" fill="#1c110c"/>
+          <rect x="60" y="90" width="1080" height="360" rx="18" fill="#2b1911" stroke="#92400e" stroke-width="4"/>
+          <rect x="110" y="180" width="420" height="16" rx="4" fill="#b45309"/>
+          <rect x="670" y="180" width="420" height="16" rx="4" fill="#b45309"/>
+          <rect x="110" y="295" width="420" height="16" rx="4" fill="#b45309"/>
+          <rect x="670" y="295" width="420" height="16" rx="4" fill="#b45309"/>
+          <rect x="145" y="128" width="44" height="50" rx="6" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+          <rect x="205" y="128" width="44" height="50" rx="6" fill="#059669" stroke="#6ee7b7" stroke-width="2"/>
+          <rect x="265" y="128" width="44" height="50" rx="6" fill="#d97706" stroke="#fde68a" stroke-width="2"/>
+          <rect x="325" y="128" width="44" height="50" rx="6" fill="#9333ea" stroke="#e9d5ff" stroke-width="2"/>
+          <rect x="705" y="128" width="44" height="50" rx="6" fill="#e11d48" stroke="#fda4af" stroke-width="2"/>
+          <rect x="765" y="128" width="44" height="50" rx="6" fill="#0891b2" stroke="#a5f3fc" stroke-width="2"/>
+          <rect x="460" y="52" width="280" height="44" rx="10" fill="#451a03" stroke="#fbbf24" stroke-width="2.5"/>
+          <text x="600" y="80" text-anchor="middle" fill="#fde68a" font-size="22" font-weight="900" letter-spacing="6">CARD SHOP</text>
+          <rect x="0" y="540" width="1200" height="160" fill="#29150d"/>
+          <rect x="180" y="490" width="840" height="60" rx="12" fill="#78350f" stroke="#d97706" stroke-width="3"/>
+        </svg>
+      `;
+    }
+
+    function getColosseumSceneSVG() {
+      return `
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none opacity-45 z-0">
+          <defs>
+            <radialGradient id="arenaGlow" cx="50%" cy="65%" r="55%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#090d16" stop-opacity="0.95"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="700" fill="#0b0e17"/>
+          <path d="M0 150 Q600 40 1200 150 L1200 460 L0 460 Z" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+          <rect x="120" y="170" width="90" height="140" rx="45" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+          <rect x="260" y="160" width="90" height="140" rx="45" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+          <rect x="850" y="160" width="90" height="140" rx="45" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+          <rect x="990" y="170" width="90" height="140" rx="45" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+          <polygon points="555,110 645,110 630,235 600,210 570,235" fill="#991b1b" stroke="#fbbf24" stroke-width="3"/>
+          <ellipse cx="600" cy="540" rx="560" ry="150" fill="#78350f" stroke="#fbbf24" stroke-width="4"/>
+          <ellipse cx="600" cy="540" rx="420" ry="105" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="14 10"/>
+          <rect width="1200" height="700" fill="url(#arenaGlow)"/>
+        </svg>
+      `;
+    }
+
+    function getTowerSceneSVG(floor = 1) {
+      const hue = (floor * 23) % 360;
+      const wallFill = `hsl(${hue}, 34%, 17%)`;
+      const trimFill = `hsl(${(hue + 25) % 360}, 45%, 28%)`;
+      const torchCol = `hsl(${(hue + 40) % 360}, 95%, 62%)`;
+      return `
+        <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none opacity-50 z-0">
+          <rect width="1200" height="700" fill="${wallFill}"/>
+          <rect x="90" y="0" width="65" height="700" fill="${trimFill}" stroke="#000" stroke-opacity="0.35" stroke-width="3"/>
+          <rect x="1045" y="0" width="65" height="700" fill="${trimFill}" stroke="#000" stroke-opacity="0.35" stroke-width="3"/>
+          <path d="M510 260 L510 130 A90 90 0 0 1 690 130 L690 260 Z" fill="#090d18" stroke="${trimFill}" stroke-width="8"/>
+          <line x1="600" y1="40" x2="600" y2="260" stroke="${trimFill}" stroke-width="5"/>
+          <line x1="510" y1="150" x2="690" y2="150" stroke="${trimFill}" stroke-width="5"/>
+          <circle cx="240" cy="240" r="14" fill="${torchCol}"/>
+          <circle cx="960" cy="240" r="14" fill="${torchCol}"/>
+          <polygon points="0,700 1200,700 1200,530 0,530" fill="#090d16" fill-opacity="0.55"/>
+          <text x="600" y="88" text-anchor="middle" fill="#ffffff" fill-opacity="0.35" font-size="24" font-weight="900" letter-spacing="8">FLOOR ${floor}</text>
+        </svg>
+      `;
+    }
+
+    function renderPacksTab(s) {
+      const msg = state.kimberlyMsg || `Welcome to my shop, ${s.name}! Ready to rip some Series 1 packs?`;
+      return `
+        <div class="bg-shop rounded-3xl p-5 md:p-7 space-y-6">
+          ${getShopSceneSVG()}
+          <div class="relative z-10 flex flex-col md:flex-row items-center gap-5 glass rounded-2xl p-4 border border-amber-400/35">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-4xl shrink-0 border-2 border-amber-200 shadow-lg">
+              🛍️
+            </div>
+            <div class="flex-1 text-center md:text-left space-y-1">
+              <div class="text-xs font-black uppercase tracking-widest text-amber-300">Pack Shop Owner • Kimberly</div>
+              <div class="text-sm font-bold text-white">"${msg}"</div>
+            </div>
+            <button onclick="talkToKimberly()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/40 text-xs font-black text-amber-200 shrink-0">
+              💬 Chat
+            </button>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${PACKS.map(p => {
+              const hasFree = p.id === 'base' && (s.freeBasePacks || 0) > 0;
+              return `
+                <div class="glass rounded-3xl p-5 border-2 flex flex-col justify-between gap-4" style="border-color:${p.border}">
+                  <div class="space-y-2 text-center">
+                    <div class="text-5xl pack-float">${p.icon}</div>
+                    <div class="font-display text-xl font-black text-white">${p.name}</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${p.desc}</p>
+                  </div>
+                  <button onclick="buyAndOpenPack('${p.id}')" class="btn-gold w-full py-3 rounded-xl text-xs">
+                    ${hasFree ? `Open FREE (${s.freeBasePacks} left)` : `Buy • $${p.cost}`}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeamTab(s) {
+      const team = getActiveTeam(s);
+      const teamIds = team.map(c => c.baseId || c.id);
+      const owned = JORGEDEX.filter(j => (s.collection?.[j.id] || 0) > 0);
+      return `
+        <div class="space-y-6">
+          <div class="glass rounded-3xl p-5 border border-white/15 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl font-black text-white">🛡️ Active Battle Team (${team.length}/4)</h2>
+              <p class="text-xs text-slate-300">Used in Arena Battles, The Tower, and mid-battle switching.</p>
+            </div>
+            <button onclick="autoPickStrongestTeam()" class="btn-gold px-5 py-2.5 rounded-xl text-xs">
+              ⚡ Auto-Pick Strongest
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${team.map((c, idx) => `
+              <div class="glass rounded-2xl p-3 border border-amber-400/40 flex flex-col items-center gap-2">
+                <div class="text-[10px] font-black uppercase text-amber-300">${idx === 0 ? '★ Lead Fighter' : `Bench ${idx}`}</div>
+                ${renderCardHTML(c, { size: 'small', onClick: `openCardInspector(${c.baseId || c.id})` })}
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="glass rounded-3xl p-5 border border-white/15 space-y-4">
+            <div class="font-display text-lg font-black text-white">Your Owned Jorgemon (Click to Toggle Team)</div>
+            <div class="flex flex-wrap gap-3">
+              ${owned.map(j => {
+                const active = teamIds.includes(j.id);
+                return `
+                  <div class="flex flex-col items-center gap-1.5">
+                    ${renderCardHTML(j, { size: 'small', count: s.collection[j.id], onClick: `toggleTeamMember(${j.id})` })}
+                    <button onclick="toggleTeamMember(${j.id})" class="px-3 py-1 rounded-lg text-[10px] font-black ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200'}">
+                      ${active ? '✓ In Team' : '+ Add'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
         </div>
       `;
     }
 
     function renderDexTab(s) {
-      const q = (state.dexSearch || '').trim().toLowerCase();
-      const filtered = JORGEDEX.filter(j => {
-        const matchesType = state.dexFilter === 'ALL' || j.type === state.dexFilter;
-        const matchesQuery = !q || j.name.toLowerCase().includes(q) || j.num.includes(q) || j.rarity.toLowerCase().includes(q);
-        return matchesType && matchesQuery;
-      });
+      const filters = ['ALL', ...TYPE_LIST];
+      const list = JORGEDEX.filter(j => state.dexFilter === 'ALL' || j.type === state.dexFilter);
       return `
-        <div class="space-y-4">
-          <div class="glass rounded-2xl p-4 border border-white/15 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex gap-1.5 flex-wrap">
-              <button onclick="state.dexFilter='ALL'; render();" class="px-3 py-1 rounded-lg text-xs font-bold ${state.dexFilter==='ALL'?'bg-amber-400 text-slate-950':'bg-slate-800 text-slate-300'}">All</button>
-              ${TYPE_LIST.map(t => `
-                <button onclick="state.dexFilter='${t}'; render();" class="px-3 py-1 rounded-lg text-xs font-bold ${state.dexFilter===t?'bg-amber-400 text-slate-950':'bg-slate-800 text-slate-300'}">
-                  ${TYPES[t].icon} ${t}
-                </button>
-              `).join('')}
-            </div>
-            <input type="text" value="${state.dexSearch || ''}" oninput="state.dexSearch=this.value; render();" placeholder="Search name or #..."
-              class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        <div class="space-y-5">
+          <div class="flex gap-2 flex-wrap">
+            ${filters.map(f => `
+              <button onclick="Sound.click(); state.dexFilter='${f}'; render();"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-black border ${state.dexFilter === f ? 'btn-gold border-amber-200' : 'glass text-slate-300 border-white/10'}">
+                ${f === 'ALL' ? 'All (120)' : `${TYPES[f].icon} ${f}`}
+              </button>
+            `).join('')}
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 justify-items-center">
-            ${filtered.map(j => {
-              const owned = (s.collection?.[j.id] || 0) > 0;
+          <div class="flex flex-wrap justify-center gap-4">
+            ${list.map(j => {
+              const cnt = s.collection?.[j.id] || 0;
               return renderCardHTML(j, {
                 size: 'small',
-                unowned: !owned,
-                count: owned ? s.collection[j.id] : 0,
+                unowned: cnt <= 0,
+                count: cnt > 0 ? cnt : null,
                 onClick: `openCardInspector(${j.id})`
               });
             }).join('')}
@@ -1330,525 +1651,187 @@
       `;
     }
 
-    function enterTowerFloor() {
-      const s = currentSave();
-      if (!s) return;
-      const floor = Math.min(90, s.towerFloor || 1);
+    function renderBattleTab(s) {
       const team = getActiveTeam(s);
-      const lead = team[0] || JORGEDEX[0];
-      const gemBoss = TOWER_GEMS.find(g => g.floor === floor);
-
-      Sound.click();
-      if (gemBoss) {
-        const trainer = AI_TRAINERS[gemBoss.trainerIdx] || AI_TRAINERS[0];
-        state.towerCutscene = { floor, gem: gemBoss, trainer, lead };
-        state.screen = 'tower_cutscene';
-        render();
-        return;
-      }
-
-      startTowerFloorBattle(floor, lead, null, null);
-    }
-
-    function startTowerBossBattle() {
-      const tc = state.towerCutscene;
-      if (!tc) return;
-      state.towerCutscene = null;
-      startTowerFloorBattle(tc.floor, tc.lead, tc.trainer, tc.gem);
-    }
-
-    function startTowerFloorBattle(floor, lead, trainer, gem) {
-      const baseEnemy = trainer
-        ? (JORGEDEX[trainer.cardId - 1] || JORGEDEX[0])
-        : JORGEDEX[((floor * 7) % JORGEDEX.length)];
-
-      const scale = 1 + (floor - 1) * 0.08 + (trainer ? 0.25 : 0);
-      const scaledEnemy = {
-        ...baseEnemy,
-        name: trainer ? `${trainer.name}'s ${baseEnemy.name}` : `Floor ${floor} ${baseEnemy.name}`,
-        hp: Math.max(50, Math.round(baseEnemy.hp * scale)),
-        moves: baseEnemy.moves.map(m => ({
-          ...m,
-          dmg: Math.max(12, Math.round(m.dmg * (1 + (floor - 1) * 0.05)))
-        }))
-      };
-
-      const reward = 55 + floor * 12 + (trainer ? 150 : 0);
-      const enemyLabel = trainer ? `${trainer.name} (Floor ${floor})` : `Tower Floor ${floor}`;
-      startBattle(lead, scaledEnemy, reward, false, enemyLabel, {
-        floor,
-        gemId: gem ? gem.id : null
-      });
-    }
-
-    function renderTowerCutscene(app) {
-      const tc = state.towerCutscene;
-      if (!tc) { state.screen = 'hub'; state.tab = 'tower'; return render(); }
-      const { floor, gem, trainer, lead } = tc;
-      const bossCard = JORGEDEX[trainer.cardId - 1] || JORGEDEX[0];
-      const hue = (floor * 23) % 360;
-
-      app.innerHTML = `
-        <div class="cinema-bar top-0"></div>
-        <div class="cinema-bar bottom-0"></div>
-        <div class="bg-tower-wall flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center relative" style="background-color:hsl(${hue},30%,11%);">
-          ${getTowerSceneSVG(floor)}
-          <div class="relative z-10 max-w-2xl glass rounded-3xl p-7 border-2 border-amber-400/60 space-y-5 shadow-2xl">
-            <div class="text-xs font-black tracking-[0.35em] text-amber-300 uppercase">Floor ${floor} Boss Cutscene</div>
-            <h2 class="font-display text-3xl md:text-5xl font-black text-white">${trainer.badge} ${trainer.name} Challenges You!</h2>
-            <p class="text-sm text-slate-200 leading-relaxed">
-              “You've climbed to <strong class="text-amber-300">Floor ${floor}</strong>! To claim the <strong style="color:${gem.color}">${gem.icon} ${gem.name}</strong> and ascend higher, you must defeat my <strong class="text-rose-300">${bossCard.name}</strong>!”
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-6 py-2">
-              <div class="flex flex-col items-center gap-1">
-                <span class="text-[10px] font-black uppercase text-emerald-300">Your Lead</span>
-                ${renderCardHTML(lead, { size: 'small' })}
-              </div>
-              <div class="font-display text-3xl font-black text-amber-300">VS</div>
-              <div class="flex flex-col items-center gap-1">
-                <span class="text-[10px] font-black uppercase text-rose-300">Boss Ace</span>
-                ${renderCardHTML(bossCard, { size: 'small' })}
-              </div>
-            </div>
-            <div class="flex flex-wrap justify-center gap-3 pt-1">
-              <button onclick="state.towerCutscene=null; state.screen='hub'; state.tab='tower'; render();" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
-                ← Retreat
-              </button>
-              <button onclick="startTowerBossBattle()" class="btn-gold px-8 py-3 rounded-xl text-sm">
-                ⚔️ Accept Challenge for ${gem.icon} ${gem.name}
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderTeamTab(s) {
-      const owned = JORGEDEX.filter(j => (s.collection?.[j.id] || 0) > 0).sort((a, b) => b.hp - a.hp);
-      const teamIds = (s.team || []).filter(id => (s.collection?.[id] || 0) > 0);
-      const teamCards = teamIds.map(id => JORGEDEX[id - 1]).filter(Boolean);
-
+      const lead = team[0] || getScaledCard(JORGEDEX[0], s);
       return `
-        <div class="space-y-6">
-          <div class="glass rounded-3xl p-6 border-2 border-cyan-400/40 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="font-display text-2xl md:text-3xl font-black text-white">🛡️ Your Battle Team (${teamCards.length}/4)</h2>
-                <p class="text-xs text-slate-300 mt-0.5">Used in both Trainer Battles and The Tower. Slot 1 leads the battle!</p>
-              </div>
-              <div class="flex gap-2">
-                <button onclick="autoPickStrongestTeam()" class="btn-gold px-4 py-2 rounded-xl text-xs">⚡ Auto-Pick Strongest</button>
-                ${teamCards.length ? `<button onclick="currentSave().team=[]; saveGame(); render();" class="px-4 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-xs font-bold border border-rose-500/30">Clear</button>` : ''}
-              </div>
+        <div class="space-y-5">
+          <div class="glass rounded-3xl p-5 border border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-2xl font-black text-white">⚔️ Arena Trainers</h2>
+              <p class="text-xs text-slate-300">Lead Fighter: <strong class="text-amber-300">${lead.name}</strong> (Lv.${lead.level}, ${lead.hp} HP)</p>
             </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
-              ${[0, 1, 2, 3].map(slot => {
-                const c = teamCards[slot];
-                if (!c) {
-                  return `
-                    <div class="w-[155px] h-[222px] rounded-2xl border-2 border-dashed border-white/20 flex flex-col items-center justify-center text-center p-3 text-slate-400">
-                      <div class="text-3xl mb-1">➕</div>
-                      <div class="text-xs font-bold">Slot ${slot + 1}</div>
-                      <div class="text-[10px] mt-0.5">Tap a card below</div>
-                    </div>
-                  `;
-                }
-                return `
-                  <div class="flex flex-col items-center gap-1.5">
-                    <span class="text-[10px] font-black uppercase tracking-wider ${slot === 0 ? 'text-amber-300' : 'text-cyan-300'}">${slot === 0 ? '★ Lead Fighter' : `Bench ${slot}`}</span>
-                    ${renderCardHTML(c, { size: 'small', onClick: `toggleTeamMember(${c.id})` })}
-                    <button onclick="toggleTeamMember(${c.id})" class="w-full py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-[11px] font-bold text-rose-200 border border-rose-500/30">Remove</button>
-                  </div>
-                `;
-              }).join('')}
-            </div>
+            <button onclick="Sound.click(); state.tab='team'; render();" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
+              Edit Team
+            </button>
           </div>
-
-          <div class="space-y-3">
-            <h3 class="font-display text-lg font-black text-slate-200">Your Owned Jorgemon (${owned.length})</h3>
-            ${owned.length === 0 ? `<div class="text-center text-slate-400 py-10 text-sm">Open some packs first to collect Jorgemon!</div>` : `
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 justify-items-center">
-                ${owned.map(j => {
-                  const inTeam = teamIds.includes(j.id);
-                  return `
-                    <div class="flex flex-col items-center gap-1.5 ${inTeam ? 'opacity-90' : ''}">
-                      ${renderCardHTML(j, { size: 'small', count: s.collection[j.id], onClick: `toggleTeamMember(${j.id})` })}
-                      <button onclick="toggleTeamMember(${j.id})"
-                        class="w-full py-1.5 rounded-lg text-[11px] font-bold transition ${inTeam ? 'bg-cyan-600 hover:bg-cyan-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10'}">
-                        ${inTeam ? '✓ In Team' : '+ Add to Team'}
-                      </button>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            `}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${AI_TRAINERS.map(tr => {
+              const foe = JORGEDEX[tr.cardId - 1] || JORGEDEX[0];
+              return `
+                <div class="glass rounded-3xl p-5 border border-white/15 flex flex-col justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="text-2xl">${tr.badge}</div>
+                    <div class="font-display text-lg font-black text-white">${tr.name}</div>
+                    <div class="text-xs text-slate-400">${tr.style} • Ace: ${foe.name}</div>
+                    <div class="text-xs font-black text-emerald-400 pt-1">Reward: $${tr.reward}</div>
+                  </div>
+                  <button onclick="startBattle(getActiveTeam(currentSave())[0], JORGEDEX[${foe.id - 1}], ${tr.reward}, false, '${tr.name.replace(/'/g, "\\'")}')" class="btn-gold w-full py-2.5 rounded-xl text-xs">
+                    Challenge
+                  </button>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
     }
 
     function renderTowerTab(s) {
-      const floor = Math.min(90, s.towerFloor || 1);
-      const clearedAll = (s.towerFloor || 1) > 90;
-      const gems = s.towerGems || [];
-      const gemBoss = TOWER_GEMS.find(g => g.floor === floor);
-      const team = getActiveTeam(s);
-      const playerCard = team[0];
-      const pct = Math.min(100, Math.round(((floor - 1) / 90) * 100));
+      const floor = Math.min(90, Math.max(1, s.towerFloor || 1));
+      const gems = Array.isArray(s.towerGems) ? s.towerGems : [];
       const hue = (floor * 23) % 360;
-
+      const isBossFloor = floor % 10 === 0;
       return `
-        <div class="bg-tower-wall rounded-3xl p-4 md:p-6 space-y-6 border-2" style="background-color:hsl(${hue},30%,11%); border-color:hsla(${hue},75%,60%,0.5);">
+        <div class="bg-tower-wall rounded-3xl p-6 border-2 border-indigo-400/40 space-y-6" style="background-color:hsl(${hue},30%,11%)">
           ${getTowerSceneSVG(floor)}
-          <div class="relative z-10 space-y-6">
-          <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.3em] opacity-90" style="color:hsl(${hue},90%,82%)">
-            <span>🗼 Tower Interior • Floor ${floor}</span>
-            <span>Tier ${Math.ceil(floor / 10)} / 9</span>
-          </div>
-          <div class="glass rounded-3xl p-6 border-2 border-indigo-400/50 space-y-5 shadow-2xl">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div class="text-xs font-black tracking-[0.3em] text-indigo-300 uppercase">90-Floor Gauntlet</div>
-                <h2 class="font-display text-3xl md:text-4xl font-black text-white">🗼 The Tower</h2>
-                <p class="text-xs text-slate-300 mt-1">
-                  Climb 90 escalating floors. Every 10th floor triggers a Trainer Boss Cutscene for one of the 8 Gems!
-                </p>
-              </div>
-              <div class="text-right">
-                <div class="text-xs text-slate-400 font-bold">Current Floor</div>
-                <div class="font-display text-4xl font-black text-amber-300">${clearedAll ? 'CLEARED!' : `${floor} / 90`}</div>
-              </div>
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 glass rounded-2xl p-5 border border-white/15">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-amber-300">90-Floor Ascension</div>
+              <h2 class="font-display text-3xl font-black text-white">🗼 Tower Floor ${floor} / 90</h2>
+              <p class="text-xs text-slate-300 mt-1">
+                ${floor > 90 ? 'You conquered the summit of The Tower!' : isBossFloor ? '👑 Boss Floor! Defeat the Trainer to claim a Tower Gem!' : 'Defeat the floor guardian to ascend higher.'}
+              </p>
             </div>
-
-            <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-white/15">
-              <div class="h-full bg-gradient-to-r from-indigo-500 via-purple-400 to-amber-300 transition-all duration-300" style="width:${clearedAll ? 100 : pct}%"></div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/75 rounded-2xl p-4 border border-white/10">
-              <div class="text-sm text-slate-200">
-                Active Lead: <strong class="text-amber-300">${playerCard.name} (${playerCard.hp} HP)</strong>
-                <span class="text-xs text-cyan-300 ml-2">• Team: ${team.length} fighter${team.length===1?'':'s'}</span>
-                ${gemBoss ? `<div class="text-xs text-pink-300 font-bold mt-1">⚠️ Boss Floor! ${AI_TRAINERS[gemBoss.trainerIdx].name} awaits with the ${gemBoss.icon} ${gemBoss.name}!</div>` : ''}
-                ${floor === 90 && !clearedAll ? `<div class="text-xs text-amber-300 font-bold mt-1">👑 Final Summit! The Tower Sovereign awaits!</div>` : ''}
-              </div>
-              <div class="flex gap-2 flex-wrap">
-                <button onclick="state.tab='team'; render();" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">🛡️ Edit Team</button>
-                ${clearedAll
-                  ? `<div class="px-5 py-2.5 rounded-xl bg-emerald-600/30 border border-emerald-400 text-emerald-200 font-black text-xs">👑 Tower Master!</div>`
-                  : `<button onclick="enterTowerFloor()" class="btn-gold px-7 py-3 rounded-xl text-sm">
-                      ${gemBoss ? `⚔️ Challenge Floor ${floor} Boss` : `🗼 Enter Floor ${floor}`}
-                    </button>`
-                }
-              </div>
+            <div class="flex gap-2">
+              <button onclick="Sound.click(); state.tab='team'; render();" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
+                Team
+              </button>
+              ${floor <= 90 ? `
+                <button onclick="enterTowerFloor(${floor})" class="btn-gold px-6 py-3 rounded-xl text-xs">
+                  ${isBossFloor ? '👑 Boss Cutscene' : `Ascend Floor ${floor} →`}
+                </button>
+              ` : ''}
             </div>
           </div>
 
-          <div class="glass rounded-3xl p-6 border border-white/15 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display text-xl font-black text-amber-300">The 8 Tower Gems (${gems.length}/8)</h3>
-              <span class="text-xs text-slate-400">Earned every 10 floors (10–80)</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="relative z-10 glass rounded-2xl p-4 border border-white/15 space-y-2">
+            <div class="text-xs font-black uppercase tracking-wider text-amber-300">Tower Gems (${gems.length}/8)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               ${TOWER_GEMS.map(g => {
-                const earned = gems.includes(g.id);
-                const tr = AI_TRAINERS[g.trainerIdx];
+                const has = gems.includes(g.id);
                 return `
-                  <div class="rounded-2xl p-3.5 border-2 text-center transition ${earned ? 'bg-slate-900/90' : 'bg-slate-950/60 opacity-50'}"
-                    style="border-color:${earned ? g.color : 'rgba(255,255,255,0.12)'}">
-                    <div class="text-3xl mb-1">${earned ? g.icon : '🔒'}</div>
-                    <div class="font-display font-bold text-sm text-white">${g.name}</div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">Floor ${g.floor} • ${tr.name}</div>
+                  <div class="p-2.5 rounded-xl border text-xs flex items-center gap-2 ${has ? 'bg-white/10 border-amber-300/60 text-white' : 'bg-black/40 border-white/10 text-slate-500'}">
+                    <span class="text-lg">${g.icon}</span>
+                    <div>
+                      <div class="font-black">${g.name}</div>
+                      <div class="text-[10px]">Floor ${g.floor} • ${has ? 'Collected' : 'Locked'}</div>
+                    </div>
                   </div>
                 `;
               }).join('')}
             </div>
           </div>
-          </div>
         </div>
       `;
     }
 
-    function getShopSceneSVG() {
-      return `
-        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none opacity-85" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="shopWall" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#3b1d12"/>
-              <stop offset="65%" stop-color="#24110b"/>
-              <stop offset="100%" stop-color="#140906"/>
-            </linearGradient>
-            <radialGradient id="lampGlow" cx="50%" cy="20%" r="55%">
-              <stop offset="0%" stop-color="#fde047" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <!-- Warm wooden wall & ceiling -->
-          <rect width="1200" height="720" fill="url(#shopWall)"/>
-          <rect width="1200" height="50" fill="#1c0d08"/>
-          <!-- Pendant lights -->
-          <line x1="250" y1="0" x2="250" y2="75" stroke="#0f172a" stroke-width="5"/>
-          <path d="M 215 95 Q 250 55 285 95 Z" fill="#f59e0b" stroke="#1c0d08" stroke-width="3"/>
-          <circle cx="250" cy="115" r="140" fill="url(#lampGlow)"/>
-          <line x1="600" y1="0" x2="600" y2="75" stroke="#0f172a" stroke-width="5"/>
-          <path d="M 565 95 Q 600 55 635 95 Z" fill="#f59e0b" stroke="#1c0d08" stroke-width="3"/>
-          <circle cx="600" cy="115" r="170" fill="url(#lampGlow)"/>
-          <line x1="950" y1="0" x2="950" y2="75" stroke="#0f172a" stroke-width="5"/>
-          <path d="M 915 95 Q 950 55 985 95 Z" fill="#f59e0b" stroke="#1c0d08" stroke-width="3"/>
-          <circle cx="950" cy="115" r="140" fill="url(#lampGlow)"/>
-          <!-- Shop OPEN neon sign -->
-          <rect x="495" y="110" width="210" height="56" rx="14" fill="#090d16" stroke="#f472b6" stroke-width="4"/>
-          <text x="600" y="147" text-anchor="middle" fill="#fde047" font-family="Fredoka, sans-serif" font-weight="900" font-size="28" letter-spacing="4">CARD SHOP</text>
-          <!-- Left wooden shelving unit -->
-          <rect x="40" y="185" width="320" height="390" rx="8" fill="#451a03" stroke="#1c0d08" stroke-width="5"/>
-          <rect x="55" y="290" width="290" height="16" fill="#78350f"/>
-          <rect x="55" y="420" width="290" height="16" fill="#78350f"/>
-          <rect x="55" y="550" width="290" height="16" fill="#78350f"/>
-          <!-- Packs on Left Shelves -->
-          <rect x="75" y="218" width="44" height="70" rx="5" fill="#3b82f6" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="132" y="218" width="44" height="70" rx="5" fill="#10b981" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="189" y="218" width="44" height="70" rx="5" fill="#f59e0b" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="246" y="218" width="44" height="70" rx="5" fill="#ec4899" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="75" y="348" width="44" height="70" rx="5" fill="#8b5cf6" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="132" y="348" width="44" height="70" rx="5" fill="#06b6d4" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="189" y="348" width="44" height="70" rx="5" fill="#f43f5e" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="246" y="348" width="44" height="70" rx="5" fill="#eab308" stroke="#e2e8f0" stroke-width="2"/>
-          <!-- Right wooden shelving unit -->
-          <rect x="840" y="185" width="320" height="390" rx="8" fill="#451a03" stroke="#1c0d08" stroke-width="5"/>
-          <rect x="855" y="290" width="290" height="16" fill="#78350f"/>
-          <rect x="855" y="420" width="290" height="16" fill="#78350f"/>
-          <rect x="855" y="550" width="290" height="16" fill="#78350f"/>
-          <!-- Packs on Right Shelves -->
-          <rect x="875" y="218" width="44" height="70" rx="5" fill="#f97316" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="932" y="218" width="44" height="70" rx="5" fill="#6366f1" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="989" y="218" width="44" height="70" rx="5" fill="#22d3ee" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="1046" y="218" width="44" height="70" rx="5" fill="#a855f7" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="875" y="348" width="44" height="70" rx="5" fill="#eab308" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="932" y="348" width="44" height="70" rx="5" fill="#3b82f6" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="989" y="348" width="44" height="70" rx="5" fill="#ec4899" stroke="#e2e8f0" stroke-width="2"/>
-          <rect x="1046" y="348" width="44" height="70" rx="5" fill="#10b981" stroke="#e2e8f0" stroke-width="2"/>
-          <!-- Wooden shop counter -->
-          <rect x="0" y="610" width="1200" height="110" fill="#5c2808" stroke="#1c0d08" stroke-width="4"/>
-          <rect x="0" y="600" width="1200" height="18" fill="#92400e"/>
-        </svg>
-      `;
+    function enterTowerFloor(floor) {
+      Sound.click();
+      if (floor % 10 === 0 && floor <= 80) {
+        const gemInfo = TOWER_GEMS.find(g => g.floor === floor) || TOWER_GEMS[0];
+        const trainer = AI_TRAINERS[gemInfo.trainerIdx] || AI_TRAINERS[0];
+        state.towerCutscene = { floor, gemInfo, trainer };
+        state.screen = 'tower_cutscene';
+        render();
+        return;
+      }
+      startTowerFloorBattle(floor);
     }
 
-    function getColosseumSceneSVG() {
-      return `
-        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none opacity-80" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="skyArena" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0f172a"/>
-              <stop offset="55%" stop-color="#1e293b"/>
-              <stop offset="100%" stop-color="#451a03"/>
-            </linearGradient>
-            <radialGradient id="sandFloor" cx="50%" cy="85%" r="55%">
-              <stop offset="0%" stop-color="#d97706" stop-opacity="0.55"/>
-              <stop offset="65%" stop-color="#78350f" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#1c1917" stop-opacity="0.9"/>
-            </radialGradient>
-          </defs>
-          <rect width="1200" height="720" fill="url(#skyArena)"/>
-          <!-- Stadium Spotlights -->
-          <polygon points="160,0 400,520 50,520" fill="#38bdf8" opacity="0.09"/>
-          <polygon points="1040,0 1150,520 800,520" fill="#fbbf24" opacity="0.09"/>
-          <!-- Colosseum Tiered Arches -->
-          <path d="M 0 180 Q 600 90 1200 180 L 1200 460 L 0 460 Z" fill="#292524" stroke="#57534e" stroke-width="4"/>
-          <path d="M 0 260 Q 600 175 1200 260" fill="none" stroke="#78716c" stroke-width="6"/>
-          <path d="M 0 345 Q 600 265 1200 345" fill="none" stroke="#78716c" stroke-width="6"/>
-          <!-- Arched openings along the top tier -->
-          ${[60,160,260,360,460,560,660,760,860,960,1060].map(x => `
-            <path d="M ${x} 255 L ${x} 210 Q ${x+30} 180 ${x+60} 210 L ${x+60} 255 Z" fill="#0c0a09" stroke="#57534e" stroke-width="3"/>
-            <path d="M ${x} 340 L ${x} 295 Q ${x+30} 265 ${x+60} 295 L ${x+60} 340 Z" fill="#0c0a09" stroke="#57534e" stroke-width="3"/>
-          `).join('')}
-          <!-- Red & Gold Colosseum Banners -->
-          <polygon points="120,165 170,165 170,295 145,270 120,295" fill="#991b1b" stroke="#fbbf24" stroke-width="3"/>
-          <polygon points="1030,165 1080,165 1080,295 1055,270 1030,295" fill="#991b1b" stroke="#fbbf24" stroke-width="3"/>
-          <!-- Sandy Arena Floor -->
-          <ellipse cx="600" cy="600" rx="760" ry="210" fill="url(#sandFloor)" stroke="#b45309" stroke-width="5"/>
-          <ellipse cx="600" cy="605" rx="320" ry="85" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="14 10" opacity="0.45"/>
-        </svg>
-      `;
+    function startTowerFloorBattle(floor) {
+      const s = currentSave();
+      const lead = getActiveTeam(s)[0] || getScaledCard(JORGEDEX[0], s);
+      const baseEnemy = JORGEDEX[(floor * 7) % JORGEDEX.length] || JORGEDEX[0];
+      const scale = 1 + (floor - 1) * 0.09;
+      const scaledEnemy = {
+        ...baseEnemy,
+        name: `Floor ${floor} ${baseEnemy.name}`,
+        hp: Math.round(baseEnemy.hp * scale),
+        moves: baseEnemy.moves.map(m => ({ ...m, dmg: Math.max(8, Math.round(m.dmg * (1 + (floor - 1) * 0.06))) }))
+      };
+      const reward = 45 + floor * 12;
+      startBattle(lead, scaledEnemy, reward, false, `Tower Floor ${floor}`, { floor, gemId: null });
     }
 
-    function getTowerSceneSVG(floor) {
-      const hue = (floor * 23) % 360;
-      const wallCol = `hsl(${hue}, 32%, 18%)`;
-      const stoneDark = `hsl(${hue}, 28%, 10%)`;
-      const accentCol = `hsl(${hue}, 82%, 62%)`;
-      return `
-        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none opacity-85" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="twrBg-${floor}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${wallCol}"/>
-              <stop offset="100%" stop-color="${stoneDark}"/>
-            </linearGradient>
-            <radialGradient id="torchGlow-${floor}" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.55"/>
-              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="1200" height="720" fill="url(#twrBg-${floor})"/>
-          <!-- Stone brick pattern lines -->
-          ${[90,180,270,360,450,540,630].map(y => `<line x1="0" y1="${y}" x2="1200" y2="${y}" stroke="#000" stroke-opacity="0.28" stroke-width="3"/>`).join('')}
-          <!-- Arched Tower Windows looking out to the sky -->
-          <path d="M 160 360 L 160 175 Q 230 95 300 175 L 300 360 Z" fill="#090d1a" stroke="${accentCol}" stroke-opacity="0.55" stroke-width="5"/>
-          <path d="M 900 360 L 900 175 Q 970 95 1040 175 L 1040 360 Z" fill="#090d1a" stroke="${accentCol}" stroke-opacity="0.55" stroke-width="5"/>
-          <!-- Stone Pillars -->
-          <rect x="45" y="0" width="65" height="720" fill="${stoneDark}" stroke="#000" stroke-opacity="0.35" stroke-width="3"/>
-          <rect x="1090" y="0" width="65" height="720" fill="${stoneDark}" stroke="#000" stroke-opacity="0.35" stroke-width="3"/>
-          <!-- Wall Torches -->
-          <circle cx="385" cy="240" r="95" fill="url(#torchGlow-${floor})"/>
-          <rect x="378" y="248" width="14" height="46" rx="3" fill="#451a03"/>
-          <polygon points="385,208 370,248 400,248" fill="#fb923c"/>
-          <circle cx="815" cy="240" r="95" fill="url(#torchGlow-${floor})"/>
-          <rect x="808" y="248" width="14" height="46" rx="3" fill="#451a03"/>
-          <polygon points="815,208 800,248 830,248" fill="#fb923c"/>
-          <!-- Ascending Stone Staircase Arch -->
-          <path d="M 480 720 L 480 510 Q 600 410 720 510 L 720 720 Z" fill="#020617" opacity="0.65" stroke="${accentCol}" stroke-opacity="0.4" stroke-width="4"/>
-          <rect x="505" y="645" width="190" height="18" fill="${wallCol}" opacity="0.7"/>
-          <rect x="520" y="605" width="160" height="18" fill="${wallCol}" opacity="0.6"/>
-          <rect x="535" y="565" width="130" height="18" fill="${wallCol}" opacity="0.5"/>
-        </svg>
-      `;
-    }
-
-    function renderPacksTab(s) {
-      const kimberlyLines = [
-        `Welcome back, ${s.name}! Ready to pull something legendary today?`,
-        `Fresh Series 1 packs just arrived! Feeling lucky?`,
-        `Did you know Shiny Packs guarantee ALL 5 cards are Legendary Shiny or above?`,
-        `Evolution Packs are flying off the shelves — great for Stage 2 & 3s!`,
-        `If you're short on cash, head to Sell Dupes or challenge an AI Trainer!`
-      ];
-      const greeting = state.kimberlyMsg || kimberlyLines[0];
-      return `
-        <div class="bg-shop rounded-3xl p-4 md:p-6 space-y-6">
-          ${getShopSceneSVG()}
-          <div class="relative z-10 space-y-6">
-
-          <!-- Kimberly: Pack Shop Owner -->
-          <div class="glass rounded-3xl p-5 border-2 border-pink-400/50 flex flex-col sm:flex-row items-center gap-5 shadow-2xl">
-            <div class="w-24 h-24 rounded-2xl overflow-hidden border-2 border-pink-300 shrink-0 bg-gradient-to-br from-pink-900 via-purple-900 to-slate-900 shadow-lg">
-              <svg viewBox="0 0 120 120" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="kimHair" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#f472b6"/>
-                    <stop offset="100%" stop-color="#9d174d"/>
-                  </linearGradient>
-                  <linearGradient id="kimTop" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fde047"/>
-                    <stop offset="100%" stop-color="#f59e0b"/>
-                  </linearGradient>
-                </defs>
-                <!-- Back hair -->
-                <path d="M 22 48 Q 18 92 34 108 L 86 108 Q 102 92 98 48 Q 92 14 60 14 Q 28 14 22 48 Z" fill="url(#kimHair)" stroke="#0f172a" stroke-width="2.5"/>
-                <!-- Shoulders / Apron -->
-                <path d="M 26 118 Q 30 88 60 88 Q 90 88 94 118 Z" fill="url(#kimTop)" stroke="#0f172a" stroke-width="2.5"/>
-                <path d="M 46 88 L 60 104 L 74 88" fill="#fff" opacity="0.85"/>
-                <!-- Neck & Face -->
-                <rect x="52" y="76" width="16" height="14" rx="4" fill="#fde6d2"/>
-                <circle cx="60" cy="56" r="24" fill="#fde6d2" stroke="#0f172a" stroke-width="2.4"/>
-                <!-- Hair bangs -->
-                <path d="M 34 48 Q 48 26 86 46 Q 82 22 60 22 Q 38 22 34 48 Z" fill="url(#kimHair)" stroke="#0f172a" stroke-width="2.2"/>
-                <!-- Hair bow -->
-                <polygon points="82,28 96,20 92,34" fill="#fde047" stroke="#0f172a" stroke-width="1.6"/>
-                <circle cx="82" cy="28" r="4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4"/>
-                <!-- Eyes & Smile -->
-                <circle cx="51" cy="56" r="3.4" fill="#0f172a"/>
-                <circle cx="69" cy="56" r="3.4" fill="#0f172a"/>
-                <circle cx="52" cy="54.8" r="1.1" fill="#fff"/>
-                <circle cx="70" cy="54.8" r="1.1" fill="#fff"/>
-                <ellipse cx="45" cy="63" rx="4" ry="2.2" fill="#f472b6" opacity="0.5"/>
-                <ellipse cx="75" cy="63" rx="4" ry="2.2" fill="#f472b6" opacity="0.5"/>
-                <path d="M 52 65 Q 60 72 68 65" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="flex-1 text-center sm:text-left space-y-2">
-              <div class="flex items-center justify-center sm:justify-start gap-2">
-                <span class="font-display text-2xl font-black text-pink-300">Kimberly</span>
-                <span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/50 text-pink-200">Pack Shop Owner</span>
-              </div>
-              <div class="bg-slate-900/75 border border-white/15 rounded-2xl px-4 py-2.5 text-xs md:text-sm text-slate-100">
-                “${greeting}”
-              </div>
-            </div>
-            <button onclick="talkToKimberly()" class="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs shadow-lg transition shrink-0">
-              💬 Chat
+    function renderTowerCutscene(app) {
+      const tc = state.towerCutscene;
+      if (!tc) { state.screen = 'hub'; return render(); }
+      const ace = JORGEDEX[tc.trainer.cardId - 1] || JORGEDEX[0];
+      app.innerHTML = `
+        <div class="cinema-bar top-0"></div>
+        <div class="cinema-bar bottom-0"></div>
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
+          <div class="text-xs font-black tracking-[0.35em] text-amber-300 uppercase">Floor ${tc.floor} Boss Cutscene</div>
+          <div class="text-6xl">${tc.trainer.badge}</div>
+          <h2 class="font-display text-4xl md:text-5xl font-black text-white">${tc.trainer.name} Challenges You!</h2>
+          <p class="text-slate-300 max-w-lg text-sm">
+            "To pass Floor ${tc.floor} of The Tower, you must defeat my ${ace.name}! Guarding this floor is the <strong style="color:${tc.gemInfo.color}">${tc.gemInfo.icon} ${tc.gemInfo.name}</strong>!"
+          </p>
+          <div class="flex gap-3">
+            <button onclick="state.towerCutscene=null; state.screen='hub'; state.tab='tower'; render();" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
+              Step Back
+            </button>
+            <button onclick="startTowerBossBattle()" class="btn-gold px-8 py-3 rounded-xl text-sm">
+              ⚔️ Fight ${tc.trainer.name}
             </button>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            ${PACKS.map(p => {
-              const isFree = p.id === 'base' && s.freeBasePacks > 0;
-              return `
-                <div class="rounded-3xl p-6 border-2 bg-gradient-to-br ${p.grad} flex flex-col justify-between gap-5 shadow-2xl hover:scale-[1.02] transition" style="border-color:${p.border}">
-                  <div>
-                    <div class="text-6xl mb-3 drop-shadow-lg">${p.icon}</div>
-                    <div class="font-display text-2xl font-black text-white">${p.name}</div>
-                    <p class="text-xs text-slate-200/90 mt-2">${p.desc}</p>
-                  </div>
-                  <button onclick="buyAndOpenPack('${p.id}')" class="btn-gold w-full py-3 rounded-xl text-sm">
-                    ${isFree ? `Open Free (${s.freeBasePacks} left)` : `Buy • $${p.cost}`}
-                  </button>
-                </div>
-              `;
-            }).join('')}
-          </div>
-          </div>
         </div>
       `;
     }
 
-    function renderBattleTab(s) {
-      const team = getActiveTeam(s);
-      const playerCard = team[0];
-      return `
-        <div class="space-y-6">
-          <div class="glass rounded-2xl p-4 border border-amber-400/30 text-sm text-slate-200 flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <span>Lead Fighter: <strong class="text-amber-300">${playerCard.name} (${playerCard.hp} HP)</strong></span>
-              <span class="text-xs text-cyan-300 ml-2">• Team: ${team.map(c => c.name).join(', ')}</span>
-            </div>
-            <button onclick="state.tab='team'; render();" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">🛡️ Edit Team</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            ${AI_TRAINERS.map(tr => `
-              <div class="glass rounded-2xl p-5 border border-white/15 hover:border-amber-400/50 transition flex flex-col justify-between gap-3">
-                <div>
-                  <div class="text-4xl mb-2">${tr.badge}</div>
-                  <div class="font-display text-xl font-black text-white">${tr.name}</div>
-                  <div class="text-[11px] text-slate-400">${tr.style}</div>
-                  <div class="text-xs text-emerald-400 font-bold mt-2">Reward: $${tr.reward}</div>
-                </div>
-                <button onclick="startBattle(JORGEDEX[${playerCard.id-1}], JORGEDEX[${tr.cardId-1}], ${tr.reward}, false, '${tr.name}')"
-                  class="btn-gold w-full py-2.5 rounded-xl text-xs">Battle Trainer!</button>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
+    function startTowerBossBattle() {
+      const tc = state.towerCutscene;
+      state.towerCutscene = null;
+      if (!tc) { state.screen = 'hub'; return render(); }
+      const s = currentSave();
+      const lead = getActiveTeam(s)[0] || getScaledCard(JORGEDEX[0], s);
+      const baseAce = JORGEDEX[tc.trainer.cardId - 1] || JORGEDEX[0];
+      const scale = 1 + (tc.floor - 1) * 0.11;
+      const bossCard = {
+        ...baseAce,
+        name: `Boss ${baseAce.name}`,
+        hp: Math.round(baseAce.hp * scale),
+        moves: baseAce.moves.map(m => ({ ...m, dmg: Math.max(12, Math.round(m.dmg * (1 + (tc.floor - 1) * 0.075))) }))
+      };
+      startBattle(lead, bossCard, tc.trainer.reward + tc.floor * 15, false, `${tc.trainer.name} (Floor ${tc.floor} Boss)`, {
+        floor: tc.floor,
+        gemId: tc.gemInfo.id
+      });
     }
 
     function renderSellTab(s) {
-      const dupes = JORGEDEX.filter(j => (s.collection[j.id] || 0) > 1);
-      const totalVal = dupes.reduce((sum, j) => sum + (s.collection[j.id] - 1) * (RARITY_MAP[j.rarity]?.sell || 10), 0);
+      const dupes = JORGEDEX.filter(j => (s.collection?.[j.id] || 0) > 1);
       return `
-        <div class="space-y-4">
-          <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-white/15">
-            <div class="text-sm text-slate-200">Total Duplicate Value: <strong class="text-emerald-400">$${totalVal.toLocaleString()}</strong></div>
-            ${dupes.length ? `<button onclick="sellAllDuplicates()" class="btn-gold px-5 py-2.5 rounded-xl text-xs">Sell All Duplicates</button>` : ''}
+        <div class="space-y-5">
+          <div class="glass rounded-3xl p-5 border border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-2xl font-black text-white">💰 Sell Duplicate Cards</h2>
+              <p class="text-xs text-slate-300">Keep at least 1 copy of each Jorgemon; sell extras for cash.</p>
+            </div>
+            <button onclick="sellAllDuplicates()" class="btn-gold px-5 py-2.5 rounded-xl text-xs">
+              Sell All Dupes
+            </button>
           </div>
-          ${dupes.length === 0 ? `<div class="text-center text-slate-400 py-14 text-sm">No duplicate Jorgemon to sell yet. Open some packs!</div>` : `
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 justify-items-center">
+          ${dupes.length === 0 ? `<div class="text-center text-slate-400 py-10 text-sm">No duplicate cards right now.</div>` : `
+            <div class="flex flex-wrap justify-center gap-4">
               ${dupes.map(j => {
-                const extra = s.collection[j.id] - 1;
+                const extra = (s.collection[j.id] || 0) - 1;
                 const price = RARITY_MAP[j.rarity]?.sell || 10;
                 return `
-                  <div class="flex flex-col items-center gap-2">
-                    ${renderCardHTML(j, { size: 'small', count: s.collection[j.id], onClick: `openCardInspector(${j.id})` })}
-                    <button onclick="sellOneDuplicate(${j.id})" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold shadow">
+                  <div class="glass rounded-2xl p-3 border border-white/15 flex flex-col items-center gap-2">
+                    ${renderCardHTML(j, { size: 'small', count: s.collection[j.id] })}
+                    <button onclick="sellOneDuplicate(${j.id})" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white">
                       Sell 1 (+$${price}) • ${extra} extra
                     </button>
                   </div>
@@ -1860,61 +1843,6 @@
       `;
     }
 
-    function sellOneDuplicate(id) {
-      const s = currentSave();
-      if ((s.collection[id] || 0) <= 1) return;
-      const price = RARITY_MAP[JORGEDEX[id - 1].rarity]?.sell || 10;
-      s.collection[id]--;
-      s.money += price;
-      s.soldCount = (s.soldCount || 0) + 1;
-      Sound.click();
-      showToast(`Sold duplicate for $${price}!`, '#34d399');
-      saveGame(); checkAchievements(); render();
-    }
-    function sellAllDuplicates() {
-      const s = currentSave();
-      let earned = 0, sold = 0;
-      JORGEDEX.forEach(j => {
-        const count = s.collection[j.id] || 0;
-        if (count > 1) {
-          const extra = count - 1;
-          earned += extra * (RARITY_MAP[j.rarity]?.sell || 10);
-          sold += extra;
-          s.collection[j.id] = 1;
-        }
-      });
-      if (sold > 0) {
-        s.money += earned; s.soldCount = (s.soldCount || 0) + sold;
-        Sound.win(); showToast(`Sold ${sold} duplicates for $${earned.toLocaleString()}!`, '#34d399');
-        saveGame(); checkAchievements(); render();
-      }
-    }
-
-    function renderAchievementsTab(s) {
-      const unlocked = s.achievements || [];
-      return `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${ACHIEVEMENTS.map(a => {
-            const done = unlocked.includes(a.id);
-            const r = RARITY_MAP[a.rarity] || RARITIES[0];
-            return `
-              <div class="glass rounded-2xl p-4 border-2 ${done ? '' : 'opacity-60'}" style="border-color:${done ? r.border : 'rgba(255,255,255,0.12)'}">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="font-display font-bold text-white text-sm">${done ? '✅' : '🔒'} ${a.name}</span>
-                  <span class="text-[10px] font-black px-2 py-0.5 rounded bg-black/60" style="color:${r.color}">${a.rarity}</span>
-                </div>
-                <div class="text-xs text-slate-300">${a.desc}</div>
-                <div class="text-[11px] font-bold text-emerald-400 mt-2">Reward: $${a.reward}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    /* =========================================================================
-       8. ENHANCED BATTLE ARENA
-    ========================================================================= */
     function spawnFloatingDamage(text, xPct, yPct, color = '#fb7185') {
       const el = document.createElement('div');
       el.className = 'dmg-float';
@@ -1947,21 +1875,23 @@
 
     function startBattle(playerCard, enemyCard, reward, isTutorial, enemyName, towerMeta = null) {
       const s = currentSave();
-      const teamCards = isTutorial ? [playerCard] : getActiveTeam(s);
+      const rawTeamCards = isTutorial ? [playerCard] : getActiveTeam(s);
+      const teamCards = rawTeamCards.map(c => getScaledCard(c, s));
       const teamState = teamCards.map(c => ({ card: c, hp: c.hp, fainted: false }));
+      const enemyScaled = getScaledCard(enemyCard, s) || enemyCard;
       state.battle = {
         team: teamState,
         activeIdx: 0,
         player: teamState[0].card,
-        enemy: enemyCard,
+        enemy: enemyScaled,
         pHp: teamState[0].hp,
-        eHp: enemyCard.hp,
+        eHp: enemyScaled.hp,
         pCharge: 1,
         turn: 1,
         busy: false,
         mustSwitch: false,
         reward, isTutorial, enemyName, towerMeta,
-        logs: [`${enemyName} challenges you with ${enemyCard.name}!`]
+        logs: [`${enemyName} challenges you with ${enemyScaled.name}!`]
       };
       const targetScreen = isTutorial ? 'tut_battle' : 'battle';
       navigateWithLoading(targetScreen, `Entering Arena vs ${enemyName}...`);
@@ -2074,7 +2004,10 @@
       setTimeout(() => {
         const hasAlive = b.team.some(m => !m.fainted);
         if (!hasAlive) {
-          showToast('All your Jorgemon fainted! Defeated.', '#f87171');
+          const s = currentSave();
+          const progRes = awardBattleExpAndPoints(b.team, false, Boolean(b.towerMeta), b.towerMeta?.floor || 1, s);
+          saveGame();
+          showToast(`All your Jorgemon fainted! (+EXP${progRes.pointsEarned ? `, +${progRes.pointsEarned} Upgrade Pt` : ''})`, '#f87171');
           state.battle = null;
           navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Returning...');
           return;
@@ -2188,20 +2121,22 @@
             const s = currentSave();
             s.money += b.reward; s.wins = (s.wins || 0) + 1;
             s.tutorialDone = true;
+            const progRes = awardBattleExpAndPoints(b.team, true, Boolean(b.towerMeta), b.towerMeta?.floor || 1, s);
+            const ptText = progRes.pointsEarned > 0 ? ` +${progRes.pointsEarned} Upgrade Pt!` : '';
             if (b.towerMeta) {
               const fl = b.towerMeta.floor;
               if (!s.towerGems) s.towerGems = [];
               if (b.towerMeta.gemId && !s.towerGems.includes(b.towerMeta.gemId)) {
                 s.towerGems.push(b.towerMeta.gemId);
                 const g = TOWER_GEMS.find(x => x.id === b.towerMeta.gemId);
-                showToast(`Earned ${g.icon} ${g.name}! Floor ${fl} cleared (+$${b.reward})!`, g.color);
+                showToast(`Earned ${g.icon} ${g.name}! Floor ${fl} cleared (+$${b.reward})${ptText}`, g.color);
               } else {
-                showToast(`Tower Floor ${fl} Cleared! (+$${b.reward})`, '#34d399');
+                showToast(`Tower Floor ${fl} Cleared! (+$${b.reward})${ptText}`, '#34d399');
               }
               if (fl === (s.towerFloor || 1)) s.towerFloor = fl + 1;
               state.tab = 'tower';
-            } else if (b.isTutorial) { showToast('Tutorial Complete! +5 Free Base Packs & $50!', '#fde047'); }
-            else showToast(`Victory! Earned $${b.reward}!`, '#34d399');
+            } else if (b.isTutorial) { showToast(`Tutorial Complete! +5 Free Base Packs & $50!${ptText}`, '#fde047'); }
+            else showToast(`Victory! Earned $${b.reward}!${ptText}`, '#34d399');
             Sound.win(); FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 60);
             saveGame(); checkAchievements();
             state.battle = null;
