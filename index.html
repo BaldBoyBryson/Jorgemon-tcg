@@ -188,6 +188,14 @@
     .hp-bar-fill {
       transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .ko-fall {
+      animation: koFall 0.75s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+    }
+    @keyframes koFall {
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; filter: brightness(1); }
+      35% { transform: translateY(-10px) rotate(-6deg) scale(1.03); opacity: 0.9; filter: brightness(2) grayscale(0.5); }
+      100% { transform: translateY(48px) rotate(-18deg) scale(0.82); opacity: 0.15; filter: grayscale(1) brightness(0.4); }
+    }
   </style>
 </head>
 <body>
@@ -1688,12 +1696,20 @@
     }
 
     function startBattle(playerCard, enemyCard, reward, isTutorial, enemyName, towerMeta = null) {
+      const s = currentSave();
+      const teamCards = isTutorial ? [playerCard] : getActiveTeam(s);
+      const teamState = teamCards.map(c => ({ card: c, hp: c.hp, fainted: false }));
       state.battle = {
-        player: playerCard, enemy: enemyCard,
-        pHp: playerCard.hp, eHp: enemyCard.hp,
+        team: teamState,
+        activeIdx: 0,
+        player: teamState[0].card,
+        enemy: enemyCard,
+        pHp: teamState[0].hp,
+        eHp: enemyCard.hp,
         pCharge: 1,
         turn: 1,
         busy: false,
+        mustSwitch: false,
         reward, isTutorial, enemyName, towerMeta,
         logs: [`${enemyName} challenges you with ${enemyCard.name}!`]
       };
@@ -1706,8 +1722,9 @@
       if (!b) { state.screen = 'hub'; return render(); }
       const pPct = Math.max(0, (b.pHp / b.player.hp) * 100);
       const ePct = Math.max(0, (b.eHp / b.enemy.hp) * 100);
-      const s = currentSave();
-      const altCards = getActiveTeam(s).filter(j => j.id !== b.player.id);
+      const aliveBench = (b.team || [])
+        .map((m, i) => ({ ...m, idx: i }))
+        .filter(m => !m.fainted && m.idx !== b.activeIdx);
       const disabledAttr = b.busy ? 'disabled style="opacity:0.5;pointer-events:none;"' : '';
 
       app.innerHTML = `
@@ -1717,11 +1734,12 @@
               ${isTutorial ? 'Tutorial Battle' : b.enemyName}
             </span>
             <span class="text-xs font-bold text-slate-400">Turn ${b.turn}</span>
+            <span class="text-xs font-bold text-emerald-300">Team Alive: ${(b.team||[]).filter(m=>!m.fainted).length}/${(b.team||[]).length}</span>
             ${b.pCharge > 1 ? `<span class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-400 text-[11px] font-black text-cyan-300 animate-pulse">⚡ CHARGED 1.5×</span>` : ''}
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-5 md:gap-8 w-full max-w-5xl items-center justify-items-center">
-            <div id="player-arena" class="flex flex-col items-center gap-2 w-full">
+            <div id="player-arena" class="flex flex-col items-center gap-2 w-full ${b.mustSwitch ? 'opacity-40' : ''}">
               <div class="w-full max-w-[260px]">
                 <div class="flex justify-between text-xs font-bold mb-1"><span>YOU: ${b.player.name}</span><span id="player-hp-text" class="text-emerald-300">${Math.max(0,b.pHp)}/${b.player.hp} HP</span></div>
                 <div class="h-4 bg-slate-900 rounded-full overflow-hidden border border-white/20 shadow-inner">
@@ -1748,29 +1766,70 @@
             ${b.logs.slice(-4).map((l, i, arr) => `<div class="text-xs font-bold ${i===arr.length-1?'text-amber-200':'text-slate-400'}">${l}</div>`).join('')}
           </div>
 
-          <div class="flex flex-wrap justify-center gap-3 max-w-3xl">
-            ${b.player.moves.map((m, i) => `
-              <button ${disabledAttr} onclick="useMove(${i})" class="btn-gold px-6 py-3 rounded-xl text-sm">
-                ${TYPES[b.player.type].icon} ${m.name} (${Math.round(m.dmg * b.pCharge)} DMG)
+          ${b.mustSwitch ? `
+            <div class="glass rounded-3xl p-5 border-2 border-rose-400/60 max-w-3xl w-full text-center space-y-4">
+              <div class="font-display text-2xl font-black text-rose-300">💀 ${b.player.name} fainted! Choose your next Jorgemon:</div>
+              <div class="flex flex-wrap justify-center gap-3">
+                ${aliveBench.map(m => `
+                  <button onclick="switchBattleCard(${m.idx}, true)" class="btn-gold px-5 py-3 rounded-xl text-sm">
+                    ${TYPES[m.card.type].icon} ${m.card.name} (${m.hp}/${m.card.hp} HP)
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="flex flex-wrap justify-center gap-3 max-w-3xl">
+              ${b.player.moves.map((m, i) => `
+                <button ${disabledAttr} onclick="useMove(${i})" class="btn-gold px-6 py-3 rounded-xl text-sm">
+                  ${TYPES[b.player.type].icon} ${m.name} (${Math.round(m.dmg * b.pCharge)} DMG)
+                </button>
+              `).join('')}
+              <button ${disabledAttr} onclick="chargeEnergy()" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg transition">
+                ⚡ Charge (+50% Next)
               </button>
-            `).join('')}
-            <button ${disabledAttr} onclick="chargeEnergy()" class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg transition">
-              ⚡ Charge (+50% Next)
-            </button>
-            ${!isTutorial && altCards.length ? altCards.map(c => `
-              <button ${disabledAttr} onclick="switchBattleCard(${c.id})" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
-                ⇄ ${c.name}
-              </button>
-            `).join('') : ''}
-            ${!isTutorial ? `<button ${disabledAttr} onclick="state.battle=null; state.screen='hub'; render();" class="px-5 py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-xs font-bold border border-rose-500/30">Run</button>` : ''}
-          </div>
+              ${aliveBench.map(m => `
+                <button ${disabledAttr} onclick="switchBattleCard(${m.idx}, false)" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
+                  ⇄ ${m.card.name} (${m.hp} HP)
+                </button>
+              `).join('')}
+              ${!isTutorial ? `<button ${disabledAttr} onclick="state.battle=null; state.screen='hub'; render();" class="px-5 py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-xs font-bold border border-rose-500/30">Run</button>` : ''}
+            </div>
+          `}
         </div>
       `;
+    }
+
+    function handlePlayerKO() {
+      const b = state.battle;
+      if (!b) return;
+      b.pHp = 0;
+      b.team[b.activeIdx].hp = 0;
+      b.team[b.activeIdx].fainted = true;
+      updateBattleHPBars();
+
+      const pEl = document.getElementById('player-arena');
+      if (pEl) { pEl.classList.remove('ko-fall'); void pEl.offsetWidth; pEl.classList.add('ko-fall'); }
+      showMoveBanner(b.player.name, 'FAINTED!', '#f43f5e');
+      b.logs.push(`💀 ${b.player.name} was knocked out!`);
+
+      setTimeout(() => {
+        const hasAlive = b.team.some(m => !m.fainted);
+        if (!hasAlive) {
+          showToast('All your Jorgemon fainted! Defeated.', '#f87171');
+          state.battle = null;
+          navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Returning...');
+          return;
+        }
+        b.mustSwitch = true;
+        b.busy = false;
+        renderBattleScreen(document.getElementById('app'), b.isTutorial);
+      }, 950);
     }
 
     function updateBattleHPBars() {
       const b = state.battle;
       if (!b) return;
+      if (b.team && b.team[b.activeIdx]) b.team[b.activeIdx].hp = Math.max(0, b.pHp);
       const pPct = Math.max(0, (b.pHp / b.player.hp) * 100);
       const ePct = Math.max(0, (b.eHp / b.enemy.hp) * 100);
       const pBar = document.getElementById('player-hp-bar');
@@ -1785,7 +1844,7 @@
 
     function chargeEnergy() {
       const b = state.battle;
-      if (!b || b.busy) return;
+      if (!b || b.busy || b.mustSwitch) return;
       b.busy = true;
       b.pCharge = 1.5;
       b.turn++;
@@ -1811,32 +1870,33 @@
         b.logs.push(`You charged energy (1.5×)! ${b.enemy.name} used ${em.name} (-${edmg}).`);
 
         setTimeout(() => {
+          if (b.pHp <= 0) { handlePlayerKO(); return; }
           b.busy = false;
-          if (b.pHp <= 0) {
-            showToast('Defeated! Try again or pull stronger cards.', '#f87171');
-            state.battle = null; navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Returning...'); return;
-          }
           renderBattleScreen(document.getElementById('app'), b.isTutorial);
         }, 780);
       }, 950);
     }
 
-    function switchBattleCard(cardId) {
+    function switchBattleCard(teamIdx, fromKO = false) {
       const b = state.battle;
-      if (!b || b.busy) return;
-      const next = JORGEDEX[cardId - 1];
-      if (!next) return;
-      b.player = next;
-      b.pHp = Math.min(next.hp, Math.max(40, b.pHp));
+      if (!b || (b.busy && !fromKO)) return;
+      const target = b.team?.[teamIdx];
+      if (!target || target.fainted) return;
+      if (!fromKO && b.team[b.activeIdx]) b.team[b.activeIdx].hp = Math.max(0, b.pHp);
+      b.activeIdx = teamIdx;
+      b.player = target.card;
+      b.pHp = target.hp;
       b.pCharge = 1;
-      b.logs.push(`Switched to ${next.name}!`);
+      b.mustSwitch = false;
+      b.busy = false;
+      b.logs.push(`Sent out ${target.card.name}!`);
       Sound.flip();
       renderBattleScreen(document.getElementById('app'), b.isTutorial);
     }
 
     function useMove(idx) {
       const b = state.battle;
-      if (!b || b.busy) return;
+      if (!b || b.busy || b.mustSwitch) return;
       b.busy = true;
       const m = b.player.moves[idx];
       const isWeak = b.enemy.weakness === b.player.type;
@@ -1864,6 +1924,7 @@
 
         // Check victory after HP bar finishes draining
         if (b.eHp <= 0) {
+          if (eEl) { eEl.classList.remove('ko-fall'); void eEl.offsetWidth; eEl.classList.add('ko-fall'); }
           setTimeout(() => {
             const s = currentSave();
             s.money += b.reward; s.wins = (s.wins || 0) + 1;
@@ -1886,7 +1947,7 @@
             saveGame(); checkAchievements();
             state.battle = null;
             navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Victory! Returning...');
-          }, 900);
+          }, 950);
           return;
         }
 
@@ -1910,13 +1971,8 @@
             b.logs.push(`${b.enemy.name} used ${enemyMove.name} (-${enemyMove.dmg})!`);
 
             setTimeout(() => {
+              if (b.pHp <= 0) { handlePlayerKO(); return; }
               b.busy = false;
-              if (b.pHp <= 0) {
-                showToast('Defeated! Try again or pull stronger cards.', '#f87171');
-                state.battle = null;
-                navigateWithLoading(b.isTutorial ? 'mode' : 'hub', 'Returning...');
-                return;
-              }
               renderBattleScreen(document.getElementById('app'), b.isTutorial);
             }, 720);
           }, 420);
