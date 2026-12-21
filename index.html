@@ -1764,6 +1764,56 @@
       `;
     }
 
+    function renderTeamTab(s) {
+      const team = getActiveTeam(s);
+      const teamIds = team.map(c => c.baseId || c.id);
+      const owned = JORGEDEX.filter(j => (s.collection?.[j.id] || 0) > 0);
+      return `
+        <div class="space-y-5">
+          <div class="glass rounded-3xl p-5 border border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-2xl font-black text-white">🛡️ Battle & Tower Team (${team.length}/4)</h2>
+              <p class="text-xs text-slate-300">Slot 1 is your Lead Fighter. Click any owned Jorgemon below to add or remove from your team.</p>
+            </div>
+            <button onclick="autoPickStrongestTeam()" class="btn-gold px-5 py-2.5 rounded-xl text-xs">
+              ⚡ Auto-Pick Strongest
+            </button>
+          </div>
+
+          <div class="glass rounded-3xl p-4 border border-amber-400/30 flex flex-wrap justify-center gap-4">
+            ${team.map((c, idx) => `
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${idx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-cyan-200 border border-white/10'}">
+                  ${idx === 0 ? 'Lead Fighter' : `Bench ${idx}`}
+                </span>
+                ${renderCardHTML(c, { size: 'small', onClick: `openCardInspector(${c.baseId || c.id})` })}
+              </div>
+            `).join('')}
+          </div>
+
+          ${owned.length === 0 ? `
+            <div class="text-center text-slate-400 py-10 text-sm">You don't own any Jorgemon yet. Visit Kimberly's Shop to open packs!</div>
+          ` : `
+            <div class="flex flex-wrap justify-center gap-4">
+              ${owned.map(j => {
+                const inTeam = teamIds.includes(j.id);
+                const cnt = s.collection[j.id] || 0;
+                return `
+                  <div class="glass rounded-2xl p-3 border ${inTeam ? 'border-emerald-400/70' : 'border-white/10'} flex flex-col items-center gap-2">
+                    ${renderCardHTML(j, { size: 'small', count: cnt, onClick: `openCardInspector(${j.id})` })}
+                    <button onclick="toggleTeamMember(${j.id})"
+                      class="w-full py-1.5 px-3 rounded-xl text-xs font-black transition ${inTeam ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/15'}">
+                      ${inTeam ? '✓ On Team (Remove)' : '+ Add to Team'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
     function renderTowerTab(s) {
       const floor = Math.min(90, Math.max(1, s.towerFloor || 1));
       const gems = Array.isArray(s.towerGems) ? s.towerGems : [];
