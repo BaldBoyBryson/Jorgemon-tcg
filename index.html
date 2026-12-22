@@ -2468,12 +2468,13 @@ function startTowerBossBattle() {
       b.busy = true;
       const m = b.player.moves[idx];
       const isWeak = b.enemy.weakness === b.player.type;
-      const dmg = Math.round(m.dmg * b.pCharge * (isWeak ? 2 : 1));
+      const isCrit = Math.random() < 0.06;
+      const dmg = Math.round(m.dmg * b.pCharge * (isWeak ? 2 : 1) * (isCrit ? 1.5 : 1));
       b.pCharge = 1;
       b.turn++;
 
       // Step 1: Player attacks
-      showMoveBanner(b.player.name, m.name, TYPES[b.player.type].color);
+      showMoveBanner(b.player.name, `${m.name}${isCrit ? ' ★ CRIT' : ''}`, isCrit ? '#fde047' : TYPES[b.player.type].color);
       renderBattleScreen(document.getElementById('app'), b.isTutorial);
 
       setTimeout(() => {
@@ -2484,11 +2485,18 @@ function startTowerBossBattle() {
         if (eEl) { eEl.classList.remove('hit-flash', 'recoil-right'); void eEl.offsetWidth; eEl.classList.add('hit-flash', 'recoil-right'); }
 
         Sound.hit(); screenShake();
-        flashAttackScreen(TYPES[b.player.type].color);
-        FX.burst(window.innerWidth * 0.72, window.innerHeight * 0.42, TYPES[b.player.type].color, 38);
-        spawnFloatingDamage(isWeak ? `-${dmg} WEAK ×2!` : `-${dmg}`, 72, 36, isWeak ? '#fde047' : '#fb7185');
+        flashAttackScreen(isCrit ? '#fde047' : TYPES[b.player.type].color);
+        FX.burst(window.innerWidth * 0.72, window.innerHeight * 0.42, isCrit ? '#fde047' : TYPES[b.player.type].color, isCrit ? 52 : 38);
+        const dmgLabel = isCrit && isWeak
+          ? `-${dmg} ★ CRIT & WEAK!`
+          : isCrit
+            ? `-${dmg} ★ CRITICAL!`
+            : isWeak
+              ? `-${dmg} WEAK ×2!`
+              : `-${dmg}`;
+        spawnFloatingDamage(dmgLabel, 72, 36, (isCrit || isWeak) ? '#fde047' : '#fb7185');
         updateBattleHPBars();
-        b.logs.push(`You used ${m.name} (-${dmg}${isWeak ? ' SUPER EFFECTIVE!' : ''})!`);
+        b.logs.push(`You used ${m.name} (-${dmg}${isWeak ? ' SUPER EFFECTIVE!' : ''}${isCrit ? ' CRITICAL HIT!' : ''})!`);
 
         // Check victory after HP bar finishes draining
         if (b.eHp <= 0) {
@@ -2532,21 +2540,23 @@ function startTowerBossBattle() {
         // Step 2: Enemy counterattack sequence
         setTimeout(() => {
           const enemyMove = b.enemy.moves[Math.floor(Math.random() * b.enemy.moves.length)];
-          showMoveBanner(b.enemy.name, enemyMove.name, TYPES[b.enemy.type].color);
+          const enemyCrit = Math.random() < 0.05;
+          const enemyDmg = Math.round(enemyMove.dmg * (enemyCrit ? 1.5 : 1));
+          showMoveBanner(b.enemy.name, `${enemyMove.name}${enemyCrit ? ' ★ CRIT' : ''}`, enemyCrit ? '#fde047' : TYPES[b.enemy.type].color);
 
           setTimeout(() => {
-            b.pHp -= enemyMove.dmg;
+            b.pHp -= enemyDmg;
             const pEl2 = document.getElementById('player-arena');
             const eEl2 = document.getElementById('enemy-arena');
             if (eEl2) { eEl2.classList.remove('lunge-left'); void eEl2.offsetWidth; eEl2.classList.add('lunge-left'); }
             if (pEl2) { pEl2.classList.remove('hit-flash', 'recoil-left'); void pEl2.offsetWidth; pEl2.classList.add('hit-flash', 'recoil-left'); }
 
             Sound.hit(); screenShake();
-            flashAttackScreen(TYPES[b.enemy.type].color);
-            FX.burst(window.innerWidth * 0.28, window.innerHeight * 0.42, TYPES[b.enemy.type].color, 32);
-            spawnFloatingDamage(`-${enemyMove.dmg}`, 28, 36, '#fb7185');
+            flashAttackScreen(enemyCrit ? '#fde047' : TYPES[b.enemy.type].color);
+            FX.burst(window.innerWidth * 0.28, window.innerHeight * 0.42, enemyCrit ? '#fde047' : TYPES[b.enemy.type].color, enemyCrit ? 46 : 32);
+            spawnFloatingDamage(enemyCrit ? `-${enemyDmg} ★ CRIT!` : `-${enemyDmg}`, 28, 36, enemyCrit ? '#fde047' : '#fb7185');
             updateBattleHPBars();
-            b.logs.push(`${b.enemy.name} used ${enemyMove.name} (-${enemyMove.dmg})!`);
+            b.logs.push(`${b.enemy.name} used ${enemyMove.name} (-${enemyDmg}${enemyCrit ? ' CRITICAL HIT!' : ''})!`);
 
             setTimeout(() => {
               if (b.pHp <= 0) { handlePlayerKO(); return; }
