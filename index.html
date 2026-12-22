@@ -1224,9 +1224,6 @@
             <button onclick="Sound.rare(); navigateWithLoading('saves', 'Entering Jorgemon TCG...');" class="btn-gold px-12 py-4 rounded-2xl text-lg tracking-wide">
               ▶ PRESS START
             </button>
-            <button onclick="openEndCredits('intro')" class="glass px-6 py-4 rounded-2xl text-sm font-black text-amber-200 border border-amber-400/40 hover:border-amber-300 transition">
-              🎬 Credits
-            </button>
           </div>
         </div>
       `;
@@ -2470,7 +2467,7 @@ function renderTowerEndingCutscene(app) {
               </div>
             </div>
             <div id="ending-countdown" class="text-xs font-bold text-amber-200/90 animate-pulse">
-              🎬 Rolling End Credits in <span id="ending-sec">8</span>s...
+              🎬 End Credits starting automatically in <span id="ending-sec">4</span>s...
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3">
               <button onclick="clearInterval(window._endingTimer); openEndCredits('hub')" class="btn-gold px-9 py-3.5 rounded-2xl text-sm">
@@ -2484,9 +2481,9 @@ function renderTowerEndingCutscene(app) {
         </div>
       `;
 
-      // Automatically transition into the 2-minute End Credits after the Tower Ending Cutscene
+      // Automatically transition into the 2-minute End Credits after beating The Tower
       if (window._endingTimer) clearInterval(window._endingTimer);
-      let secs = 8;
+      let secs = 4;
       window._endingTimer = setInterval(() => {
         if (state.screen !== 'tower_ending') {
           clearInterval(window._endingTimer);
