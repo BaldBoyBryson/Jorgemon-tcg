@@ -2054,17 +2054,118 @@
                     <div class="font-display text-lg font-black text-white">${b.name}</div>
                   </div>
                   <div class="w-full rounded-xl bg-black/45 border border-white/10 px-3 py-2 text-[11px] italic text-slate-200 leading-snug">
-                    ${unlocked ? b.inscription : '“Defeat the Floor ' + b.floor + ' Boss to reveal this inscription.”'}
-                  </div>
-                </div>
-              `;
-            }).join('')}
+            ${unlocked ? b.inscription : '“Defeat the Floor ' + b.floor + ' Boss to reveal this inscription.”'}
           </div>
         </div>
       `;
-    }
+    }).join('')}
+  </div>
+</div>
+`;
+}
 
-    function startTowerBossBattle() {
+function enterTowerFloor(floor) {
+  const s = currentSave();
+  if (!s) return;
+  Sound.click();
+  if (floor % 10 === 0) {
+    const gemInfo = TOWER_GEMS.find(g => g.floor === floor) || TOWER_GEMS[0];
+    const trainer = AI_TRAINERS[gemInfo.trainerIdx % AI_TRAINERS.length];
+    state.towerCutscene = { floor, gemInfo, trainer };
+    state.screen = 'tower_cutscene';
+    render();
+    return;
+  }
+  startTowerFloorBattle(floor);
+}
+
+function startTowerFloorBattle(floor) {
+  const s = currentSave();
+  if (!s) return;
+  const lead = getActiveTeam(s)[0] || getScaledCard(JORGEDEX[0], s);
+  const pool = JORGEDEX.filter(j => (j.stageIdx || 0) >= Math.min(3, Math.floor((floor - 1) / 25)));
+  const candidates = pool.length ? pool : JORGEDEX;
+  const baseFoe = candidates[(floor * 7 + (s.wins || 0)) % candidates.length] || JORGEDEX[0];
+  const scale = 1 + (floor - 1) * 0.085;
+  const foeCard = {
+    ...baseFoe,
+    name: `Floor ${floor} ${baseFoe.name}`,
+    hp: Math.round(baseFoe.hp * scale),
+    moves: baseFoe.moves.map(m => ({ ...m, dmg: Math.max(8, Math.round(m.dmg * (1 + (floor - 1) * 0.055))) }))
+  };
+  startBattle(lead, foeCard, 35 + floor * 8, false, `Tower Guardian (Floor ${floor})`, { floor, gemId: null });
+}
+
+function renderTowerCutscene(app) {
+  const tc = state.towerCutscene;
+  if (!tc) { state.screen = 'hub'; return render(); }
+  const hue = (tc.floor * 23) % 360;
+  app.innerHTML = `
+    <div class="cinema-bar top-0"></div>
+    <div class="cinema-bar bottom-0"></div>
+    <div class="bg-tower-wall flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6" style="background-color:hsl(${hue},32%,12%)">
+      ${getTowerSceneSVG(tc.floor)}
+      <div class="relative z-10 glass rounded-3xl p-7 border-2 border-amber-400/60 max-w-xl w-full space-y-5">
+        <div class="text-xs font-black uppercase tracking-[0.3em] text-amber-300">Floor ${tc.floor} Boss Cutscene</div>
+        <div class="text-6xl">${tc.trainer.badge}</div>
+        <h2 class="font-display text-3xl font-black text-white">${tc.trainer.name} Blocks Your Path!</h2>
+        <p class="text-sm text-slate-200 leading-relaxed">
+          “No climber passes Floor ${tc.floor} lightly! Defeat me to claim the <strong style="color:${tc.gemInfo.color}">${tc.gemInfo.icon} ${tc.gemInfo.name}</strong> and prove your worth!”
+        </p>
+        <div class="flex gap-3 justify-center pt-2">
+          <button onclick="state.towerCutscene=null; state.screen='hub'; state.tab='tower'; render();" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
+            Retreat
+          </button>
+          <button onclick="startTowerBossBattle()" class="btn-gold px-8 py-3 rounded-xl text-xs">
+            ⚔️ Fight Boss
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function sellOneDuplicate(id) {
+  const s = currentSave();
+  if (!s || !s.collection) return;
+  const cnt = s.collection[id] || 0;
+  if (cnt <= 1) return;
+  const card = JORGEDEX.find(j => j.id === id);
+  const price = RARITY_MAP[card?.rarity]?.sell || 10;
+  s.collection[id] = cnt - 1;
+  s.money += price;
+  s.soldCount = (s.soldCount || 0) + 1;
+  Sound.win();
+  saveGame();
+  checkAchievements();
+  showToast(`Sold 1 ${card?.name || 'card'} for +$${price}!`, '#34d399');
+  render();
+}
+
+function openBadgeInspector(badgeId) {
+  const b = TOWER_BADGES.find(x => x.id === badgeId);
+  if (!b) return;
+  const s = currentSave();
+  const unlocked = getEarnedTowerBadges(s).includes(b.id);
+  const root = document.getElementById('modal-root');
+  if (!root) return;
+  Sound.click();
+  root.innerHTML = `
+    <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="document.getElementById('modal-root').innerHTML=''">
+      <div class="glass rounded-3xl p-6 border-2 border-amber-300/50 max-w-md w-full text-center space-y-4" onclick="event.stopPropagation()">
+        <div class="flex justify-center">${getTowerBadgeSVG(b, !unlocked)}</div>
+        <div class="text-xs font-black uppercase tracking-widest" style="color:${b.color}">Floor ${b.floor} • ${unlocked ? 'Earned' : 'Locked'}</div>
+        <div class="font-display text-2xl font-black text-white">${b.name}</div>
+        <div class="p-4 rounded-2xl bg-black/50 border border-white/15 text-sm italic text-amber-100 leading-relaxed">
+          ${unlocked ? b.inscription : '“Complete Floor ' + b.floor + ' to unlock this badge and read its inscription.”'}
+        </div>
+        <button onclick="document.getElementById('modal-root').innerHTML=''" class="btn-gold w-full py-2.5 rounded-xl text-xs">Close</button>
+      </div>
+    </div>
+  `;
+}
+
+function startTowerBossBattle() {
       const tc = state.towerCutscene;
       state.towerCutscene = null;
       if (!tc) { state.screen = 'hub'; return render(); }
