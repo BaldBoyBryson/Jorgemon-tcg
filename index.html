@@ -530,14 +530,120 @@
       { id: 'gem_crown',  name: 'Crown Gem',   icon: '💎', color: '#fde047', floor: 80, trainerIdx: 7 }
     ];
 
-    const LOADING_TIPS = [
-      'Tip: Weakness hits deal 2× damage in battle!',
-      'Tip: Charge Energy boosts your next attack by 1.5×.',
-      'Tip: Shiny Packs guarantee all 5 cards are Legendary Shiny or above.',
-      'Tip: Every 10th floor in The Tower has a Boss Cutscene for a Gem!',
-      'Tip: Sell duplicate cards to buy more packs from Kimberly.',
-      'Tip: Click any card in the Jorgedex to inspect its full details.'
+    const TOWER_BADGES = [
+      {
+        id: 'badge_cinder',
+        name: 'Cinder Crest Badge',
+        floor: 10,
+        gemId: 'gem_fire',
+        color: '#f97316',
+        accent: '#fde047',
+        shape: 'shield',
+        inscription: '“Forged in the first ember of Floor X — where courage sparks.”'
+      },
+      {
+        id: 'badge_tide',
+        name: 'Abyssal Wave Badge',
+        floor: 20,
+        gemId: 'gem_water',
+        color: '#3b82f6',
+        accent: '#67e8f9',
+        shape: 'droplet',
+        inscription: '“Still waters carve deep stone; twenty ascents bow to the tide.”'
+      },
+      {
+        id: 'badge_volt',
+        name: 'Stormcaller Medallion',
+        floor: 30,
+        gemId: 'gem_volt',
+        color: '#eab308',
+        accent: '#fef9c3',
+        shape: 'bolt',
+        inscription: '“Swift as lightning across thirty heights — strike before the thunder.”'
+      },
+      {
+        id: 'badge_terra',
+        name: 'Bastion Stone Badge',
+        floor: 40,
+        gemId: 'gem_earth',
+        color: '#a16207',
+        accent: '#fde68a',
+        shape: 'octa',
+        inscription: '“Unbroken bedrock of the fortieth tier — stand firm against all gales.”'
+      },
+      {
+        id: 'badge_gale',
+        name: 'Skyward Wing Badge',
+        floor: 50,
+        gemId: 'gem_sky',
+        color: '#38bdf8',
+        accent: '#f0f9ff',
+        shape: 'wings',
+        inscription: '“Halfway to the zenith — wings unfurled above the clouds.”'
+      },
+      {
+        id: 'badge_venom',
+        name: 'Nightshade Fang Badge',
+        floor: 60,
+        gemId: 'gem_venom',
+        color: '#a855f7',
+        accent: '#86efac',
+        shape: 'diamond',
+        inscription: '“In sixty shadows a silent fang gleams — patience conquers might.”'
+      },
+      {
+        id: 'badge_draco',
+        name: 'Wyrmscale Sigil',
+        floor: 70,
+        gemId: 'gem_dragon',
+        color: '#6366f1',
+        accent: '#f472b6',
+        shape: 'star',
+        inscription: '“Ancient dragon-fire etched in iron — seventy steps to legend.”'
+      },
+      {
+        id: 'badge_crown',
+        name: 'Sovereign Crown Badge',
+        floor: 80,
+        gemId: 'gem_crown',
+        color: '#fde047',
+        accent: '#ffffff',
+        shape: 'crown',
+        inscription: '“Carved by the Tower elders at Floor LXXX — true mastery claimed.”'
+      }
     ];
+
+    function getTowerBadgeSVG(badge, locked = false) {
+      const fill = locked ? '#1e293b' : badge.color;
+      const trim = locked ? '#475569' : badge.accent;
+      let emblem = '';
+      if (badge.shape === 'shield') {
+        emblem = `<path d="M50 18 L78 30 L72 64 L50 82 L28 64 L22 30 Z" fill="${fill}" stroke="${trim}" stroke-width="3.5"/><polygon points="50,32 58,52 50,68 42,52" fill="${trim}"/>`;
+      } else if (badge.shape === 'droplet') {
+        emblem = `<path d="M50 16 C68 42 78 56 78 66 A28 28 0 0 1 22 66 C22 56 32 42 50 16 Z" fill="${fill}" stroke="${trim}" stroke-width="3.5"/><circle cx="50" cy="62" r="9" fill="${trim}" opacity="0.85"/>`;
+      } else if (badge.shape === 'bolt') {
+        emblem = `<circle cx="50" cy="50" r="32" fill="${fill}" stroke="${trim}" stroke-width="3.5"/><polygon points="54,22 32,54 48,54 44,78 68,46 52,46" fill="${trim}"/>`;
+      } else if (badge.shape === 'octa') {
+        emblem = `<polygon points="34,18 66,18 82,34 82,66 66,82 34,82 18,66 18,34" fill="${fill}" stroke="${trim}" stroke-width="3.5"/><rect x="36" y="36" width="28" height="28" rx="4" transform="rotate(45 50 50)" fill="${trim}"/>`;
+      } else if (badge.shape === 'wings') {
+        emblem = `<polygon points="12,42 44,48 34,64 10,56" fill="${trim}"/><polygon points="88,42 56,48 66,64 90,56" fill="${trim}"/><circle cx="50" cy="50" r="22" fill="${fill}" stroke="${trim}" stroke-width="3.5"/>`;
+      } else if (badge.shape === 'diamond') {
+        emblem = `<polygon points="50,14 82,50 50,86 18,50" fill="${fill}" stroke="${trim}" stroke-width="3.5"/><polygon points="50,30 66,50 50,70 34,50" fill="${trim}"/>`;
+      } else if (badge.shape === 'star') {
+        emblem = `<polygon points="50,14 60,38 86,40 66,56 72,82 50,68 28,82 34,56 14,40 40,38" fill="${fill}" stroke="${trim}" stroke-width="3"/>`;
+      } else {
+        emblem = `<circle cx="50" cy="50" r="34" fill="${fill}" stroke="${trim}" stroke-width="3.5"/><polygon points="30,62 24,36 40,48 50,30 60,48 76,36 70,62" fill="${trim}"/>`;
+      }
+      return `<svg viewBox="0 0 100 100" class="w-20 h-20 ${locked ? 'opacity-45 grayscale' : ''}">${emblem}</svg>`;
+    }
+
+    function getEarnedTowerBadges(s = currentSave()) {
+      if (!s) return [];
+      const gems = Array.isArray(s.towerGems) ? s.towerGems : [];
+      const savedBadges = Array.isArray(s.towerBadges) ? s.towerBadges : [];
+      const fromGems = TOWER_BADGES.filter(b => gems.includes(b.gemId)).map(b => b.id);
+      return Array.from(new Set([...savedBadges, ...fromGems]));
+    }
 
     let saves = loadAllSaves();
     let activeSlot = 0;
@@ -545,384 +651,445 @@
       screen: 'intro',
       tab: 'packs',
       dexFilter: 'ALL',
-      loading: null,
       openingPack: null,
       battle: null,
       towerCutscene: null,
-      kimberlyMsg: null
+      kimberlyMsg: '',
+      loading: null
     };
+
+    const LOADING_TIPS = [
+      '💡 Tip: Type matchups deal 2× damage when hitting a weakness!',
+      '💡 Tip: EXP Share splits battle EXP across your team, giving the active fighter the biggest slice.',
+      '💡 Tip: Every 10th floor of The Tower features a Boss Trainer guarding a Gem and Badge.',
+      '💡 Tip: Spend Upgrade Points on Power, Health, or Speed to push past tough floors!'
+    ];
 
     function currentSave() {
       return saves[activeSlot] || null;
     }
 
+    function saveGame() {
+      const s = currentSave();
+      if (!s) return;
+      s.updatedAt = new Date().toLocaleDateString();
+      persistAllSaves(saves);
+    }
+
+    function hasExpShare(s = currentSave()) {
+      return Boolean(s && s.items && (s.items.exp_share || 0) > 0);
+    }
+
     function ensureSaveProgression(s) {
       if (!s) return;
+      if (!s.collection || typeof s.collection !== 'object') s.collection = {};
       if (!s.cardStats || typeof s.cardStats !== 'object') s.cardStats = {};
       if (typeof s.upgradePoints !== 'number') s.upgradePoints = 0;
       if (!s.items || typeof s.items !== 'object') s.items = {};
       if (typeof s.nextBattleBonusCash !== 'number') s.nextBattleBonusCash = 0;
+      if (!Array.isArray(s.towerGems)) s.towerGems = [];
+      if (!Array.isArray(s.towerBadges)) s.towerBadges = [];
+      if (!Array.isArray(s.team)) s.team = [];
     }
 
-    function hasExpShare(s = currentSave()) {
+    function getCardStatEntry(s, cardId) {
+      if (!s) return { exp: 0, powerUps: 0, hpUps: 0, speedUps: 0 };
       ensureSaveProgression(s);
-      return Boolean(s && (s.items?.exp_share || 0) > 0);
+      if (!s.cardStats[cardId]) {
+        s.cardStats[cardId] = { exp: 0, powerUps: 0, hpUps: 0, speedUps: 0 };
+      }
+      return s.cardStats[cardId];
     }
 
-    function applyExpToCard(cid, expGain, s) {
-      const prog = getCardProg(cid, s);
-      let levels = 0;
-      if (prog.level >= 100) {
-        prog.level = 100;
-        prog.exp = 0;
-        s.cardStats[cid] = prog;
-        return 0;
-      }
-      prog.exp += Math.max(1, Math.round(expGain));
-      while (prog.level < 100) {
-        const req = expNeededForLevel(prog.level);
-        if (prog.exp >= req) {
-          prog.exp -= req;
-          prog.level += 1;
-          levels += 1;
-          if (prog.level === 100) {
-            prog.exp = 0;
-            break;
-          }
+    function expToNextLevel(level) {
+      return 60 + Math.max(1, level) * 25;
+    }
+
+    function computeLevelFromExp(exp) {
+      let lv = 1;
+      let rem = Math.max(0, exp || 0);
+      while (lv < 100) {
+        const need = expToNextLevel(lv);
+        if (rem >= need) {
+          rem -= need;
+          lv++;
         } else {
           break;
         }
       }
-      s.cardStats[cid] = prog;
-      return levels;
+      return { level: lv, expIntoLevel: rem, expNeeded: expToNextLevel(lv) };
     }
 
-    function getCardProg(cardId, s = currentSave()) {
-      ensureSaveProgression(s);
-      if (!s || !s.cardStats[cardId]) {
-        return { level: 1, exp: 0, powerLv: 0, hpLv: 0, speedLv: 0 };
-      }
-      const p = s.cardStats[cardId];
+    function getScaledCard(baseCard, s = currentSave()) {
+      if (!baseCard) return null;
+      const st = getCardStatEntry(s, baseCard.id);
+      const prog = computeLevelFromExp(st.exp);
+      const lvBonus = prog.level - 1;
+      const hp = baseCard.hp + lvBonus * 6 + (st.hpUps || 0) * 14;
+      const dmgMult = 1 + lvBonus * 0.03 + (st.powerUps || 0) * 0.12;
+      const speed = 10 + Math.floor(lvBonus * 0.5) + (st.speedUps || 0) * 3;
       return {
-        level: Math.min(100, Math.max(1, Number(p.level) || 1)),
-        exp: Math.max(0, Number(p.exp) || 0),
-        powerLv: Math.max(0, Number(p.powerLv) || 0),
-        hpLv: Math.max(0, Number(p.hpLv) || 0),
-        speedLv: Math.max(0, Number(p.speedLv) || 0)
-      };
-    }
-
-    function expNeededForLevel(level) {
-      const lv = Math.min(100, Math.max(1, level));
-      return 60 + (lv - 1) * 25;
-    }
-
-    function getScaledCard(j, s = currentSave()) {
-      if (!j) return null;
-      const p = getCardProg(j.id, s);
-      const hpBonus = (p.level - 1) * 8 + p.hpLv * 18;
-      const pwrMult = 1 + (p.level - 1) * 0.03 + p.powerLv * 0.12;
-      const spdBonus = p.speedLv * 6;
-      return {
-        ...j,
-        baseId: j.id,
-        level: p.level,
-        exp: p.exp,
-        expNeed: expNeededForLevel(p.level),
-        powerLv: p.powerLv,
-        hpLv: p.hpLv,
-        speedLv: p.speedLv,
-        speed: 20 + (j.stageIdx || 0) * 5 + spdBonus,
-        hp: j.hp + hpBonus,
-        moves: j.moves.map(m => ({
+        ...baseCard,
+        baseId: baseCard.id,
+        level: prog.level,
+        exp: st.exp,
+        expIntoLevel: prog.expIntoLevel,
+        expNeeded: prog.expNeeded,
+        powerUps: st.powerUps || 0,
+        hpUps: st.hpUps || 0,
+        speedUps: st.speedUps || 0,
+        speed,
+        hp,
+        moves: (baseCard.moves || []).map(m => ({
           ...m,
-          dmg: Math.max(1, Math.round(m.dmg * pwrMult))
+          dmg: Math.max(5, Math.round(m.dmg * dmgMult))
         }))
       };
     }
-    function awardBattleExpAndPoints(teamState, won, isTower, floor = 1, s = currentSave(), activeCardId = null) {
-      if (!s || !Array.isArray(teamState)) return { levelsGained: 0, pointsEarned: 0 };
-      ensureSaveProgression(s);
-      const baseExp = isTower
-        ? (won ? 45 + floor * 6 : 20 + floor * 2)
-        : (won ? 55 : 22);
 
-      let levelsGained = 0;
-      let pointsEarned = 0;
-      const expShareActive = hasExpShare(s);
+    function grantExpToCard(s, cardId, amount) {
+      if (!s || !cardId || amount <= 0) return 0;
+      const st = getCardStatEntry(s, cardId);
+      const before = computeLevelFromExp(st.exp).level;
+      st.exp = (st.exp || 0) + amount;
+      const after = computeLevelFromExp(st.exp).level;
+      const gainedLevels = Math.max(0, after - before);
+      if (gainedLevels > 0) {
+        s.upgradePoints = (s.upgradePoints || 0) + gainedLevels;
+      }
+      return gainedLevels;
+    }
 
-      if (expShareActive) {
-        const ownedIds = Object.keys(s.collection || {})
-          .map(Number)
-          .filter(id => (s.collection[id] || 0) > 0 && JORGEDEX[id - 1]);
-        const fighterId = activeCardId || (teamState[0]?.card?.baseId || teamState[0]?.card?.id || ownedIds[0] || 1);
-        const allTargets = Array.from(new Set([fighterId, ...ownedIds]));
-        const totalPool = Math.max(baseExp, Math.round(baseExp * 1.4));
-        const fighterShare = Math.max(1, Math.round(totalPool * 0.55));
-        const benchCount = Math.max(0, allTargets.length - 1);
-        const remainingPool = Math.max(0, totalPool - fighterShare);
-        const eachOtherShare = benchCount > 0 ? Math.max(5, Math.round(remainingPool / benchCount)) : 0;
+    function awardBattleExpAndPoints(teamState, won, isTower, floor, s = currentSave(), activeCardId = null) {
+      if (!s) return { pointsEarned: 0 };
+      const beforePts = s.upgradePoints || 0;
+      const basePool = (won ? 90 : 35) + (isTower ? (floor || 1) * 6 : 15);
+      const members = Array.isArray(teamState) && teamState.length ? teamState : [{ card: getActiveTeam(s)[0] }];
+      const activeId = activeCardId || members[0]?.card?.baseId || members[0]?.card?.id || JORGEDEX[0].id;
 
-        allTargets.forEach(cid => {
-          const share = cid === fighterId ? fighterShare : eachOtherShare;
-          const gainedLvs = applyExpToCard(cid, share, s);
-          levelsGained += gainedLvs;
-          pointsEarned += gainedLvs;
+      if (hasExpShare(s) && members.length > 1) {
+        const activeShare = Math.max(15, Math.round(basePool * 0.55));
+        const benchPool = Math.max(10, basePool - activeShare);
+        const perBench = Math.max(8, Math.round(benchPool / (members.length - 1)));
+        members.forEach(m => {
+          const cid = m.card?.baseId || m.card?.id;
+          if (!cid) return;
+          const share = cid === activeId ? activeShare : perBench;
+          grantExpToCard(s, cid, share);
         });
       } else {
-        teamState.forEach(member => {
-          if (!member || !member.card) return;
-          const cid = member.card.baseId || member.card.id;
-          const gainedLvs = applyExpToCard(cid, baseExp, s);
-          levelsGained += gainedLvs;
-          pointsEarned += gainedLvs;
-        });
+        grantExpToCard(s, activeId, basePool);
       }
 
-      if (pointsEarned > 0) {
-        s.upgradePoints += pointsEarned;
+      if (won) {
+        const bonusPt = isTower && floor % 10 === 0 ? 2 : 1;
+        s.upgradePoints = (s.upgradePoints || 0) + bonusPt;
       }
 
-      if (won && pointsEarned === 0 && (isTower ? floor % 3 === 0 : true)) {
-        const bonusPts = 1;
-        s.upgradePoints += bonusPts;
-        pointsEarned += bonusPts;
-      }
-
-      return { levelsGained, pointsEarned };
+      return { pointsEarned: Math.max(0, (s.upgradePoints || 0) - beforePts) };
     }
 
-    function upgradeCardStat(cardId, statKey) {
-      const s = currentSave();
-      if (!s) return;
-      ensureSaveProgression(s);
-      if ((s.upgradePoints || 0) <= 0) {
-        showToast('No Upgrade Points available! Battle to earn more.', '#f87171');
-        return;
-      }
-      const prog = getCardProg(cardId, s);
-      if (statKey === 'power') prog.powerLv += 1;
-      else if (statKey === 'hp') prog.hpLv += 1;
-      else if (statKey === 'speed') prog.speedLv += 1;
-      else return;
-
-      s.cardStats[cardId] = prog;
-      s.upgradePoints -= 1;
-      Sound.rare();
-      FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 30);
-      saveGame();
-      showToast(`Upgraded ${statKey.toUpperCase()}!`, '#34d399');
-      render();
-    }
-
-    function saveGame() {
-      const s = currentSave();
-      if (s) {
-        ensureSaveProgression(s);
-        s.updatedAt = new Date().toLocaleDateString();
-        persistAllSaves(saves);
-      }
-    }
     function ownedUniqueCount(s) {
       if (!s || !s.collection) return 0;
-      return Object.keys(s.collection).filter(id => (s.collection[id] || 0) > 0).length;
+      return Object.values(s.collection).filter(v => (v || 0) > 0).length;
     }
-    function hasRarity(s, rarity) {
+
+    function hasRarity(s, rarityId) {
       if (!s || !s.collection) return false;
-      return Object.keys(s.collection).some(id => (s.collection[id] || 0) > 0 && JORGEDEX[id - 1]?.rarity === rarity);
+      return Object.entries(s.collection).some(([id, cnt]) => {
+        if ((cnt || 0) <= 0) return false;
+        const c = JORGEDEX[Number(id) - 1];
+        return c && c.rarity === rarityId;
+      });
     }
+
     function checkAchievements() {
       const s = currentSave();
       if (!s) return;
-      if (!s.achievements) s.achievements = [];
-      let unlockedAny = false;
+      if (!Array.isArray(s.achievements)) s.achievements = [];
+      let newlyUnlocked = false;
       ACHIEVEMENTS.forEach(a => {
         if (!s.achievements.includes(a.id) && a.check(s)) {
           s.achievements.push(a.id);
-          s.money += a.reward;
-          unlockedAny = true;
-          const r = RARITY_MAP[a.rarity] || RARITIES[0];
-          showToast(`🏆 Unlocked: ${a.name} (+$${a.reward})`, r.color);
-          Sound.rare();
+          s.money = (s.money || 0) + (a.reward || 0);
+          newlyUnlocked = true;
+          showToast(`🏆 Achievement Unlocked: ${a.name} (+$${a.reward})!`, '#fde047');
         }
       });
-      if (unlockedAny) saveGame();
+      if (newlyUnlocked) saveGame();
     }
 
-    function rollRarityForPack(packId, isLastCard = false) {
+    function rollRarityForPack(packId, slotIdx = 0) {
       const r = Math.random() * 100;
       if (packId === 'shiny') {
-        if (r < 1.5) return 'Universal';
-        if (r < 6.0) return 'Mythic Shiny';
-        if (r < 16.0) return 'Mythic';
-        if (r < 34.0) return 'Ultra Rare';
-        if (r < 54.0) return 'Shiny';
+        if (r < 8) return 'Universal';
+        if (r < 25) return 'Mythic Shiny';
+        if (r < 55) return 'Shiny';
         return 'Legendary Shiny';
       }
-      if (packId === 'guaranteed' && isLastCard) {
-        if (r < 0.03) return 'Universal';
-        if (r < 0.18) return 'Mythic Shiny';
-        if (r < 0.80) return 'Mythic';
-        if (r < 3.0) return 'Ultra Rare';
-        if (r < 7.0) return 'Shiny';
-        if (r < 14.0) return 'Legendary Shiny';
+      if (packId === 'guaranteed' && slotIdx === 4) {
+        if (r < 2) return 'Universal';
+        if (r < 8) return 'Mythic Shiny';
+        if (r < 20) return 'Mythic';
+        if (r < 38) return 'Ultra Rare';
+        if (r < 58) return 'Shiny';
+        if (r < 78) return 'Legendary Shiny';
         return 'Legendary';
       }
-      if (r < 0.001) return 'Universal';
-      if (r < 0.006) return 'Mythic Shiny';
-      if (r < 0.025) return 'Mythic';
-      if (r < 0.09) return 'Ultra Rare';
-      if (r < 0.30) return 'Shiny';
-      if (r < 1.0) return 'Legendary Shiny';
-      if (r < 3.0) return 'Legendary';
-      if (r < 10.0) return 'Epic';
-      if (r < 30.0) return 'Rare';
+      if (r < 0.6) return 'Universal';
+      if (r < 2.2) return 'Mythic Shiny';
+      if (r < 5.2) return 'Mythic';
+      if (r < 10) return 'Ultra Rare';
+      if (r < 17) return 'Shiny';
+      if (r < 26) return 'Legendary Shiny';
+      if (r < 38) return 'Legendary';
+      if (r < 54) return 'Epic';
+      if (r < 76) return 'Rare';
       return 'Common';
     }
 
-    function generatePackCards(packId) {
+    function generatePackCards(packId = 'base') {
       const cards = [];
       const usedIds = new Set();
       for (let i = 0; i < 5; i++) {
-        const rarity = rollRarityForPack(packId, i === 4);
-        let pool = JORGEDEX.filter(j => j.rarity === rarity);
-        if (packId === 'evolution') {
-          const evoPool = pool.filter(j => j.stageIdx >= 1);
-          if (evoPool.length) pool = evoPool;
-        }
-        if (!pool.length) pool = JORGEDEX.filter(j => j.rarity === 'Common');
-        // Prefer cards not already pulled in this pack
-        let uniquePool = pool.filter(j => !usedIds.has(j.id));
-        if (!uniquePool.length) uniquePool = JORGEDEX.filter(j => !usedIds.has(j.id));
-        if (!uniquePool.length) uniquePool = pool;
-        const picked = uniquePool[Math.floor(Math.random() * uniquePool.length)] || JORGEDEX[0];
-        usedIds.add(picked.id);
-        cards.push(picked);
+        const rolled = rollRarityForPack(packId, i);
+        let pool = JORGEDEX.filter(j => {
+          if (j.rarity !== rolled) return false;
+          if (packId === 'evolution') return (j.stageIdx || 0) >= 1;
+          return true;
+        });
+        if (!pool.length) pool = JORGEDEX.filter(j => j.rarity === rolled);
+        if (!pool.length) pool = JORGEDEX;
+        const unused = pool.filter(j => !usedIds.has(j.id));
+        const candidates = unused.length ? unused : pool;
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)] || JORGEDEX[0];
+        usedIds.add(chosen.id);
+        cards.push(chosen);
       }
       return cards;
     }
 
-    function generateCreatureSVG(j) {
-      const t = TYPES[j.type] || TYPES.Fire;
-      const s = j.stageIdx || 0;
-      const eye = `<circle cx="44" cy="48" r="3" fill="#0f172a"/><circle cx="56" cy="48" r="3" fill="#0f172a"/><circle cx="45" cy="47" r="1" fill="#fff"/><circle cx="57" cy="47" r="1" fill="#fff"/>`;
-      if (s === 0) {
-        return `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <circle cx="50" cy="54" r="24" fill="${t.color}" stroke="#0f172a" stroke-width="3.5"/>
-          <circle cx="50" cy="58" r="14" fill="${t.light}" opacity="0.65"/>
-          <polygon points="50,18 44,32 56,32" fill="${t.accent}" stroke="#0f172a" stroke-width="2.5"/>
-          ${eye}
-        </svg>`;
+    function generateCreatureSVG(card) {
+      const t = TYPES[card.type] || TYPES.Fire;
+      const arch = card.archetype || 'dragon';
+      const stage = card.stageIdx || 0;
+      const variant = (card.id || 1) % 4;
+      const isShiny = (card.rarity || '').includes('Shiny') || card.rarity === 'Universal';
+      const bodyFill = isShiny ? t.accent : t.color;
+      const trimFill = isShiny ? '#ffffff' : t.light;
+      const hornCol = variant % 2 === 0 ? t.accent : trimFill;
+
+      let stageBackAura = '';
+      if (stage === 1) {
+        stageBackAura = `<circle cx="100" cy="74" r="44" fill="none" stroke="${trimFill}" stroke-width="2" opacity="0.5"/>`;
+      } else if (stage === 2) {
+        stageBackAura = `
+          <polygon points="100,16 114,44 146,38 128,66 154,88 122,94 128,124 100,106 72,124 78,94 46,88 72,66 54,38 86,44"
+            fill="${t.accent}" fill-opacity="0.14" stroke="${trimFill}" stroke-width="1.5" opacity="0.65"/>
+        `;
+      } else if (stage >= 3) {
+        stageBackAura = `
+          <circle cx="100" cy="72" r="56" fill="none" stroke="${t.accent}" stroke-width="2.5" stroke-dasharray="9 5" opacity="0.7"/>
+          <polygon points="100,10 118,40 152,32 132,62 162,86 126,94 134,128 100,108 66,128 74,94 38,86 68,62 48,32 82,40"
+            fill="${bodyFill}" fill-opacity="0.22" stroke="#ffffff" stroke-width="1.8"/>
+        `;
       }
-      if (s === 1) {
-        return `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <polygon points="50,24 76,44 68,80 32,80 24,44" fill="${t.color}" stroke="#0f172a" stroke-width="3.5"/>
-          <polygon points="50,10 42,28 58,28" fill="${t.accent}" stroke="#0f172a" stroke-width="2.5"/>
-          <rect x="14" y="46" width="12" height="24" rx="5" fill="${t.light}" stroke="#0f172a" stroke-width="2.8"/>
-          <rect x="74" y="46" width="12" height="24" rx="5" fill="${t.light}" stroke="#0f172a" stroke-width="2.8"/>
-          ${eye}
-        </svg>`;
+
+      let creatureArt = '';
+      if (arch === 'avian') {
+        const wingSpan = stage === 0 ? 18 : stage === 1 ? 32 : stage === 2 ? 46 : 58;
+        const crestCount = Math.min(4, 1 + stage + (variant % 2));
+        let crestSvg = '';
+        for (let c = 0; c < crestCount; c++) {
+          const ang = -28 + c * (56 / Math.max(1, crestCount - 1));
+          const len = 18 + stage * 5 + (c === Math.floor(crestCount / 2) ? 6 : 0);
+          crestSvg += `<line x1="100" y1="45" x2="${100 + Math.sin(ang * Math.PI / 180) * len}" y2="${45 - Math.cos(ang * Math.PI / 180) * len}" stroke="${hornCol}" stroke-width="${3.2 - stage * 0.3}" stroke-linecap="round"/>`;
+        }
+        creatureArt = `
+          <path d="M96 98 Q${74 - stage * 5} 124 ${58 - stage * 6} 118 Q84 108 94 94 Z" fill="${hornCol}" stroke="#090d16" stroke-width="1.8"/>
+          <path d="M74 82 Q${74 - wingSpan} ${44 - stage * 6} ${68 - wingSpan} ${78 + stage * 3} Q52 92 74 92 Z" fill="${bodyFill}" stroke="#fff" stroke-width="2"/>
+          <path d="M126 82 Q${126 + wingSpan} ${44 - stage * 6} ${132 + wingSpan} ${78 + stage * 3} Q148 92 126 92 Z" fill="${bodyFill}" stroke="#fff" stroke-width="2"/>
+          ${stage >= 2 ? `<path d="M76 92 Q${70 - wingSpan * 0.7} 104 ${56 - wingSpan * 0.5} 102" fill="none" stroke="${t.accent}" stroke-width="3" stroke-linecap="round"/><path d="M124 92 Q${130 + wingSpan * 0.7} 104 ${144 + wingSpan * 0.5} 102" fill="none" stroke="${t.accent}" stroke-width="3" stroke-linecap="round"/>` : ''}
+          <ellipse cx="100" cy="88" rx="${22 + stage * 3}" ry="${19 + stage * 2}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
+          <ellipse cx="100" cy="92" rx="${13 + stage * 2}" ry="${11 + stage}" fill="${trimFill}" opacity="0.65"/>
+          ${crestSvg}
+          <circle cx="100" cy="${62 - stage * 2}" r="${14 + stage * 1.5}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
+          ${stage >= 3 ? `<path d="M84 52 L100 42 L116 52 L112 40 L100 46 L88 40 Z" fill="#fde047" stroke="#090d16" stroke-width="1.4"/>` : ''}
+          <polygon points="100,${64 - stage * 2} ${110 + stage},${73 - stage * 2} 100,${80 - stage * 2} ${90 - stage},${73 - stage * 2}" fill="#f59e0b" stroke="#090d16" stroke-width="1.5"/>
+          <path d="M88 107 L84 122 M94 122 L80 124 M112 107 L116 122 M110 122 L124 124" stroke="${t.accent}" stroke-width="3" stroke-linecap="round"/>
+        `;
+      } else if (arch === 'serpent') {
+        const coils = stage === 0 ? 'M46 112 Q76 116 98 88 Q122 62 152 72' :
+                      stage === 1 ? 'M36 116 C56 124 72 68 98 86 C120 102 128 66 154 72' :
+                      stage === 2 ? 'M28 118 C48 132 64 62 88 94 C110 122 122 54 156 68' :
+                                    'M24 120 C42 134 56 56 78 96 C98 130 112 48 134 92 C146 114 148 54 160 66';
+        const finSpikes = 2 + stage * 2;
+        let fins = '';
+        for (let f = 0; f < finSpikes; f++) {
+          const fx = 52 + f * (82 / Math.max(1, finSpikes - 1));
+          const fy = 86 - ((f % 2) * 14) - stage * 2;
+          fins += `<polygon points="${fx - 5},${fy} ${fx},${fy - 14 - stage * 3} ${fx + 5},${fy}" fill="${hornCol}" stroke="#090d16" stroke-width="1.3"/>`;
+        }
+        creatureArt = `
+          <path d="${coils}" fill="none" stroke="${bodyFill}" stroke-width="${16 + stage * 3}" stroke-linecap="round"/>
+          <path d="${coils}" fill="none" stroke="${trimFill}" stroke-width="${5 + stage}" stroke-linecap="round" stroke-dasharray="9 7"/>
+          ${fins}
+          <polygon points="24,122 40,108 44,124" fill="${t.accent}" stroke="#fff" stroke-width="1.5"/>
+          <path d="M148 56 L136 28 L156 50 L166 26 L164 58" fill="${hornCol}" stroke="#fff" stroke-width="1.6"/>
+          <ellipse cx="156" cy="68" rx="${16 + stage * 1.5}" ry="${13 + stage}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
+          ${stage >= 2 ? `<path d="M144 64 L168 64" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>` : ''}
+          <path d="M172 72 L185 68 M172 72 L184 77" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else if (arch === 'golem') {
+        const w = 64 + stage * 6 + (variant === 1 ? 6 : 0);
+        const h = 56 + stage * 6;
+        const x0 = 100 - w / 2;
+        const y0 = 112 - h;
+        creatureArt = `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${10 + stage * 2}" fill="${bodyFill}" stroke="#fff" stroke-width="2.4"/>
+          <path d="M${x0 + 8} ${y0 + h * 0.35} L${x0 + w - 8} ${y0 + h * 0.35} M${x0 + 10} ${y0 + h * 0.72} L${x0 + w - 10} ${y0 + h * 0.72}" stroke="${t.dark}" stroke-width="2.5" opacity="0.65"/>
+          <polygon points="100,${y0 + 12} ${112 + stage * 2},${y0 + h * 0.52} 100,${y0 + h - 10} ${88 - stage * 2},${y0 + h * 0.52}" fill="${t.accent}" stroke="#fff" stroke-width="2"/>
+          <path d="M${x0} ${y0 + 14} L${x0 - 22 - stage * 3} ${y0 + 8 - stage * 3} L${x0 - 26 - stage * 3} ${y0 + 42 + stage * 2} L${x0} ${y0 + 46}" fill="${trimFill}" stroke="#fff" stroke-width="2"/>
+          <path d="M${x0 + w} ${y0 + 14} L${x0 + w + 22 + stage * 3} ${y0 + 8 - stage * 3} L${x0 + w + 26 + stage * 3} ${y0 + 42 + stage * 2} L${x0 + w} ${y0 + 46}" fill="${trimFill}" stroke="#fff" stroke-width="2"/>
+          ${stage >= 1 ? `<polygon points="${x0 + 12},${y0} ${x0 + 6},${y0 - 18 - stage * 4} ${x0 + 22},${y0}" fill="${hornCol}" stroke="#fff" stroke-width="1.6"/><polygon points="${x0 + w - 12},${y0} ${x0 + w - 6},${y0 - 18 - stage * 4} ${x0 + w - 22},${y0}" fill="${hornCol}" stroke="#fff" stroke-width="1.6"/>` : ''}
+          ${stage >= 3 ? `<polygon points="100,${y0 - 22} 112,${y0} 88,${y0}" fill="#fde047" stroke="#090d16" stroke-width="1.5"/>` : ''}
+          <rect x="${x0 + 8}" y="112" width="20" height="15" rx="4" fill="${t.dark}" stroke="#fff" stroke-width="1.8"/>
+          <rect x="${x0 + w - 28}" y="112" width="20" height="15" rx="4" fill="${t.dark}" stroke="#fff" stroke-width="1.8"/>
+        `;
+      } else {
+        const tailTip = stage === 0 ? 'M66 96 Q44 90 38 74' :
+                        stage === 1 ? 'M66 94 Q34 86 28 56 Q48 68 66 84' :
+                        stage === 2 ? 'M66 92 Q26 84 22 44 Q42 54 48 40 Q56 64 68 82' :
+                                      'M66 90 Q20 82 18 32 Q38 48 44 24 Q54 50 64 32 Q68 62 70 80';
+        const hornLen = 18 + stage * 7 + (variant * 2);
+        creatureArt = `
+          <path d="${tailTip}" fill="${hornCol}" stroke="#fff" stroke-width="1.8"/>
+          ${stage >= 1 ? `<path d="M74 74 Q${42 - stage * 8} ${36 - stage * 6} ${24 - stage * 6} ${60 + stage * 4} Q48 76 74 82 Z" fill="${bodyFill}" stroke="#fff" stroke-width="1.8" opacity="0.92"/><path d="M126 74 Q${158 + stage * 8} ${36 - stage * 6} ${176 + stage * 6} ${60 + stage * 4} Q152 76 126 82 Z" fill="${bodyFill}" stroke="#fff" stroke-width="1.8" opacity="0.92"/>` : ''}
+          <ellipse cx="100" cy="88" rx="${28 + stage * 2.5}" ry="${22 + stage * 2}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
+          <ellipse cx="100" cy="92" rx="${17 + stage * 1.5}" ry="${13 + stage}" fill="${trimFill}" opacity="0.6"/>
+          ${stage >= 2 ? `<path d="M92 64 L100 50 L108 64 L100 78 Z" fill="${t.accent}" stroke="#090d16" stroke-width="1.5"/>` : ''}
+          <path d="M80 48 L${66 - stage * 4} ${44 - hornLen} L88 42 Z" fill="${hornCol}" stroke="#fff" stroke-width="1.8"/>
+          <path d="M120 48 L${134 + stage * 4} ${44 - hornLen} L112 42 Z" fill="${hornCol}" stroke="#fff" stroke-width="1.8"/>
+          ${stage >= 3 ? `<polygon points="100,20 110,40 90,40" fill="#fde047" stroke="#090d16" stroke-width="1.5"/>` : ''}
+          <circle cx="100" cy="58" r="${16 + stage * 1.2}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
+          <path d="M74 106 L68 124 M78 124 L62 125 M126 106 L132 124 M122 124 L138 125" stroke="${trimFill}" stroke-width="3.2" stroke-linecap="round"/>
+        `;
       }
-      if (s === 2) {
-        return `<svg viewBox="0 0 100 100" class="w-full h-full">
-          <polygon points="10,36 30,44 26,64 6,54" fill="${t.light}" stroke="#0f172a" stroke-width="3"/>
-          <polygon points="90,36 70,44 74,64 94,54" fill="${t.light}" stroke="#0f172a" stroke-width="3"/>
-          <polygon points="50,20 80,44 70,84 30,84 20,44" fill="${t.color}" stroke="#0f172a" stroke-width="3.5"/>
-          <polygon points="50,36 62,50 50,70 38,50" fill="${t.accent}" stroke="#0f172a" stroke-width="2"/>
-          <rect x="16" y="48" width="14" height="28" rx="6" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
-          <rect x="70" y="48" width="14" height="28" rx="6" fill="${t.dark}" stroke="#0f172a" stroke-width="3"/>
-          ${eye}
-        </svg>`;
-      }
-      return `<svg viewBox="0 0 100 100" class="w-full h-full">
-        <circle cx="50" cy="52" r="38" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="6 4"/>
-        <polygon points="8,32 30,42 26,68 4,54" fill="${t.light}" stroke="#0f172a" stroke-width="3"/>
-        <polygon points="92,32 70,42 74,68 96,54" fill="${t.light}" stroke="#0f172a" stroke-width="3"/>
-        <polygon points="50,22 78,44 68,84 32,84 22,44" fill="${t.color}" stroke="#0f172a" stroke-width="3.5"/>
-        <polygon points="36,24 44,10 50,20 56,10 64,24" fill="#fde047" stroke="#0f172a" stroke-width="2.4"/>
-        <polygon points="18,32 24,42 18,52 12,42" fill="#fde047" stroke="#0f172a" stroke-width="1.8"/>
-        <polygon points="82,32 88,42 82,52 76,42" fill="#fde047" stroke="#0f172a" stroke-width="1.8"/>
-        ${eye}
-      </svg>`;
+
+      const eyeX = arch === 'serpent' ? 161 : 100;
+      const eyeY = arch === 'serpent' ? 65 : (arch === 'avian' ? 60 - stage * 2 : 56);
+      const leftEyeX = arch === 'serpent' ? 156 : 93;
+      const rightEyeX = arch === 'serpent' ? 166 : 107;
+      const fierceEye = stage >= 2 ? `<line x1="${leftEyeX - 5}" y1="${eyeY - 5}" x2="${leftEyeX + 3}" y2="${eyeY - 1}" stroke="#090d16" stroke-width="2.2"/><line x1="${rightEyeX + 5}" y1="${eyeY - 5}" x2="${rightEyeX - 3}" y2="${eyeY - 1}" stroke="#090d16" stroke-width="2.2"/>` : '';
+
+      return `
+        <svg viewBox="0 0 200 140" class="w-full h-full">
+          <defs>
+            <radialGradient id="cbg-${card.id}" cx="50%" cy="45%" r="62%">
+              <stop offset="0%" stop-color="${t.accent}" stop-opacity="${0.3 + stage * 0.08}"/>
+              <stop offset="55%" stop-color="${t.color}" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="${t.dark}" stop-opacity="0.98"/>
+            </radialGradient>
+          </defs>
+          <rect width="200" height="140" fill="url(#cbg-${card.id})"/>
+          ${stageBackAura}
+          <circle cx="100" cy="74" r="36" fill="${t.color}" fill-opacity="0.18"/>
+          <ellipse cx="100" cy="125" rx="54" ry="9" fill="#000" opacity="0.45"/>
+          ${creatureArt}
+          <circle cx="${leftEyeX}" cy="${eyeY}" r="4.2" fill="#fff"/>
+          <circle cx="${rightEyeX}" cy="${eyeY}" r="4.2" fill="#fff"/>
+          <circle cx="${leftEyeX + 0.6}" cy="${eyeY}" r="${stage >= 2 ? 2.6 : 2.1}" fill="${stage >= 3 ? '#ef4444' : '#090d16'}"/>
+          <circle cx="${rightEyeX - 0.6}" cy="${eyeY}" r="${stage >= 2 ? 2.6 : 2.1}" fill="${stage >= 3 ? '#ef4444' : '#090d16'}"/>
+          ${fierceEye}
+          <circle cx="${eyeX - 8}" cy="${eyeY - 2}" r="1.4" fill="#fff"/>
+        </svg>
+      `;
     }
 
-    function renderCardHTML(j, opts = {}) {
-      if (!j) return '';
-      const scaled = getScaledCard(j);
-      const r = RARITY_MAP[scaled.rarity] || RARITIES[0];
-      const t = TYPES[scaled.type] || TYPES.Fire;
-      const small = opts.size === 'small';
-      const wClass = small ? 'w-[155px] h-[222px]' : 'w-[215px] h-[300px]';
+    function renderCardHTML(rawCard, opts = {}) {
+      const s = currentSave();
+      const card = opts.unscaled ? rawCard : (getScaledCard(rawCard, s) || rawCard);
+      const t = TYPES[card.type] || TYPES.Fire;
+      const r = RARITY_MAP[card.rarity] || RARITIES[0];
+      const sizeClass = opts.size === 'small' ? 'w-[175px] h-[252px]' : 'w-[215px] h-[304px]';
+      const unownedCls = opts.unowned ? 'card-unowned' : '';
       const clickAttr = opts.onClick ? `onclick="${opts.onClick}"` : '';
-      const expText = scaled.level >= 100 ? 'MAX LV.100' : `LV.${scaled.level} • EXP ${scaled.exp}/${scaled.expNeed}`;
       return `
-        <div ${clickAttr} class="card-scene ${wClass} ${opts.unowned ? 'card-unowned' : ''}">
-          <div class="jorge-card w-full h-full rounded-2xl border-2 p-2.5 flex flex-col justify-between ${r.holo ? 'rarity-glow' : ''}"
-               style="border-color:${r.border}; --glow-col:${r.glow}; background:linear-gradient(160deg, ${t.dark} 0%, #0f172a 100%)">
+        <div class="card-scene inline-block ${unownedCls}" ${clickAttr}>
+          <div class="jorge-card rarity-glow ${sizeClass} rounded-2xl border-2 flex flex-col justify-between p-2.5 select-none"
+            style="border-color:${r.border}; --glow-col:${r.glow}; background:linear-gradient(160deg, ${t.dark} 0%, #090d16 100%);">
             ${r.holo ? '<div class="holo-sheen"></div>' : ''}
-            ${scaled.rarity === 'Universal' ? '<div class="universal-prism"></div>' : ''}
-            <div class="w-full bg-black/75 border border-white/15 rounded-lg px-2 py-0.5 mb-1 flex items-center justify-between text-[9px] font-black z-10 text-cyan-200">
-              <span>${expText}</span>
-              <span class="text-amber-300">⚡${scaled.speed}</span>
+            ${card.rarity === 'Universal' ? '<div class="universal-prism"></div>' : ''}
+            <div class="relative z-10 flex items-center justify-between text-[10px] font-black">
+              <span class="px-1.5 py-0.5 rounded bg-black/55 text-amber-300">Lv.${card.level || 1} • ${card.expIntoLevel || 0}/${card.expNeeded || 85} EXP</span>
+              <span class="text-emerald-300">${card.hp} HP • ⚡${card.speed || 10}</span>
             </div>
-            <div class="flex items-center justify-between text-[10px] font-black z-10 gap-1">
-              <span class="px-1.5 py-0.5 rounded bg-black/60 text-white">${scaled.stage}</span>
-              <span class="truncate text-white flex-1 text-center">${scaled.name}</span>
-              <span class="text-amber-300 shrink-0">${scaled.hp} ${t.icon}</span>
+            <div class="relative z-10 h-28 rounded-xl overflow-hidden border border-white/15 my-1">
+              ${generateCreatureSVG(card)}
             </div>
-            <div class="flex-1 my-1.5 rounded-xl border border-white/15 flex items-center justify-center relative overflow-hidden z-10"
-                 style="background:radial-gradient(circle at 50% 45%, ${t.color}66 0%, ${t.dark} 85%)">
-              <div class="w-4/5 h-4/5">${generateCreatureSVG(scaled)}</div>
-              ${r.rank >= 3 ? `<span class="absolute top-1.5 right-1.5 text-[8px] font-black px-1.5 py-0.5 rounded-full bg-black/75 border" style="color:${r.color}; border-color:${r.border}">${scaled.rarity.toUpperCase()}</span>` : ''}
-            </div>
-            <div class="space-y-1 z-10 text-[9px]">
-              ${scaled.moves.map(m => `
-                <div class="flex items-center justify-between bg-black/45 rounded px-1.5 py-0.5 text-slate-200">
-                  <span class="truncate">${t.icon} ${m.name}</span>
-                  <span class="font-black text-amber-300">${m.dmg}</span>
-                </div>
-              `).join('')}
-              <div class="flex items-center justify-between text-[8px] text-slate-300 pt-0.5 px-0.5">
-                <span>${scaled.num}/120</span>
-                <span style="color:${r.color}" class="font-black">${scaled.rarity}</span>
-                ${opts.count ? `<span class="text-emerald-300 font-black">×${opts.count}</span>` : ''}
+            <div class="relative z-10 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-sm font-black text-white truncate">${card.name}</span>
+                <span class="text-xs">${t.icon}</span>
               </div>
+              <div class="text-[9px] font-black uppercase tracking-wider truncate" style="color:${r.color}">
+                #${card.num} • ${card.rarity}
+              </div>
+              ${opts.count ? `<div class="text-[10px] font-bold text-cyan-300">Owned: ×${opts.count}</div>` : ''}
             </div>
           </div>
         </div>
       `;
     }
 
-    function openCardInspector(id) {
-      const raw = JORGEDEX[id - 1];
-      const j = getScaledCard(raw);
+    function spendUpgradePoint(cardId, statKey) {
       const s = currentSave();
+      if (!s) return;
       ensureSaveProgression(s);
+      if ((s.upgradePoints || 0) <= 0) {
+        showToast('No Upgrade Points left! Win battles or level up cards.', '#f87171');
+        return;
+      }
+      const st = getCardStatEntry(s, cardId);
+      s.upgradePoints -= 1;
+      if (statKey === 'power') st.powerUps = (st.powerUps || 0) + 1;
+      else if (statKey === 'hp') st.hpUps = (st.hpUps || 0) + 1;
+      else if (statKey === 'speed') st.speedUps = (st.speedUps || 0) + 1;
+      Sound.rare();
+      saveGame();
+      render();
+      openCardInspector(cardId);
+    }
+
+    function openCardInspector(id) {
+      const base = JORGEDEX.find(x => x.id === id) || JORGEDEX[0];
+      const s = currentSave();
+      const c = getScaledCard(base, s) || base;
       const root = document.getElementById('modal-root');
-      if (!j || !root) return;
+      if (!root) return;
       Sound.click();
-      const pts = s ? (s.upgradePoints || 0) : 0;
+      const pts = s?.upgradePoints || 0;
       root.innerHTML = `
         <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="document.getElementById('modal-root').innerHTML=''">
-          <div class="glass rounded-3xl p-6 border border-white/20 max-w-md w-full flex flex-col items-center gap-4" onclick="event.stopPropagation()">
-            ${renderCardHTML(j, { size: 'normal' })}
-            <div class="text-center space-y-1">
-              <div class="font-display text-2xl font-black text-white">${j.name} <span class="text-sm text-cyan-300">Lv.${j.level}/100</span></div>
-              <div class="text-xs text-slate-300">#${j.num} • ${j.type} • EXP: ${j.level >= 100 ? 'MAX' : `${j.exp}/${j.expNeed}`} • Speed: ${j.speed}</div>
-              <div class="text-xs font-black text-amber-300">Upgrade Points Available: ${pts}</div>
+          <div class="glass rounded-3xl p-6 border border-white/20 max-w-lg w-full flex flex-col sm:flex-row items-center gap-5" onclick="event.stopPropagation()">
+            ${renderCardHTML(c, { size: 'normal' })}
+            <div class="flex-1 space-y-2.5 text-xs">
+              <div class="font-display text-2xl font-black text-white">${c.name}</div>
+              <div class="text-slate-300">Type: <strong>${c.type}</strong> • Weakness: <strong>${c.weakness}</strong></div>
+              <div class="text-amber-300 font-bold">Level ${c.level || 1}/100 • EXP: ${c.expIntoLevel || 0}/${c.expNeeded || 85} • ⚡SPD: ${c.speed || 10}</div>
+              <div class="space-y-1 pt-1">
+                ${c.moves.map(m => `<div class="p-2 rounded-xl bg-slate-900/80 border border-white/10"><strong>${m.name}</strong> (${m.dmg} DMG): <span class="text-slate-400">${m.desc}</span></div>`).join('')}
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-950/50 border border-amber-400/30 space-y-1.5">
+                <div class="font-black text-amber-300">✨ Upgrade Points Available: ${pts}</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="spendUpgradePoint(${c.baseId || c.id}, 'power')" class="py-1.5 px-2 rounded-lg bg-rose-600/80 hover:bg-rose-500 font-black text-[10px] text-white">+Power (${c.powerUps || 0})</button>
+                  <button onclick="spendUpgradePoint(${c.baseId || c.id}, 'hp')" class="py-1.5 px-2 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 font-black text-[10px] text-white">+Health (${c.hpUps || 0})</button>
+                  <button onclick="spendUpgradePoint(${c.baseId || c.id}, 'speed')" class="py-1.5 px-2 rounded-lg bg-cyan-600/80 hover:bg-cyan-500 font-black text-[10px] text-white">+Speed (${c.speedUps || 0})</button>
+                </div>
+              </div>
+              <button onclick="document.getElementById('modal-root').innerHTML=''" class="btn-gold w-full py-2 rounded-xl text-xs mt-2">Close</button>
             </div>
-            <div class="grid grid-cols-3 gap-2 w-full">
-              <button onclick="upgradeCardStat(${j.baseId}, 'power')" ${pts <= 0 ? 'disabled style="opacity:0.45;"' : ''} class="px-2 py-2 rounded-xl bg-rose-900/70 hover:bg-rose-800 border border-rose-400/40 text-[11px] font-black text-rose-200">
-                ⚔️ Power (+${j.powerLv})
-              </button>
-              <button onclick="upgradeCardStat(${j.baseId}, 'hp')" ${pts <= 0 ? 'disabled style="opacity:0.45;"' : ''} class="px-2 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-400/40 text-[11px] font-black text-emerald-200">
-                ❤️ Health (+${j.hpLv})
-              </button>
-              <button onclick="upgradeCardStat(${j.baseId}, 'speed')" ${pts <= 0 ? 'disabled style="opacity:0.45;"' : ''} class="px-2 py-2 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/40 text-[11px] font-black text-cyan-200">
-                ⚡ Speed (+${j.speedLv})
-              </button>
-            </div>
-            <button onclick="document.getElementById('modal-root').innerHTML=''" class="btn-gold px-6 py-2 rounded-xl text-xs">Close</button>
           </div>
         </div>
       `;
@@ -1495,12 +1662,14 @@
       const s = currentSave();
       if (!s) { state.screen = 'saves'; return renderSaveSelect(app); }
       ensureSaveProgression(s);
+      const earnedBadges = getEarnedTowerBadges(s);
       const tabs = [
         { id: 'packs', label: '🛍️ Shop' },
         { id: 'team',  label: '🛡️ Team' },
         { id: 'dex',   label: `📖 Jorgedex (${ownedUniqueCount(s)}/120)` },
         { id: 'battle',label: '⚔️ Battle' },
         { id: 'tower', label: `🗼 Tower (F${s.towerFloor || 1})` },
+        { id: 'badges',label: `🎖️ Badges (${earnedBadges.length}/${TOWER_BADGES.length})` },
         { id: 'sell',  label: '💰 Sell Dupes' },
         { id: 'ach',   label: `🏆 Awards (${(s.achievements||[]).length}/${ACHIEVEMENTS.length})` }
       ];
@@ -1511,6 +1680,7 @@
       else if (state.tab === 'dex') bodyHTML = renderDexTab(s);
       else if (state.tab === 'battle') bodyHTML = renderBattleTab(s);
       else if (state.tab === 'tower') bodyHTML = renderTowerTab(s);
+      else if (state.tab === 'badges') bodyHTML = renderBadgesTab(s);
       else if (state.tab === 'sell') bodyHTML = renderSellTab(s);
       else if (state.tab === 'ach') {
         bodyHTML = `
@@ -1863,55 +2033,32 @@
       `;
     }
 
-    function enterTowerFloor(floor) {
-      Sound.click();
-      if (floor % 10 === 0 && floor <= 80) {
-        const gemInfo = TOWER_GEMS.find(g => g.floor === floor) || TOWER_GEMS[0];
-        const trainer = AI_TRAINERS[gemInfo.trainerIdx] || AI_TRAINERS[0];
-        state.towerCutscene = { floor, gemInfo, trainer };
-        state.screen = 'tower_cutscene';
-        render();
-        return;
-      }
-      startTowerFloorBattle(floor);
-    }
-
-    function startTowerFloorBattle(floor) {
-      const s = currentSave();
-      const lead = getActiveTeam(s)[0] || getScaledCard(JORGEDEX[0], s);
-      const baseEnemy = JORGEDEX[(floor * 7) % JORGEDEX.length] || JORGEDEX[0];
-      const scale = 1 + (floor - 1) * 0.09;
-      const scaledEnemy = {
-        ...baseEnemy,
-        name: `Floor ${floor} ${baseEnemy.name}`,
-        hp: Math.round(baseEnemy.hp * scale),
-        moves: baseEnemy.moves.map(m => ({ ...m, dmg: Math.max(8, Math.round(m.dmg * (1 + (floor - 1) * 0.06))) }))
-      };
-      const reward = 45 + floor * 12;
-      startBattle(lead, scaledEnemy, reward, false, `Tower Floor ${floor}`, { floor, gemId: null });
-    }
-
-    function renderTowerCutscene(app) {
-      const tc = state.towerCutscene;
-      if (!tc) { state.screen = 'hub'; return render(); }
-      const ace = JORGEDEX[tc.trainer.cardId - 1] || JORGEDEX[0];
-      app.innerHTML = `
-        <div class="cinema-bar top-0"></div>
-        <div class="cinema-bar bottom-0"></div>
-        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
-          <div class="text-xs font-black tracking-[0.35em] text-amber-300 uppercase">Floor ${tc.floor} Boss Cutscene</div>
-          <div class="text-6xl">${tc.trainer.badge}</div>
-          <h2 class="font-display text-4xl md:text-5xl font-black text-white">${tc.trainer.name} Challenges You!</h2>
-          <p class="text-slate-300 max-w-lg text-sm">
-            "To pass Floor ${tc.floor} of The Tower, you must defeat my ${ace.name}! Guarding this floor is the <strong style="color:${tc.gemInfo.color}">${tc.gemInfo.icon} ${tc.gemInfo.name}</strong>!"
-          </p>
-          <div class="flex gap-3">
-            <button onclick="state.towerCutscene=null; state.screen='hub'; state.tab='tower'; render();" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
-              Step Back
-            </button>
-            <button onclick="startTowerBossBattle()" class="btn-gold px-8 py-3 rounded-xl text-sm">
-              ⚔️ Fight ${tc.trainer.name}
-            </button>
+    function renderBadgesTab(s) {
+      const earned = getEarnedTowerBadges(s);
+      return `
+        <div class="space-y-5">
+          <div class="glass rounded-3xl p-5 border border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-2xl font-black text-white">🎖️ Tower Badge Collection (${earned.length}/${TOWER_BADGES.length})</h2>
+              <p class="text-xs text-slate-300">Defeat Boss Trainers on every 10th floor of The Tower to earn unique badges with inscriptions. Click any badge to read its inscription!</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${TOWER_BADGES.map(b => {
+              const unlocked = earned.includes(b.id);
+              return `
+                <div onclick="openBadgeInspector('${b.id}')" class="glass rounded-3xl p-5 border-2 cursor-pointer transition hover:-translate-y-1 flex flex-col items-center text-center gap-3 ${unlocked ? 'border-amber-300/60' : 'border-white/10 opacity-75'}" style="${unlocked ? `box-shadow:0 0 24px ${b.color}33` : ''}">
+                  ${getTowerBadgeSVG(b, !unlocked)}
+                  <div>
+                    <div class="text-[10px] font-black uppercase tracking-wider" style="color:${b.color}">Floor ${b.floor} • ${unlocked ? 'Earned' : 'Locked'}</div>
+                    <div class="font-display text-lg font-black text-white">${b.name}</div>
+                  </div>
+                  <div class="w-full rounded-xl bg-black/45 border border-white/10 px-3 py-2 text-[11px] italic text-slate-200 leading-snug">
+                    ${unlocked ? b.inscription : '“Defeat the Floor ' + b.floor + ' Boss to reveal this inscription.”'}
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
@@ -2259,10 +2406,13 @@
             if (b.towerMeta) {
               const fl = b.towerMeta.floor;
               if (!s.towerGems) s.towerGems = [];
+              if (!s.towerBadges) s.towerBadges = [];
               if (b.towerMeta.gemId && !s.towerGems.includes(b.towerMeta.gemId)) {
                 s.towerGems.push(b.towerMeta.gemId);
                 const g = TOWER_GEMS.find(x => x.id === b.towerMeta.gemId);
-                showToast(`Earned ${g.icon} ${g.name}! Floor ${fl} cleared (+$${totalReward})${ptText}`, g.color);
+                const badge = TOWER_BADGES.find(x => x.gemId === b.towerMeta.gemId);
+                if (badge && !s.towerBadges.includes(badge.id)) s.towerBadges.push(badge.id);
+                showToast(`Earned ${g.icon} ${g.name} & 🎖️ ${badge ? badge.name : 'Badge'}! (+$${totalReward})${ptText}`, g.color);
               } else {
                 showToast(`Tower Floor ${fl} Cleared! (+$${totalReward})${ptText}`, '#34d399');
               }
