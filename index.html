@@ -215,6 +215,38 @@
       overflow: hidden;
       box-shadow: inset 0 0 110px rgba(0,0,0,0.72);
     }
+
+    /* End Credits Roll */
+    .credits-viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(245,158,11,0.18) 0%, transparent 55%),
+        #020308;
+      z-index: 30;
+    }
+    .credits-mask {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+    .credits-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      transform: translateY(100vh);
+      will-change: transform;
+    }
+    .credits-section-title {
+      font-family: 'Fredoka', sans-serif;
+      color: #fde047;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
   </style>
 </head>
 <body>
@@ -1150,6 +1182,7 @@
         if (state.screen === 'battle') return renderBattleScreen(app, false);
         if (state.screen === 'tower_cutscene') return renderTowerCutscene(app);
         if (state.screen === 'tower_ending') return renderTowerEndingCutscene(app);
+        if (state.screen === 'credits') return renderCreditsScreen(app);
         if (state.screen === 'mode') return renderModeSelect(app);
         if (state.screen === 'hub') {
           if (state.openingPack && !state.openingPack.isTutorial) return renderPackOpening(app, false);
@@ -1187,157 +1220,146 @@
           <p class="text-slate-300 text-sm md:text-base max-w-xl">
             Collect <strong class="text-amber-300">120 Jorgemon</strong> across 8 elemental types, rip holographic booster packs, unlock 30 achievements, and conquer the Battle Arena.
           </p>
-          <button onclick="Sound.rare(); navigateWithLoading('saves', 'Entering Jorgemon TCG...');" class="btn-gold px-12 py-4 rounded-2xl text-lg tracking-wide">
-            ▶ PRESS START
-          </button>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="Sound.rare(); navigateWithLoading('saves', 'Entering Jorgemon TCG...');" class="btn-gold px-12 py-4 rounded-2xl text-lg tracking-wide">
+              ▶ PRESS START
+            </button>
+            <button onclick="openEndCredits('intro')" class="glass px-6 py-4 rounded-2xl text-sm font-black text-amber-200 border border-amber-400/40 hover:border-amber-300 transition">
+              🎬 Credits
+            </button>
+          </div>
         </div>
       `;
+    }
+
+    function selectSaveSlot(idx) {
+      Sound.click();
+      activeSlot = idx;
+      const s = saves[idx];
+      if (!s) {
+        state.screen = 'name';
+        render();
+        return;
+      }
+      ensureSaveProgression(s);
+      if (!s.tutorialDone) {
+        navigateWithLoading('cutscene', 'Starting your adventure...');
+      } else {
+        navigateWithLoading('mode', `Welcome back, ${s.name}!`);
+      }
+    }
+
+    function deleteSaveSlot(idx, ev) {
+      if (ev) ev.stopPropagation();
+      Sound.hit();
+      saves[idx] = null;
+      persistAllSaves(saves);
+      showToast(`Save slot ${idx + 1} cleared.`, '#fbbf24');
+      render();
     }
 
     function renderSaveSelect(app) {
       app.innerHTML = `
         <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen gap-7">
           <div class="text-center space-y-1">
-            <div class="text-xs font-black tracking-[0.3em] text-amber-400 uppercase">Select Save File</div>
-            <h2 class="font-display text-4xl md:text-5xl font-black title-shimmer">Choose Your Slot</h2>
+            <div class="text-xs font-black tracking-[0.3em] text-cyan-300 uppercase">Save Files</div>
+            <h2 class="font-display text-4xl md:text-5xl font-black title-shimmer">Choose a Save Slot</h2>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5 w-full max-w-5xl">
-            ${[0, 1, 2].map(slot => {
-              const s = saves[slot];
+            ${[0, 1, 2].map(idx => {
+              const s = saves[idx];
               if (!s) {
                 return `
-                  <div class="glass rounded-3xl p-6 border-2 border-dashed border-white/20 hover:border-amber-400/70 transition flex flex-col items-center justify-center text-center gap-4 min-h-[230px]">
-                    <div class="text-5xl">✨</div>
-                    <div class="font-display text-2xl font-bold text-slate-200">Save File ${slot + 1}</div>
-                    <p class="text-xs text-slate-400">Empty slot • Start a new Series 1 journey</p>
-                    <button onclick="Sound.click(); activeSlot=${slot}; state.screen='name'; render();" class="btn-gold px-6 py-2.5 rounded-xl text-xs">
-                      New Game
-                    </button>
-                  </div>
+                  <button onclick="selectSaveSlot(${idx})"
+                    class="glass rounded-3xl p-7 border-2 border-dashed border-white/20 hover:border-amber-400/70 transition flex flex-col items-center justify-center gap-3 min-h-[210px] group">
+                    <div class="text-5xl group-hover:scale-110 transition">➕</div>
+                    <div class="font-display text-xl font-black text-white">Slot ${idx + 1}</div>
+                    <div class="text-xs text-slate-400">New Trainer Profile</div>
+                  </button>
                 `;
               }
               return `
-                <div class="glass rounded-3xl p-6 border-2 border-amber-400/50 hover:border-amber-300 transition flex flex-col justify-between gap-4 min-h-[230px]">
-                  <div>
-                    <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                      <span class="font-black uppercase tracking-wider text-amber-300">Slot ${slot + 1}</span>
-                      <span>${s.updatedAt || ''}</span>
+                <div onclick="selectSaveSlot(${idx})"
+                  class="glass rounded-3xl p-6 border-2 border-amber-400/40 hover:border-amber-300 transition cursor-pointer flex flex-col justify-between gap-4 min-h-[210px]">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">Slot ${idx + 1}</span>
+                      <button onclick="deleteSaveSlot(${idx}, event)" class="text-[11px] px-2 py-0.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-500/30">
+                        Delete
+                      </button>
                     </div>
-                    <div class="font-display text-2xl font-black text-white">${s.name}</div>
-                    <div class="grid grid-cols-2 gap-2 mt-4 text-xs">
-                      <div class="bg-slate-900/75 rounded-xl p-2.5 border border-white/10">
-                        <div class="text-slate-400 text-[10px]">Cash</div>
-                        <div class="font-black text-emerald-400">$${s.money.toLocaleString()}</div>
-                      </div>
-                      <div class="bg-slate-900/75 rounded-xl p-2.5 border border-white/10">
-                        <div class="text-slate-400 text-[10px]">Jorgedex</div>
-                        <div class="font-black text-amber-300">${ownedUniqueCount(s)}/120</div>
-                      </div>
-                      <div class="bg-slate-900/75 rounded-xl p-2.5 border border-white/10">
-                        <div class="text-slate-400 text-[10px]">Packs</div>
-                        <div class="font-black text-cyan-300">${s.packsOpened || 0}</div>
-                      </div>
-                      <div class="bg-slate-900/75 rounded-xl p-2.5 border border-white/10">
-                        <div class="text-slate-400 text-[10px]">Wins</div>
-                        <div class="font-black text-purple-300">${s.wins || 0}</div>
-                      </div>
+                    <div class="font-display text-2xl font-black text-white truncate">${s.name}</div>
+                    <div class="text-xs text-slate-300 space-y-1">
+                      <div>💵 $${(s.money || 0).toLocaleString()} • 🏆 ${s.wins || 0} Wins</div>
+                      <div>📖 ${ownedUniqueCount(s)}/120 Jorgemon • 🗼 Floor ${s.towerFloor || 1}</div>
+                      <div class="text-slate-500 text-[10px]">Updated: ${s.updatedAt || 'Today'}</div>
                     </div>
                   </div>
-                  <div class="flex gap-2">
-                    <button onclick="loadSaveSlot(${slot})" class="btn-gold flex-1 py-2.5 rounded-xl text-xs">
-                      Play
-                    </button>
-                    <button onclick="deleteSave(${slot})" class="px-3.5 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-500/30">
-                      Wipe
-                    </button>
-                  </div>
+                  <div class="btn-gold w-full py-2.5 rounded-xl text-xs text-center">Continue →</div>
                 </div>
               `;
             }).join('')}
           </div>
-          <button onclick="state.screen='intro'; render();" class="text-xs text-slate-400 hover:text-white">← Back to Title</button>
+          <button onclick="Sound.click(); state.screen='intro'; render();" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs font-bold">
+            ← Back to Title
+          </button>
         </div>
       `;
     }
 
-    function loadSaveSlot(slot) {
-      Sound.click();
-      activeSlot = slot;
-      const cur = saves[slot];
-      if (cur) {
-        cur.tutorialDone = true;
-        if (typeof cur.freeBasePacks !== 'number') cur.freeBasePacks = 0;
-        if (!cur.towerFloor) cur.towerFloor = 1;
-        if (!Array.isArray(cur.towerGems)) cur.towerGems = [];
-        if (!Array.isArray(cur.team)) cur.team = [];
-        ensureSaveProgression(cur);
-        persistAllSaves(saves);
-      }
-      state.openingPack = null;
-      state.battle = null;
-      state.screen = 'mode';
-      navigateWithLoading('mode', 'Loading Save...');
-    }
-
-    function deleteSave(slot) {
-      Sound.click();
-      saves[slot] = null;
+    function createSaveWithName() {
+      const inp = document.getElementById('trainer-name-input');
+      const name = (inp ? inp.value : '').trim() || `Trainer ${activeSlot + 1}`;
+      saves[activeSlot] = createNewSave(name);
       persistAllSaves(saves);
-      showToast(`Cleared Save File ${slot + 1}`, '#f87171');
-      render();
+      Sound.rare();
+      navigateWithLoading('cutscene', `Welcome, ${name}!`);
     }
 
     function renderNameSelect(app) {
       app.innerHTML = `
-        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen">
-          <div class="glass rounded-3xl p-8 w-full max-w-md border border-white/20 text-center space-y-5">
-            <div class="text-6xl">🧑‍🚀</div>
-            <h2 class="font-display text-3xl font-black text-white">Enter Your Name</h2>
-            <input id="trainer-name-input" type="text" maxlength="18" placeholder="Your Trainer Name..."
-              class="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-600 focus:border-amber-400 outline-none text-center font-bold text-white text-lg" />
-            <div class="flex gap-3">
-              <button onclick="state.screen='saves'; render();" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Back</button>
-              <button onclick="confirmTrainerName()" class="btn-gold flex-1 py-3 rounded-xl text-sm">Continue →</button>
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen gap-6">
+          <div class="glass rounded-3xl p-8 border-2 border-amber-400/40 max-w-md w-full text-center space-y-5">
+            <div class="text-5xl">🧑‍🚀</div>
+            <h2 class="font-display text-3xl font-black text-white">Name Your Trainer</h2>
+            <p class="text-xs text-slate-300">Saving to Slot ${activeSlot + 1}. You'll start with $100 and 5 free Base Packs after the tutorial!</p>
+            <input id="trainer-name-input" type="text" maxlength="18" placeholder="Enter your name..."
+              onkeydown="if(event.key==='Enter') createSaveWithName()"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/20 text-white font-bold text-center focus:outline-none focus:border-amber-400" />
+            <div class="flex gap-2.5">
+              <button onclick="Sound.click(); state.screen='saves'; render();" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
+                ← Back
+              </button>
+              <button onclick="createSaveWithName()" class="btn-gold flex-1 py-3 rounded-xl text-xs">
+                Start Journey →
+              </button>
             </div>
           </div>
         </div>
       `;
-    }
-
-    function confirmTrainerName() {
-      const input = document.getElementById('trainer-name-input');
-      const name = (input ? input.value : '').trim() || 'Trainer';
-      const fresh = createNewSave(name);
-      fresh.tutorialDone = false;
-      saves[activeSlot] = fresh;
-      saveGame();
-      Sound.click();
-      state.screen = 'cutscene';
-      render();
+      setTimeout(() => {
+        const inp = document.getElementById('trainer-name-input');
+        if (inp) inp.focus();
+      }, 40);
     }
 
     function renderCutscene(app) {
       const s = currentSave();
+      const name = s ? s.name : 'Trainer';
       app.innerHTML = `
         <div class="cinema-bar top-0"></div>
         <div class="cinema-bar bottom-0"></div>
-        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center">
-          <div class="max-w-2xl space-y-6">
-            <div class="text-xs font-black tracking-[0.35em] text-cyan-300 uppercase">Cinematic Prologue</div>
-            <h2 class="font-display text-4xl md:text-6xl font-black bg-gradient-to-r from-white via-amber-200 to-amber-400 bg-clip-text text-transparent">
-              Welcome, ${s.name}!
-            </h2>
-            <div class="flex justify-center gap-4 py-2">
-              <div class="w-28">${renderCardHTML(JORGEDEX[2], { size: 'small' })}</div>
-              <div class="w-28 -mt-4">${renderCardHTML(JORGEDEX[119], { size: 'small' })}</div>
-              <div class="w-28">${renderCardHTML(JORGEDEX[5], { size: 'small' })}</div>
-            </div>
-            <p class="text-slate-200 text-base leading-relaxed">
-              120 unique Jorgemon across 8 elemental types await in <strong>Series 1</strong>.
-              Rip open your starter pack and win a quick tutorial battle to unlock <strong>5 Free Base Packs</strong>!
+        <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
+          <div class="glass rounded-3xl p-8 border-2 border-amber-400/50 max-w-xl w-full space-y-5">
+            <div class="text-xs font-black uppercase tracking-[0.35em] text-amber-300">Opening Tutorial</div>
+            <div class="text-6xl">🎓</div>
+            <h2 class="font-display text-3xl font-black text-white">Welcome to Jorgemon TCG, ${name}!</h2>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              "I'm <strong class="text-amber-300">Guide Leo</strong>! Before you enter Kimberly's Card Shop and climb the 90-floor Tower,
+              let's rip your first <strong>Tutorial Pack</strong> and test your squad in a quick practice battle!"
             </p>
-            <button onclick="startTutorialPack()" class="btn-gold px-10 py-4 rounded-2xl text-base">
-              Start Tutorial Pack →
+            <button onclick="startTutorialPack()" class="btn-gold px-10 py-3.5 rounded-2xl text-sm">
+              🎁 Open Tutorial Pack →
             </button>
           </div>
         </div>
@@ -1717,6 +1739,7 @@
             <div class="flex items-center gap-2.5 flex-wrap text-xs font-black">
               <span class="px-3.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-400/40 text-emerald-300">💵 $${s.money.toLocaleString()}</span>
               <span class="px-3.5 py-1.5 rounded-xl bg-amber-950/80 border border-amber-400/40 text-amber-300">✨ ${s.upgradePoints || 0} Upgrade Pts</span>
+              <button onclick="openEndCredits('hub')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-amber-200">🎬 Credits</button>
             </div>
           </header>
 
@@ -2446,12 +2469,333 @@ function renderTowerEndingCutscene(app) {
                 <div class="font-display text-xl font-black text-emerald-300">${badges.length} / ${TOWER_BADGES.length}</div>
               </div>
             </div>
-            <button onclick="Sound.rare(); state.screen='hub'; state.tab='tower'; render();" class="btn-gold px-9 py-3.5 rounded-2xl text-sm">
-              Return to Hub →
-            </button>
+            <div id="ending-countdown" class="text-xs font-bold text-amber-200/90 animate-pulse">
+              🎬 Rolling End Credits in <span id="ending-sec">8</span>s...
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button onclick="clearInterval(window._endingTimer); openEndCredits('hub')" class="btn-gold px-9 py-3.5 rounded-2xl text-sm">
+                🎬 Roll End Credits Now →
+              </button>
+              <button onclick="clearInterval(window._endingTimer); Sound.click(); state.screen='hub'; state.tab='tower'; render();" class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs font-bold">
+                Return to Hub
+              </button>
+            </div>
           </div>
         </div>
       `;
+
+      // Automatically transition into the 2-minute End Credits after the Tower Ending Cutscene
+      if (window._endingTimer) clearInterval(window._endingTimer);
+      let secs = 8;
+      window._endingTimer = setInterval(() => {
+        if (state.screen !== 'tower_ending') {
+          clearInterval(window._endingTimer);
+          return;
+        }
+        secs--;
+        const el = document.getElementById('ending-sec');
+        if (el) el.textContent = Math.max(0, secs);
+        if (secs <= 0) {
+          clearInterval(window._endingTimer);
+          openEndCredits('hub');
+        }
+      }, 1000);
+    }
+
+    /* =========================================================================
+       END CREDITS (Jorgemoncompany — Minimum 2:15 Full Scrolling Credits)
+    ========================================================================= */
+    const CREDITS_DURATION_SEC = 135; // 2 minutes 15 seconds at 1x speed
+    const creditsCtrl = {
+      rafId: null,
+      elapsed: 0,
+      lastTs: 0,
+      paused: false,
+      speed: 1,
+      returnTo: 'hub'
+    };
+
+    function stopCreditsLoop() {
+      if (creditsCtrl.rafId) {
+        cancelAnimationFrame(creditsCtrl.rafId);
+        creditsCtrl.rafId = null;
+      }
+    }
+
+    function openEndCredits(returnTo = 'hub') {
+      Sound.rare();
+      stopCreditsLoop();
+      creditsCtrl.elapsed = 0;
+      creditsCtrl.lastTs = 0;
+      creditsCtrl.paused = false;
+      creditsCtrl.speed = 1;
+      creditsCtrl.returnTo = returnTo || 'hub';
+      state.screen = 'credits';
+      render();
+    }
+
+    function exitEndCredits() {
+      stopCreditsLoop();
+      Sound.click();
+      state.screen = creditsCtrl.returnTo || 'hub';
+      if (state.screen === 'hub' && !currentSave()) state.screen = 'intro';
+      render();
+    }
+
+    function toggleCreditsPause() {
+      creditsCtrl.paused = !creditsCtrl.paused;
+      const btn = document.getElementById('credits-pause-btn');
+      if (btn) btn.textContent = creditsCtrl.paused ? '▶ Resume' : '⏸ Pause';
+      Sound.click();
+    }
+
+    function setCreditsSpeed(spd) {
+      creditsCtrl.speed = spd;
+      [1, 2, 4].forEach(v => {
+        const b = document.getElementById(`credits-spd-${v}`);
+        if (b) {
+          b.className = v === spd
+            ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px]'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-200 border border-white/15 font-bold text-[11px] hover:bg-slate-700';
+        }
+      });
+      Sound.click();
+    }
+
+    function formatCreditsTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function startCreditsAnimation() {
+      stopCreditsLoop();
+      const track = document.getElementById('credits-track');
+      const timerEl = document.getElementById('credits-timer');
+      const barEl = document.getElementById('credits-progress-bar');
+      if (!track) return;
+
+      const step = (ts) => {
+        if (state.screen !== 'credits') return stopCreditsLoop();
+        if (!creditsCtrl.lastTs) creditsCtrl.lastTs = ts;
+        const dt = Math.min(0.1, (ts - creditsCtrl.lastTs) / 1000);
+        creditsCtrl.lastTs = ts;
+
+        if (!creditsCtrl.paused) {
+          creditsCtrl.elapsed = Math.min(CREDITS_DURATION_SEC, creditsCtrl.elapsed + dt * creditsCtrl.speed);
+        }
+
+        const pct = creditsCtrl.elapsed / CREDITS_DURATION_SEC;
+        const vh = window.innerHeight;
+        const trackH = track.scrollHeight || 3600;
+        const startY = vh * 0.92;
+        const endY = -trackH - vh * 0.12;
+        const curY = startY + (endY - startY) * pct;
+        track.style.transform = `translate3d(0, ${curY}px, 0)`;
+
+        if (timerEl) {
+          timerEl.textContent = `${formatCreditsTime(creditsCtrl.elapsed)} / ${formatCreditsTime(CREDITS_DURATION_SEC)}`;
+        }
+        if (barEl) {
+          barEl.style.width = `${Math.min(100, pct * 100)}%`;
+        }
+
+        if (creditsCtrl.elapsed >= CREDITS_DURATION_SEC) {
+          stopCreditsLoop();
+          const endBtn = document.getElementById('credits-exit-btn');
+          if (endBtn) endBtn.textContent = '✨ Finish Credits';
+          return;
+        }
+        creditsCtrl.rafId = requestAnimationFrame(step);
+      };
+      creditsCtrl.rafId = requestAnimationFrame(step);
+    }
+
+    function renderCreditsScreen(app) {
+      const s = currentSave();
+      const trainerName = s ? s.name : 'Champion Trainer';
+      const owned = s ? ownedUniqueCount(s) : 0;
+      const wins = s ? (s.wins || 0) : 0;
+      const floor = s ? Math.min(90, s.towerFloor || 1) : 1;
+
+      const crewRoles = [
+        ['Studio', 'Jorgemoncompany'],
+        ['Executive Producer', 'Jorgemoncompany Leadership'],
+        ['Game Director', 'Jorgemoncompany Core Team'],
+        ['Lead TCG Designer', 'Series 1 Balance Division'],
+        ['Creature Art & Evolution Systems', 'Jorgedex Illustration Guild'],
+        ['Colosseum Arena Architecture', 'Grand Stadium Builders'],
+        ['Kimberly\'s Card Shop Design', 'Boutique Interiors Unit'],
+        ['90-Floor Tower Engineering', 'Spire Architects Team'],
+        ['Badge & Inscription Engraving', 'Tower Elders Workshop'],
+        ['EXP & Upgrade Progression', 'Battle Systems Lab'],
+        ['Audio & Synthesized SFX', 'WebAudio Sound Crew'],
+        ['Particle & Animation FX', 'Holo Sheen Studio'],
+        ['Quality Assurance', 'Every Dedicated Trainer']
+      ];
+
+      const packCredits = PACKS.map(p => `${p.icon} ${p.name} — ${p.desc}`);
+      const typeCredits = TYPE_LIST.map(t => `${TYPES[t].icon} ${t} Type`);
+      const gemCredits = TOWER_GEMS.map(g => `${g.icon} ${g.name} (Floor ${g.floor})`);
+      const badgeCredits = TOWER_BADGES.map(b => `🎖️ ${b.name} — ${b.inscription}`);
+      const trainerCredits = AI_TRAINERS.map(tr => `${tr.badge} ${tr.name} — ${tr.style}`);
+      const dexLines = JORGEDEX.map(j => `#${j.num} ${j.name} • ${j.type} • ${j.rarity}`);
+
+      app.innerHTML = `
+        <div class="credits-viewport flex flex-col">
+          <!-- Top Control Bar -->
+          <div class="relative z-40 flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-black/75 border-b border-white/10 backdrop-blur-md">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-sm md:text-base font-black title-shimmer">JORGEMON TCG: SERIES 1</span>
+              <span id="credits-timer" class="text-[11px] font-mono text-amber-200 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-amber-400/30">
+                00:00 / ${formatCreditsTime(CREDITS_DURATION_SEC)}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="credits-pause-btn" onclick="toggleCreditsPause()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-white/15 text-[11px] font-bold">
+                ⏸ Pause
+              </button>
+              <button id="credits-spd-1" onclick="setCreditsSpeed(1)" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px]">1x</button>
+              <button id="credits-spd-2" onclick="setCreditsSpeed(2)" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-200 border border-white/15 font-bold text-[11px] hover:bg-slate-700">2x</button>
+              <button id="credits-spd-4" onclick="setCreditsSpeed(4)" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-200 border border-white/15 font-bold text-[11px] hover:bg-slate-700">4x</button>
+              <button id="credits-exit-btn" onclick="exitEndCredits()" class="px-3 py-1 rounded-lg bg-rose-900/80 hover:bg-rose-800 text-white border border-rose-400/40 text-[11px] font-black ml-1">
+                ✕ Exit
+              </button>
+            </div>
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mt-1">
+              <div id="credits-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-200 to-cyan-400" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Scrolling Credits Area -->
+          <div class="relative flex-1 credits-mask overflow-hidden">
+            <div id="credits-track" class="credits-track px-6 max-w-3xl mx-auto text-center space-y-14 pb-24">
+              <!-- Studio Header -->
+              <div class="space-y-4 pt-6">
+                <div class="credits-section-title">A Production By</div>
+                <div class="font-display text-5xl md:text-7xl font-black title-shimmer">Jorgemoncompany</div>
+                <div class="text-sm md:text-base text-cyan-200 font-bold tracking-[0.25em] uppercase">Presents • Series 1</div>
+              </div>
+
+              <!-- Game Title -->
+              <div class="space-y-3">
+                <div class="font-display text-4xl md:text-6xl font-black text-white">JORGEMON TCG</div>
+                <p class="text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
+                  Collect, evolve, battle, trade duplicates, conquer 90 floors of The Tower, and forge your legend across eight elemental realms.
+                </p>
+              </div>
+
+              <!-- Core Team -->
+              <div class="space-y-5">
+                <div class="credits-section-title">Development & Production</div>
+                <div class="space-y-4">
+                  ${crewRoles.map(([role, name]) => `
+                    <div>
+                      <div class="text-[11px] uppercase tracking-[0.22em] text-slate-400">${role}</div>
+                      <div class="font-display text-xl font-bold text-white">${name}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Special Featured Characters -->
+              <div class="space-y-4">
+                <div class="credits-section-title">Featuring</div>
+                <div class="text-base text-amber-200 font-bold">🛍️ Kimberly — Owner of Kimberly's Card Shop</div>
+                <div class="text-base text-cyan-200 font-bold">🎓 Guide Leo — Series 1 Tutorial Mentor</div>
+                <div class="text-base text-emerald-200 font-bold">🧑‍🚀 ${trainerName} — The Trainer & Hero</div>
+              </div>
+
+              <!-- Arena Trainers -->
+              <div class="space-y-4">
+                <div class="credits-section-title">Colosseum Arena Trainers</div>
+                <div class="space-y-2 text-sm text-slate-200">
+                  ${trainerCredits.map(line => `<div>${line}</div>`).join('')}
+                </div>
+              </div>
+
+              <!-- Elemental Types -->
+              <div class="space-y-4">
+                <div class="credits-section-title">The 8 Elemental Types</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm font-bold text-white">
+                  ${typeCredits.map(t => `<div class="p-2.5 rounded-xl bg-white/5 border border-white/10">${t}</div>`).join('')}
+                </div>
+              </div>
+
+              <!-- Shop Packs -->
+              <div class="space-y-4">
+                <div class="credits-section-title">Series 1 Booster Packs</div>
+                <div class="space-y-2.5 text-sm text-slate-200">
+                  ${packCredits.map(p => `<div>${p}</div>`).join('')}
+                </div>
+              </div>
+
+              <!-- Tower Gems -->
+              <div class="space-y-4">
+                <div class="credits-section-title">The 8 Tower Gems</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-amber-100">
+                  ${gemCredits.map(g => `<div>${g}</div>`).join('')}
+                </div>
+              </div>
+
+              <!-- Tower Badges -->
+              <div class="space-y-4">
+                <div class="credits-section-title">Tower Badges & Inscriptions</div>
+                <div class="space-y-3 text-sm text-slate-200 max-w-xl mx-auto">
+                  ${badgeCredits.map(b => `<div class="italic">${b}</div>`).join('')}
+                </div>
+              </div>
+
+              <!-- Complete 120 Jorgemon Roll Call -->
+              <div class="space-y-4">
+                <div class="credits-section-title">Complete Series 1 Jorgedex (120 Jorgemon)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-300">
+                  ${dexLines.map(d => `<div>${d}</div>`).join('')}
+                </div>
+              </div>
+
+              <!-- Achievements Roll -->
+              <div class="space-y-4">
+                <div class="credits-section-title">Achievements (${ACHIEVEMENTS.length})</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300">
+                  ${ACHIEVEMENTS.map(a => `<div>🏆 <strong class="text-white">${a.name}</strong> — ${a.desc}</div>`).join('')}
+                </div>
+              </div>
+
+              <!-- Player Stats -->
+              ${s ? `
+                <div class="space-y-3 glass rounded-3xl p-6 border border-amber-400/35 max-w-md mx-auto">
+                  <div class="credits-section-title">Your Journey So Far</div>
+                  <div class="text-sm text-slate-200 space-y-1">
+                    <div>Trainer: <strong class="text-amber-300">${trainerName}</strong></div>
+                    <div>Jorgedex Discovered: <strong class="text-cyan-300">${owned} / 120</strong></div>
+                    <div>Arena Wins: <strong class="text-emerald-300">${wins}</strong></div>
+                    <div>Highest Tower Floor: <strong class="text-purple-300">${floor} / 90</strong></div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- Special Thanks & Final Word -->
+              <div class="space-y-4 pt-6">
+                <div class="credits-section-title">Special Thanks</div>
+                <p class="text-sm md:text-base text-slate-200 max-w-lg mx-auto leading-relaxed">
+                  Thank you for playing <strong class="text-amber-300">Jorgemon TCG: Series 1</strong>!
+                  Every pack ripped, every evolution unlocked, and every floor climbed keeps the spirit of Jorgemoncompany alive.
+                </p>
+              </div>
+
+              <div class="space-y-3 pt-10 pb-12">
+                <div class="font-display text-4xl md:text-6xl font-black title-shimmer">Jorgemoncompany</div>
+                <div class="text-xs tracking-[0.35em] uppercase text-slate-400">© 2026 Jorgemoncompany • All Rights Reserved</div>
+                <div class="text-sm font-bold text-amber-200 pt-2">Thanks for Playing!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(startCreditsAnimation, 60);
     }
 
     function handlePlayerKO() {
