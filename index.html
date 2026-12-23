@@ -254,10 +254,14 @@
   <div id="app" class="min-h-screen flex flex-col relative z-10"></div>
   <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
   <div id="modal-root" class="z-50"></div>
+  <button id="music-toggle-btn" onclick="Music.toggle()"
+    class="fixed bottom-5 left-5 z-50 glass px-3.5 py-2 rounded-2xl border border-white/20 text-xs font-black text-amber-200 hover:border-amber-300 transition shadow-xl">
+    🔊 Music: ON
+  </button>
 
   <script>
     /* =========================================================================
-       1. SOUND & PARTICLE FX ENGINE
+       1. SOUND, MUSIC & PARTICLE FX ENGINE
     ========================================================================= */
     const Sound = {
       ctx: null,
@@ -291,44 +295,83 @@
       win() { [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.09), i * 75)); }
     };
 
-    const FX = {
-      canvas: null, ctx: null, particles: [], running: false,
-      init() {
-        this.canvas = document.getElementById('fx-canvas');
-        if (!this.canvas) return;
-        this.ctx = this.canvas.getContext('2d');
-        const resize = () => { this.canvas.width = window.innerWidth; this.canvas.height = window.innerHeight; };
-        resize();
-        window.addEventListener('resize', resize);
-      },
-      burst(x, y, color = '#fbbf24', count = 28) {
-        if (!this.ctx) this.init();
-        for (let i = 0; i < count; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 2 + Math.random() * 6;
-          this.particles.push({
-            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2,
-            life: 1, decay: 0.018 + Math.random() * 0.02,
-            size: 2.5 + Math.random() * 4, color
-          });
+    const Music = {
+      enabled: true,
+      currentTrack: null,
+      timer: null,
+      stepIdx: 0,
+      tracks: {
+        hub: {
+          bpm: 112,
+          type: 'triangle',
+          vol: 0.045,
+          melody: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33],
+          bass:   [130.81, 0, 196.00, 0, 146.83, 0, 220.00, 0, 130.81, 0, 196.00, 0, 164.81, 0, 196.00, 0]
+        },
+        battle: {
+          bpm: 156,
+          type: 'sawtooth',
+          vol: 0.032,
+          melody: [440.00, 440.00, 523.25, 440.00, 587.33, 523.25, 493.88, 392.00, 440.00, 440.00, 659.25, 587.33, 523.25, 493.88, 440.00, 329.63],
+          bass:   [110.00, 110.00, 110.00, 130.81, 146.83, 146.83, 123.47, 98.00, 110.00, 110.00, 164.81, 146.83, 130.81, 123.47, 110.00, 82.41]
+        },
+        tower: {
+          bpm: 124,
+          type: 'sine',
+          vol: 0.05,
+          melody: [329.63, 392.00, 493.88, 659.25, 587.33, 493.88, 392.00, 369.99, 329.63, 440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 493.88],
+          bass:   [82.41, 0, 123.47, 0, 98.00, 0, 146.83, 0, 82.41, 0, 130.81, 0, 110.00, 0, 123.47, 0]
+        },
+        credits: {
+          bpm: 92,
+          type: 'triangle',
+          vol: 0.055,
+          melody: [523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 783.99, 880.00, 783.99, 698.46, 659.25, 587.33, 659.25, 783.99, 523.25],
+          bass:   [130.81, 196.00, 261.63, 196.00, 146.83, 220.00, 293.66, 220.00, 174.61, 220.00, 261.63, 220.00, 196.00, 246.94, 293.66, 196.00]
         }
-        if (!this.running) { this.running = true; this.loop(); }
       },
-      loop() {
-        if (!this.ctx) return;
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.particles = this.particles.filter(p => p.life > 0);
-        this.particles.forEach(p => {
-          p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life -= p.decay;
-          this.ctx.globalAlpha = Math.max(0, p.life);
-          this.ctx.fillStyle = p.color;
-          this.ctx.beginPath();
-          this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          this.ctx.fill();
-        });
-        this.ctx.globalAlpha = 1;
-        if (this.particles.length) requestAnimationFrame(() => this.loop());
-        else this.running = false;
+      play(trackName) {
+        if (!this.tracks[trackName]) return;
+        if (this.currentTrack === trackName && this.timer) return;
+        this.stop();
+        this.currentTrack = trackName;
+        if (!this.enabled) return;
+        const tr = this.tracks[trackName];
+        const stepMs = Math.round((60 / tr.bpm / 2) * 1000);
+        this.stepIdx = 0;
+        const tick = () => {
+          if (!this.enabled || this.currentTrack !== trackName) return;
+          const i = this.stepIdx % tr.melody.length;
+          const mFreq = tr.melody[i];
+          const bFreq = tr.bass[i];
+          if (mFreq > 0) Sound.tone(mFreq, (stepMs / 1000) * 0.92, tr.type, tr.vol);
+          if (bFreq > 0) Sound.tone(bFreq, (stepMs / 1000) * 1.1, 'sine', tr.vol * 0.85);
+          this.stepIdx++;
+        };
+        tick();
+        this.timer = setInterval(tick, stepMs);
+      },
+      stop() {
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      },
+      toggle() {
+        this.enabled = !this.enabled;
+        const btn = document.getElementById('music-toggle-btn');
+        if (btn) btn.textContent = this.enabled ? '🔊 Music: ON' : '🔇 Music: OFF';
+        if (!this.enabled) {
+          this.stop();
+        } else {
+          Sound.ensure();
+          const t = this.currentTrack || 'hub';
+          this.currentTrack = null;
+          this.play(t);
+        }
+      },
+      syncWithState() {
+        if (state.screen === 'credits' || state.screen === 'tower_ending') return this.play('credits');
+        if (state.screen === 'battle' || state.screen === 'tut_battle') return this.play('battle');
+        if (state.screen === 'tower_cutscene' || (state.screen === 'hub' && state.tab === 'tower')) return this.play('tower');
+        return this.play('hub');
       }
     };
 
@@ -350,18 +393,77 @@
       document.body.classList.add('shake');
     }
 
+    const FX = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      raf: null,
+      init() {
+        this.canvas = document.getElementById('fx-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        const resize = () => {
+          if (!this.canvas) return;
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+        const loop = () => {
+          if (!this.ctx || !this.canvas) return;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.g;
+            p.life -= p.decay;
+            if (p.life <= 0) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+            this.ctx.globalAlpha = Math.max(0, p.life);
+            this.ctx.fillStyle = p.color;
+            this.ctx.beginPath();
+            this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+          this.ctx.globalAlpha = 1;
+          this.raf = requestAnimationFrame(loop);
+        };
+        loop();
+      },
+      burst(x, y, color = '#fbbf24', count = 24) {
+        if (!this.canvas) this.init();
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.5 + Math.random() * 5.5;
+          this.particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.5,
+            g: 0.14,
+            size: 2.5 + Math.random() * 3.5,
+            color,
+            life: 1,
+            decay: 0.018 + Math.random() * 0.02
+          });
+        }
+      }
+    };
+
     /* =========================================================================
-       2. TYPES & 10 RARITIES
+       2. ELEMENTAL TYPES & RARITIES
     ========================================================================= */
     const TYPES = {
-      Fire:     { icon: '🔥', color: '#f97316', light: '#fdba74', dark: '#431407', accent: '#fde047' },
-      Water:    { icon: '💧', color: '#3b82f6', light: '#93c5fd', dark: '#172554', accent: '#67e8f9' },
-      Electric: { icon: '⚡', color: '#eab308', light: '#fef08a', dark: '#422006', accent: '#fef9c3' },
-      Ground:   { icon: '🪨', color: '#a16207', light: '#d6a46c', dark: '#291c0a', accent: '#fde68a' },
-      Flying:   { icon: '🪽', color: '#38bdf8', light: '#bae6fd', dark: '#0c4a6e', accent: '#e0f2fe' },
-      Poison:   { icon: '☠️', color: '#a855f7', light: '#d8b4fe', dark: '#3b0764', accent: '#86efac' },
-      Dragon:   { icon: '🐉', color: '#6366f1', light: '#a5b4fc', dark: '#1e1b4b', accent: '#f472b6' },
-      Ice:      { icon: '❄️', color: '#22d3ee', light: '#a5f3fc', dark: '#083344', accent: '#f0f9ff' }
+      Fire:     { icon: '🔥', color: '#ef4444', dark: '#450a0a', light: '#fca5a5', accent: '#f97316' },
+      Water:    { icon: '💧', color: '#3b82f6', dark: '#172554', light: '#93c5fd', accent: '#06b6d4' },
+      Electric: { icon: '⚡', color: '#eab308', dark: '#422006', light: '#fef08a', accent: '#facc15' },
+      Ground:   { icon: '🪨', color: '#a16207', dark: '#2e1a05', light: '#fde68a', accent: '#d97706' },
+      Sky:      { icon: '🪽', color: '#38bdf8', dark: '#082f49', light: '#bae6fd', accent: '#7dd3fc' },
+      Venom:    { icon: '☠️', color: '#a855f7', dark: '#2e1065', light: '#e9d5ff', accent: '#c084fc' },
+      Dragon:   { icon: '🐉', color: '#6366f1', dark: '#1e1b4b', light: '#c7d2fe', accent: '#f472b6' },
+      Ice:      { icon: '❄️', color: '#06b6d4', dark: '#083344', light: '#a5f3fc', accent: '#e0f2fe' }
     };
     const TYPE_LIST = Object.keys(TYPES);
 
@@ -1158,6 +1260,7 @@
         if (curSave && curSave.tutorialDone && (state.screen === 'cutscene' || state.screen === 'tut_pack' || state.screen === 'tut_battle')) {
           state.screen = 'mode';
         }
+        if (typeof Music !== 'undefined') Music.syncWithState();
         if (state.loading) {
           app.innerHTML = `
             <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-screen text-center gap-6">
