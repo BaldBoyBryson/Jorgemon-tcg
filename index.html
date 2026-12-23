@@ -247,6 +247,66 @@
       font-weight: 800;
       font-size: 0.85rem;
     }
+
+    /* Rare Pull Spotlight Animation (Legendary & Up) */
+    .rare-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, rgba(15,23,42,0.88) 0%, rgba(2,3,8,0.96) 100%);
+      backdrop-filter: blur(8px);
+      animation: rareFadeIn 0.25s ease forwards;
+      cursor: pointer;
+    }
+    @keyframes rareFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .rare-rays {
+      position: absolute;
+      width: 160vmax;
+      height: 160vmax;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 18deg,
+        var(--ray-col, rgba(251,191,36,0.22)) 18deg 30deg,
+        transparent 30deg 48deg,
+        var(--ray-col, rgba(251,191,36,0.18)) 48deg 60deg,
+        transparent 60deg 78deg,
+        var(--ray-col, rgba(251,191,36,0.22)) 78deg 90deg,
+        transparent 90deg 108deg,
+        var(--ray-col, rgba(251,191,36,0.18)) 108deg 120deg,
+        transparent 120deg 138deg,
+        var(--ray-col, rgba(251,191,36,0.22)) 138deg 150deg,
+        transparent 150deg 180deg,
+        var(--ray-col, rgba(251,191,36,0.22)) 180deg 198deg,
+        transparent 198deg 228deg,
+        var(--ray-col, rgba(251,191,36,0.18)) 228deg 252deg,
+        transparent 252deg 288deg,
+        var(--ray-col, rgba(251,191,36,0.22)) 288deg 312deg,
+        transparent 312deg 360deg
+      );
+      animation: rareSpin 10s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes rareSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .rare-card-pop {
+      position: relative;
+      z-index: 2;
+      animation: rareCardPop 0.65s cubic-bezier(.18, 1.32, .3, 1) forwards;
+    }
+    @keyframes rareCardPop {
+      0% { opacity: 0; transform: scale(0.25) rotateY(180deg); filter: brightness(2.5); }
+      55% { opacity: 1; transform: scale(1.18) rotateY(-8deg); filter: brightness(1.35); }
+      100% { opacity: 1; transform: scale(1.12) rotateY(0deg); filter: brightness(1); }
+    }
   </style>
 </head>
 <body>
@@ -291,6 +351,28 @@
       click() { this.tone(540, 0.05, 'triangle', 0.06); },
       flip() { this.tone(680, 0.07, 'sine', 0.07); setTimeout(() => this.tone(940, 0.09, 'triangle', 0.06), 45); },
       rare() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.2, 'triangle', 0.09), i * 65)); },
+      legendaryPull() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          setTimeout(() => this.tone(f, 0.34, 'triangle', 0.11), i * 75);
+        });
+      },
+      mythicPull() {
+        [392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+          setTimeout(() => {
+            this.tone(f, 0.42, 'triangle', 0.11);
+            this.tone(f * 0.5, 0.45, 'sine', 0.07);
+          }, i * 70);
+        });
+      },
+      universalPull() {
+        const chord = [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093];
+        chord.forEach((f, i) => {
+          setTimeout(() => {
+            this.tone(f, 0.65, 'triangle', 0.12);
+            this.tone(f * 1.005, 0.65, 'sine', 0.08);
+          }, i * 65);
+        });
+      },
       hit() { this.tone(145, 0.14, 'sawtooth', 0.12); },
       win() { [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.09), i * 75)); }
     };
@@ -1007,135 +1089,278 @@
       const t = TYPES[card.type] || TYPES.Fire;
       const arch = card.archetype || 'dragon';
       const stage = card.stageIdx || 0;
-      const variant = (card.id || 1) % 4;
+      const id = card.id || 1;
+      const uid = `jm-${id}`;
       const isShiny = (card.rarity || '').includes('Shiny') || card.rarity === 'Universal';
-      const bodyFill = isShiny ? t.accent : t.color;
-      const trimFill = isShiny ? '#ffffff' : t.light;
-      const hornCol = variant % 2 === 0 ? t.accent : trimFill;
 
-      let stageBackAura = '';
-      if (stage === 1) {
-        stageBackAura = `<circle cx="100" cy="74" r="44" fill="none" stroke="${trimFill}" stroke-width="2" opacity="0.5"/>`;
-      } else if (stage === 2) {
-        stageBackAura = `
-          <polygon points="100,16 114,44 146,38 128,66 154,88 122,94 128,124 100,106 72,124 78,94 46,88 72,66 54,38 86,44"
-            fill="${t.accent}" fill-opacity="0.14" stroke="${trimFill}" stroke-width="1.5" opacity="0.65"/>
-        `;
-      } else if (stage >= 3) {
-        stageBackAura = `
-          <circle cx="100" cy="72" r="56" fill="none" stroke="${t.accent}" stroke-width="2.5" stroke-dasharray="9 5" opacity="0.7"/>
-          <polygon points="100,10 118,40 152,32 132,62 162,86 126,94 134,128 100,108 66,128 74,94 38,86 68,62 48,32 82,40"
-            fill="${bodyFill}" fill-opacity="0.22" stroke="#ffffff" stroke-width="1.8"/>
+      // Deterministic pseudo-random generator per card ID so all 120 Jorgemon look unique
+      let seed = (id * 2654435761) >>> 0;
+      const rnd = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const vBody = Math.floor(rnd() * 3);     // 0: sleek, 1: balanced, 2: bulky
+      const vHead = Math.floor(rnd() * 3);     // 0: round, 1: angular, 2: crested
+      const vHorn = Math.floor(rnd() * 4);     // 0: twin horns, 1: crown, 2: fins, 3: antlers
+      const vMark = Math.floor(rnd() * 3);     // 0: stripes, 1: diamond core, 2: runes
+      const hueShift = Math.round((rnd() - 0.5) * 18);
+
+      const primary = isShiny ? t.accent : t.color;
+      const secondary = isShiny ? '#ffffff' : t.light;
+      const accent = vBody === 2 ? '#fde047' : t.accent;
+      const ink = '#090d16';
+
+      // Elemental backdrop motif tailored to each Jorgemon's type
+      let elemBackdrop = '';
+      if (card.type === 'Fire') {
+        elemBackdrop = `<path d="M0 140 Q30 92 52 118 Q84 74 108 112 Q142 68 168 112 Q188 86 200 108 L200 140 Z" fill="${accent}" opacity="0.16"/>`;
+      } else if (card.type === 'Water' || card.type === 'Ice') {
+        elemBackdrop = `<path d="M0 108 Q50 88 100 108 T200 108 L200 140 L0 140 Z" fill="${secondary}" opacity="0.14"/>
+                        <polygon points="18,12 34,0 50,12 34,42" fill="#fff" opacity="0.08"/>
+                        <polygon points="154,10 172,0 188,16 168,48" fill="#fff" opacity="0.08"/>`;
+      } else if (card.type === 'Electric') {
+        elemBackdrop = `<polygon points="34,0 18,46 38,46 22,94 62,38 40,38" fill="${accent}" opacity="0.16"/>
+                        <polygon points="168,6 150,48 168,48 154,90 190,40 170,40" fill="#fff" opacity="0.1"/>`;
+      } else if (card.type === 'Sky') {
+        elemBackdrop = `<ellipse cx="42" cy="36" rx="34" ry="12" fill="#fff" opacity="0.1"/>
+                        <ellipse cx="162" cy="30" rx="38" ry="13" fill="#fff" opacity="0.1"/>`;
+      } else if (card.type === 'Ground') {
+        elemBackdrop = `<polygon points="0,140 28,72 68,140" fill="${t.dark}" opacity="0.5"/>
+                        <polygon points="132,140 172,62 200,140" fill="${t.dark}" opacity="0.5"/>`;
+      } else {
+        elemBackdrop = `<line x1="0" y1="120" x2="200" y2="20" stroke="${accent}" stroke-width="18" opacity="0.08"/>
+                        <line x1="20" y1="140" x2="200" y2="50" stroke="#fff" stroke-width="6" opacity="0.07"/>`;
+      }
+
+      // Stage-based background aura & elemental atmosphere
+      let envParticles = '';
+      const pCount = 7 + stage * 4;
+      for (let i = 0; i < pCount; i++) {
+        const px = Math.round(12 + rnd() * 176);
+        const py = Math.round(10 + rnd() * 116);
+        const pr = (1.2 + rnd() * (1.8 + stage * 0.5)).toFixed(1);
+        const pCol = i % 2 === 0 ? accent : '#ffffff';
+        envParticles += `<circle cx="${px}" cy="${py}" r="${pr}" fill="${pCol}" opacity="${(0.22 + rnd() * 0.42).toFixed(2)}"/>`;
+      }
+      let aura = '';
+      if (stage >= 2) {
+        aura = `
+          <circle cx="100" cy="74" r="${46 + stage * 6}" fill="none" stroke="${accent}" stroke-width="${stage >= 3 ? 2.5 : 1.5}" stroke-dasharray="${stage >= 3 ? '8 5' : '6 6'}" opacity="0.45"/>
+          ${stage >= 3 ? `<circle cx="100" cy="74" r="64" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.28"/>` : ''}
         `;
       }
 
-      let creatureArt = '';
-      if (arch === 'avian') {
-        const wingSpan = stage === 0 ? 18 : stage === 1 ? 32 : stage === 2 ? 46 : 58;
-        const crestCount = Math.min(4, 1 + stage + (variant % 2));
-        let crestSvg = '';
-        for (let c = 0; c < crestCount; c++) {
-          const ang = -28 + c * (56 / Math.max(1, crestCount - 1));
-          const len = 18 + stage * 5 + (c === Math.floor(crestCount / 2) ? 6 : 0);
-          crestSvg += `<line x1="100" y1="45" x2="${100 + Math.sin(ang * Math.PI / 180) * len}" y2="${45 - Math.cos(ang * Math.PI / 180) * len}" stroke="${hornCol}" stroke-width="${3.2 - stage * 0.3}" stroke-linecap="round"/>`;
+      // Reusable crest / horn headpiece varied per Jorgemon
+      const renderHeadgear = (cx, cy, s) => {
+        if (vHorn === 0) {
+          return `
+            <path d="M${cx - 12} ${cy - 4} Q${cx - 24 - s * 5} ${cy - 22 - s * 5} ${cx - 14 - s * 6} ${cy - 30 - s * 6} Q${cx - 8} ${cy - 18} ${cx - 6} ${cy - 6} Z" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.6"/>
+            <path d="M${cx + 12} ${cy - 4} Q${cx + 24 + s * 5} ${cy - 22 - s * 5} ${cx + 14 + s * 6} ${cy - 30 - s * 6} Q${cx + 8} ${cy - 18} ${cx + 6} ${cy - 6} Z" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.6"/>
+          `;
+        } else if (vHorn === 1) {
+          return `
+            <path d="M${cx - 15} ${cy - 6} L${cx - 18 - s * 2} ${cy - 24 - s * 4} L${cx - 6} ${cy - 14} L${cx} ${cy - 30 - s * 6} L${cx + 6} ${cy - 14} L${cx + 18 + s * 2} ${cy - 24 - s * 4} L${cx + 15} ${cy - 6} Z"
+              fill="${s >= 2 ? '#fde047' : accent}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
+          `;
+        } else if (vHorn === 2) {
+          return `
+            <path d="M${cx - 10} ${cy - 8} Q${cx - 32 - s * 5} ${cy - 14 - s * 2} ${cx - 26 - s * 5} ${cy + 4} Q${cx - 14} ${cy - 2} ${cx - 8} ${cy} Z" fill="${secondary}" stroke="${ink}" stroke-width="1.5"/>
+            <path d="M${cx + 10} ${cy - 8} Q${cx + 32 + s * 5} ${cy - 14 - s * 2} ${cx + 26 + s * 5} ${cy + 4} Q${cx + 14} ${cy - 2} ${cx + 8} ${cy} Z" fill="${secondary}" stroke="${ink}" stroke-width="1.5"/>
+          `;
         }
-        creatureArt = `
-          <path d="M96 98 Q${74 - stage * 5} 124 ${58 - stage * 6} 118 Q84 108 94 94 Z" fill="${hornCol}" stroke="#090d16" stroke-width="1.8"/>
-          <path d="M74 82 Q${74 - wingSpan} ${44 - stage * 6} ${68 - wingSpan} ${78 + stage * 3} Q52 92 74 92 Z" fill="${bodyFill}" stroke="#fff" stroke-width="2"/>
-          <path d="M126 82 Q${126 + wingSpan} ${44 - stage * 6} ${132 + wingSpan} ${78 + stage * 3} Q148 92 126 92 Z" fill="${bodyFill}" stroke="#fff" stroke-width="2"/>
-          ${stage >= 2 ? `<path d="M76 92 Q${70 - wingSpan * 0.7} 104 ${56 - wingSpan * 0.5} 102" fill="none" stroke="${t.accent}" stroke-width="3" stroke-linecap="round"/><path d="M124 92 Q${130 + wingSpan * 0.7} 104 ${144 + wingSpan * 0.5} 102" fill="none" stroke="${t.accent}" stroke-width="3" stroke-linecap="round"/>` : ''}
-          <ellipse cx="100" cy="88" rx="${22 + stage * 3}" ry="${19 + stage * 2}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
-          <ellipse cx="100" cy="92" rx="${13 + stage * 2}" ry="${11 + stage}" fill="${trimFill}" opacity="0.65"/>
-          ${crestSvg}
-          <circle cx="100" cy="${62 - stage * 2}" r="${14 + stage * 1.5}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
-          ${stage >= 3 ? `<path d="M84 52 L100 42 L116 52 L112 40 L100 46 L88 40 Z" fill="#fde047" stroke="#090d16" stroke-width="1.4"/>` : ''}
-          <polygon points="100,${64 - stage * 2} ${110 + stage},${73 - stage * 2} 100,${80 - stage * 2} ${90 - stage},${73 - stage * 2}" fill="#f59e0b" stroke="#090d16" stroke-width="1.5"/>
-          <path d="M88 107 L84 122 M94 122 L80 124 M112 107 L116 122 M110 122 L124 124" stroke="${t.accent}" stroke-width="3" stroke-linecap="round"/>
+        return `
+          <path d="M${cx - 8} ${cy - 8} L${cx - 20 - s * 3} ${cy - 26 - s * 4} M${cx - 15} ${cy - 18} L${cx - 26} ${cy - 18} M${cx + 8} ${cy - 8} L${cx + 20 + s * 3} ${cy - 26 - s * 4} M${cx + 15} ${cy - 18} L${cx + 26} ${cy - 18}"
+            stroke="url(#${uid}-acc)" stroke-width="${3.4 - s * 0.25}" stroke-linecap="round" fill="none"/>
+        `;
+      };
+
+      let creature = '';
+      let eyeLX = 92, eyeRX = 108, eyeY = 55;
+
+      if (arch === 'avian') {
+        const span = 22 + stage * 11 + vBody * 5;
+        const headY = 57 - stage * 2;
+        eyeY = headY - 1;
+        eyeLX = 93; eyeRX = 107;
+        creature = `
+          <!-- Tail Plumes -->
+          <path d="M92 98 Q${68 - stage * 6} 126 ${52 - stage * 6} 118 Q76 110 92 96 Z" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.8"/>
+          <path d="M108 98 Q${132 + stage * 6} 126 ${148 + stage * 6} 118 Q124 110 108 96 Z" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.8"/>
+          <!-- Layered Wings -->
+          <path d="M78 82 Q${72 - span} ${38 - stage * 6} ${60 - span} ${76 + stage * 3} Q${68 - span * 0.45} 96 80 94 Z" fill="url(#${uid}-body)" stroke="#fff" stroke-width="1.8"/>
+          <path d="M78 84 Q${76 - span * 0.72} ${58 - stage * 4} ${68 - span * 0.7} ${82 + stage * 2}" fill="none" stroke="${secondary}" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M122 82 Q${128 + span} ${38 - stage * 6} ${140 + span} ${76 + stage * 3} Q${132 + span * 0.45} 96 120 94 Z" fill="url(#${uid}-body)" stroke="#fff" stroke-width="1.8"/>
+          <path d="M122 84 Q${124 + span * 0.72} ${58 - stage * 4} ${132 + span * 0.7} ${82 + stage * 2}" fill="none" stroke="${secondary}" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Torso & Chest Plumage -->
+          <ellipse cx="100" cy="88" rx="${20 + vBody * 3 + stage * 2}" ry="${19 + stage * 2}" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2"/>
+          <path d="M84 82 Q100 108 116 82 Q100 90 84 82 Z" fill="${secondary}" opacity="0.85"/>
+          ${renderHeadgear(100, headY, stage)}
+          <!-- Head & Beak -->
+          <circle cx="100" cy="${headY}" r="${14 + stage}" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2"/>
+          <ellipse cx="95" cy="${headY - 7}" rx="5" ry="2.4" fill="#fff" opacity="0.45"/>
+          <polygon points="100,${headY + 2} ${111 + stage},${headY + 9} 100,${headY + 17} ${89 - stage},${headY + 9}" fill="#f59e0b" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
+          <!-- Talons -->
+          <path d="M88 106 L84 122 M84 122 L78 124 M84 122 L88 125 M112 106 L116 122 M116 122 L122 124 M116 122 L112 125" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
         `;
       } else if (arch === 'serpent') {
-        const coils = stage === 0 ? 'M46 112 Q76 116 98 88 Q122 62 152 72' :
-                      stage === 1 ? 'M36 116 C56 124 72 68 98 86 C120 102 128 66 154 72' :
-                      stage === 2 ? 'M28 118 C48 132 64 62 88 94 C110 122 122 54 156 68' :
-                                    'M24 120 C42 134 56 56 78 96 C98 130 112 48 134 92 C146 114 148 54 160 66';
-        const finSpikes = 2 + stage * 2;
-        let fins = '';
-        for (let f = 0; f < finSpikes; f++) {
-          const fx = 52 + f * (82 / Math.max(1, finSpikes - 1));
-          const fy = 86 - ((f % 2) * 14) - stage * 2;
-          fins += `<polygon points="${fx - 5},${fy} ${fx},${fy - 14 - stage * 3} ${fx + 5},${fy}" fill="${hornCol}" stroke="#090d16" stroke-width="1.3"/>`;
-        }
-        creatureArt = `
-          <path d="${coils}" fill="none" stroke="${bodyFill}" stroke-width="${16 + stage * 3}" stroke-linecap="round"/>
-          <path d="${coils}" fill="none" stroke="${trimFill}" stroke-width="${5 + stage}" stroke-linecap="round" stroke-dasharray="9 7"/>
-          ${fins}
-          <polygon points="24,122 40,108 44,124" fill="${t.accent}" stroke="#fff" stroke-width="1.5"/>
-          <path d="M148 56 L136 28 L156 50 L166 26 L164 58" fill="${hornCol}" stroke="#fff" stroke-width="1.6"/>
-          <ellipse cx="156" cy="68" rx="${16 + stage * 1.5}" ry="${13 + stage}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
-          ${stage >= 2 ? `<path d="M144 64 L168 64" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>` : ''}
-          <path d="M172 72 L185 68 M172 72 L184 77" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+        const coils = stage === 0
+          ? 'M46 112 Q78 118 98 88 Q122 62 150 70'
+          : stage === 1
+          ? 'M34 116 C58 124 72 68 98 86 C120 102 126 62 154 70'
+          : 'M24 118 C46 134 62 56 88 94 C112 124 124 50 156 68';
+        eyeLX = 149; eyeRX = 160; eyeY = 63;
+        creature = `
+          <!-- Coiled Armored Body -->
+          <path d="${coils}" fill="none" stroke="${ink}" stroke-width="${22 + stage * 3}" stroke-linecap="round"/>
+          <path d="${coils}" fill="none" stroke="url(#${uid}-body)" stroke-width="${17 + stage * 3}" stroke-linecap="round"/>
+          <path d="${coils}" fill="none" stroke="${secondary}" stroke-width="${5 + stage}" stroke-linecap="round" stroke-dasharray="10 8" opacity="0.85"/>
+          <!-- Tail Blade -->
+          <polygon points="${stage === 0 ? '36,104 48,118 22,120' : '16,120 34,104 38,124'}" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.6"/>
+          <!-- Dorsal Spines -->
+          <polygon points="78,76 86,52 94,76" fill="${accent}" stroke="${ink}" stroke-width="1.4"/>
+          <polygon points="104,70 112,44 120,70" fill="${accent}" stroke="${ink}" stroke-width="1.4"/>
+          ${stage >= 2 ? `<polygon points="128,62 138,34 146,62" fill="${secondary}" stroke="${ink}" stroke-width="1.4"/>` : ''}
+          <!-- Hood & Head -->
+          ${renderHeadgear(154, 60, stage)}
+          <ellipse cx="154" cy="66" rx="${17 + stage * 1.5}" ry="${13 + stage}" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2"/>
+          <path d="M170 70 L185 65 M170 70 L183 76" stroke="#fb7185" stroke-width="2.6" stroke-linecap="round"/>
         `;
       } else if (arch === 'golem') {
-        const w = 64 + stage * 6 + (variant === 1 ? 6 : 0);
-        const h = 56 + stage * 6;
-        const x0 = 100 - w / 2;
-        const y0 = 112 - h;
-        creatureArt = `
-          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${10 + stage * 2}" fill="${bodyFill}" stroke="#fff" stroke-width="2.4"/>
-          <path d="M${x0 + 8} ${y0 + h * 0.35} L${x0 + w - 8} ${y0 + h * 0.35} M${x0 + 10} ${y0 + h * 0.72} L${x0 + w - 10} ${y0 + h * 0.72}" stroke="${t.dark}" stroke-width="2.5" opacity="0.65"/>
-          <polygon points="100,${y0 + 12} ${112 + stage * 2},${y0 + h * 0.52} 100,${y0 + h - 10} ${88 - stage * 2},${y0 + h * 0.52}" fill="${t.accent}" stroke="#fff" stroke-width="2"/>
-          <path d="M${x0} ${y0 + 14} L${x0 - 22 - stage * 3} ${y0 + 8 - stage * 3} L${x0 - 26 - stage * 3} ${y0 + 42 + stage * 2} L${x0} ${y0 + 46}" fill="${trimFill}" stroke="#fff" stroke-width="2"/>
-          <path d="M${x0 + w} ${y0 + 14} L${x0 + w + 22 + stage * 3} ${y0 + 8 - stage * 3} L${x0 + w + 26 + stage * 3} ${y0 + 42 + stage * 2} L${x0 + w} ${y0 + 46}" fill="${trimFill}" stroke="#fff" stroke-width="2"/>
-          ${stage >= 1 ? `<polygon points="${x0 + 12},${y0} ${x0 + 6},${y0 - 18 - stage * 4} ${x0 + 22},${y0}" fill="${hornCol}" stroke="#fff" stroke-width="1.6"/><polygon points="${x0 + w - 12},${y0} ${x0 + w - 6},${y0 - 18 - stage * 4} ${x0 + w - 22},${y0}" fill="${hornCol}" stroke="#fff" stroke-width="1.6"/>` : ''}
-          ${stage >= 3 ? `<polygon points="100,${y0 - 22} 112,${y0} 88,${y0}" fill="#fde047" stroke="#090d16" stroke-width="1.5"/>` : ''}
-          <rect x="${x0 + 8}" y="112" width="20" height="15" rx="4" fill="${t.dark}" stroke="#fff" stroke-width="1.8"/>
-          <rect x="${x0 + w - 28}" y="112" width="20" height="15" rx="4" fill="${t.dark}" stroke="#fff" stroke-width="1.8"/>
+        const w = 58 + vBody * 8 + stage * 6;
+        const h = 50 + stage * 6;
+        const x0 = 100 - w / 2, y0 = 112 - h;
+        eyeLX = 91; eyeRX = 109; eyeY = y0 + 20;
+        creature = `
+          <!-- Massive Floating/Attached Pauldrons -->
+          <path d="M${x0} ${y0 + 10} L${x0 - 22 - stage * 3} ${y0 + 2} L${x0 - 28 - stage * 3} ${y0 + 42} L${x0} ${y0 + 46} Z" fill="url(#${uid}-acc)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M${x0 + w} ${y0 + 10} L${x0 + w + 22 + stage * 3} ${y0 + 2} L${x0 + w + 28 + stage * 3} ${y0 + 42} L${x0 + w} ${y0 + 46} Z" fill="url(#${uid}-acc)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Chiseled Monolith Torso -->
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${vHead === 1 ? 4 : 12}" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2.2"/>
+          <path d="M${x0 + 8} ${y0 + h * 0.45} L${x0 + w - 8} ${y0 + h * 0.45}" stroke="${ink}" stroke-width="2.5" opacity="0.6"/>
+          <!-- Glowing Core Crystal -->
+          <polygon points="100,${y0 + 26} ${111 + stage},${y0 + 38} 100,${y0 + 50} ${89 - stage},${y0 + 38}" fill="${accent}" stroke="#fff" stroke-width="1.8"/>
+          <polygon points="100,${y0 + 30} 105,${y0 + 38} 100,${y0 + 46}" fill="#fff" opacity="0.55"/>
+          ${renderHeadgear(100, y0 + 4, stage)}
+          <!-- Heavy Pillar Legs -->
+          <rect x="${x0 + 8}" y="110" width="20" height="16" rx="4" fill="${t.dark}" stroke="#fff" stroke-width="1.8"/>
+          <rect x="${x0 + w - 28}" y="110" width="20" height="16" rx="4" fill="${t.dark}" stroke="#fff" stroke-width="1.8"/>
+        `;
+      } else if (arch === 'quad') {
+        eyeLX = 122; eyeRX = 136; eyeY = 58;
+        creature = `
+          <!-- Sweeping Tail -->
+          <path d="M62 88 Q${32 - stage * 6} ${68 - stage * 6} ${26 - stage * 6} ${46 - stage * 4} Q52 68 68 82 Z" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.7"/>
+          <!-- Four Athletic Legs -->
+          <rect x="64" y="96" width="14" height="28" rx="6" fill="${t.dark}" stroke="#fff" stroke-width="1.7"/>
+          <rect x="86" y="100" width="14" height="24" rx="6" fill="url(#${uid}-body)" stroke="#fff" stroke-width="1.7"/>
+          <rect x="110" y="98" width="14" height="26" rx="6" fill="${t.dark}" stroke="#fff" stroke-width="1.7"/>
+          <rect x="128" y="96" width="14" height="28" rx="6" fill="url(#${uid}-body)" stroke="#fff" stroke-width="1.7"/>
+          <!-- Sleek Quadruped Torso -->
+          <ellipse cx="96" cy="88" rx="${34 + vBody * 3}" ry="${20 + stage * 1.5}" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2"/>
+          <path d="M72 82 Q96 104 122 82" fill="none" stroke="${secondary}" stroke-width="3.5" opacity="0.7"/>
+          <!-- Mane / Neck Armor -->
+          <polygon points="108,68 128,46 146,66 132,88 106,84" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
+          ${renderHeadgear(129, 52, stage)}
+          <!-- Head -->
+          <ellipse cx="130" cy="60" rx="${17 + stage}" ry="14" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2"/>
+          <ellipse cx="124" cy="52" rx="6" ry="2.5" fill="#fff" opacity="0.4"/>
+        `;
+      } else if (arch === 'biped') {
+        eyeLX = 93; eyeRX = 107; eyeY = 50;
+        creature = `
+          <!-- Cape / Energy Scarf -->
+          <path d="M84 72 Q${50 - stage * 8} 96 ${44 - stage * 8} 122 L86 108 Z" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.6" opacity="0.9"/>
+          <!-- Athletic Legs -->
+          <path d="M86 102 L78 124 L92 124 L96 104 Z" fill="${t.dark}" stroke="#fff" stroke-width="1.7"/>
+          <path d="M114 102 L122 124 L108 124 L104 104 Z" fill="${t.dark}" stroke="#fff" stroke-width="1.7"/>
+          <!-- Armored Torso -->
+          <path d="M76 72 L124 72 L116 106 L84 106 Z" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M84 76 L100 94 L116 76" fill="none" stroke="${secondary}" stroke-width="3" stroke-linecap="round"/>
+          <!-- Raised Arms / Gauntlets -->
+          <path d="M76 76 L56 88 L64 98 L82 88 Z" fill="${secondary}" stroke="${ink}" stroke-width="1.7"/>
+          <path d="M124 76 L144 88 L136 98 L118 88 Z" fill="${secondary}" stroke="${ink}" stroke-width="1.7"/>
+          ${renderHeadgear(100, 44, stage)}
+          <!-- Head -->
+          <circle cx="100" cy="52" r="${15 + stage * 0.8}" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2"/>
+          <ellipse cx="95" cy="44" rx="5" ry="2.2" fill="#fff" opacity="0.45"/>
         `;
       } else {
-        const tailTip = stage === 0 ? 'M66 96 Q44 90 38 74' :
-                        stage === 1 ? 'M66 94 Q34 86 28 56 Q48 68 66 84' :
-                        stage === 2 ? 'M66 92 Q26 84 22 44 Q42 54 48 40 Q56 64 68 82' :
-                                      'M66 90 Q20 82 18 32 Q38 48 44 24 Q54 50 64 32 Q68 62 70 80';
-        const hornLen = 18 + stage * 7 + (variant * 2);
-        creatureArt = `
-          <path d="${tailTip}" fill="${hornCol}" stroke="#fff" stroke-width="1.8"/>
-          ${stage >= 1 ? `<path d="M74 74 Q${42 - stage * 8} ${36 - stage * 6} ${24 - stage * 6} ${60 + stage * 4} Q48 76 74 82 Z" fill="${bodyFill}" stroke="#fff" stroke-width="1.8" opacity="0.92"/><path d="M126 74 Q${158 + stage * 8} ${36 - stage * 6} ${176 + stage * 6} ${60 + stage * 4} Q152 76 126 82 Z" fill="${bodyFill}" stroke="#fff" stroke-width="1.8" opacity="0.92"/>` : ''}
-          <ellipse cx="100" cy="88" rx="${28 + stage * 2.5}" ry="${22 + stage * 2}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
-          <ellipse cx="100" cy="92" rx="${17 + stage * 1.5}" ry="${13 + stage}" fill="${trimFill}" opacity="0.6"/>
-          ${stage >= 2 ? `<path d="M92 64 L100 50 L108 64 L100 78 Z" fill="${t.accent}" stroke="#090d16" stroke-width="1.5"/>` : ''}
-          <path d="M80 48 L${66 - stage * 4} ${44 - hornLen} L88 42 Z" fill="${hornCol}" stroke="#fff" stroke-width="1.8"/>
-          <path d="M120 48 L${134 + stage * 4} ${44 - hornLen} L112 42 Z" fill="${hornCol}" stroke="#fff" stroke-width="1.8"/>
-          ${stage >= 3 ? `<polygon points="100,20 110,40 90,40" fill="#fde047" stroke="#090d16" stroke-width="1.5"/>` : ''}
-          <circle cx="100" cy="58" r="${16 + stage * 1.2}" fill="${bodyFill}" stroke="#fff" stroke-width="2.2"/>
-          <path d="M74 106 L68 124 M78 124 L62 125 M126 106 L132 124 M122 124 L138 125" stroke="${trimFill}" stroke-width="3.2" stroke-linecap="round"/>
+        // Dragon archetype (richly shaded wings, armored belly, sweeping tail)
+        const wSpan = 34 + stage * 10 + vBody * 4;
+        eyeLX = 93; eyeRX = 107; eyeY = 54;
+        creature = `
+          <!-- Sweeping Dragon Tail -->
+          <path d="M72 96 Q${34 - stage * 6} ${84 - stage * 5} ${22 - stage * 6} ${46 - stage * 5} Q44 68 72 86 Z" fill="url(#${uid}-acc)" stroke="${ink}" stroke-width="1.7"/>
+          <!-- Bat-like Layered Wings -->
+          <path d="M78 78 Q${74 - wSpan} ${30 - stage * 6} ${60 - wSpan} ${74 + stage * 3} Q${70 - wSpan * 0.5} 88 80 88 Z" fill="url(#${uid}-body)" stroke="#fff" stroke-width="1.8"/>
+          <path d="M122 78 Q${126 + wSpan} ${30 - stage * 6} ${140 + wSpan} ${74 + stage * 3} Q${130 + wSpan * 0.5} 88 120 88 Z" fill="url(#${uid}-body)" stroke="#fff" stroke-width="1.8"/>
+          <!-- Muscular Torso & Belly Plates -->
+          <ellipse cx="100" cy="88" rx="${24 + vBody * 3 + stage * 2}" ry="${22 + stage * 1.5}" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2"/>
+          <ellipse cx="100" cy="92" rx="14" ry="13" fill="${secondary}" opacity="0.72"/>
+          <line x1="90" y1="88" x2="110" y2="88" stroke="${ink}" stroke-width="1.5" opacity="0.4"/>
+          <line x1="89" y1="95" x2="111" y2="95" stroke="${ink}" stroke-width="1.5" opacity="0.4"/>
+          ${renderHeadgear(100, 48, stage)}
+          <!-- Head & Jaw -->
+          <ellipse cx="100" cy="56" rx="${16 + stage}" ry="14" fill="url(#${uid}-body)" stroke="#fff" stroke-width="2"/>
+          <ellipse cx="94" cy="48" rx="6" ry="2.4" fill="#fff" opacity="0.42"/>
+          <!-- Clawed Feet -->
+          <path d="M78 106 L72 124 M72 124 L65 125 M122 106 L128 124 M128 124 L135 125" stroke="${secondary}" stroke-width="3.4" stroke-linecap="round"/>
         `;
       }
 
-      const eyeX = arch === 'serpent' ? 161 : 100;
-      const eyeY = arch === 'serpent' ? 65 : (arch === 'avian' ? 60 - stage * 2 : 56);
-      const leftEyeX = arch === 'serpent' ? 156 : 93;
-      const rightEyeX = arch === 'serpent' ? 166 : 107;
-      const fierceEye = stage >= 2 ? `<line x1="${leftEyeX - 5}" y1="${eyeY - 5}" x2="${leftEyeX + 3}" y2="${eyeY - 1}" stroke="#090d16" stroke-width="2.2"/><line x1="${rightEyeX + 5}" y1="${eyeY - 5}" x2="${rightEyeX - 3}" y2="${eyeY - 1}" stroke="#090d16" stroke-width="2.2"/>` : '';
+      // Unique chest/body marking
+      const markSvg = vMark === 0
+        ? `<line x1="93" y1="78" x2="107" y2="78" stroke="#fff" stroke-width="2" opacity="0.45"/>`
+        : vMark === 1
+        ? `<polygon points="100,72 105,80 100,88 95,80" fill="${accent}" stroke="#fff" stroke-width="1" opacity="0.85"/>`
+        : `<circle cx="100" cy="80" r="4.5" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.8"/>`;
+
+      const fierceBrow = stage >= 2
+        ? `<line x1="${eyeLX - 5}" y1="${eyeY - 5}" x2="${eyeLX + 3}" y2="${eyeY - 1.5}" stroke="${ink}" stroke-width="2.3" stroke-linecap="round"/>
+           <line x1="${eyeRX + 5}" y1="${eyeY - 5}" x2="${eyeRX - 3}" y2="${eyeY - 1.5}" stroke="${ink}" stroke-width="2.3" stroke-linecap="round"/>`
+        : '';
 
       return `
         <svg viewBox="0 0 200 140" class="w-full h-full">
           <defs>
-            <radialGradient id="cbg-${card.id}" cx="50%" cy="45%" r="62%">
-              <stop offset="0%" stop-color="${t.accent}" stop-opacity="${0.3 + stage * 0.08}"/>
-              <stop offset="55%" stop-color="${t.color}" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="${t.dark}" stop-opacity="0.98"/>
+            <radialGradient id="${uid}-bg" cx="50%" cy="42%" r="65%">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="${0.34 + stage * 0.08}"/>
+              <stop offset="55%" stop-color="${primary}" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="${t.dark}" stop-opacity="0.99"/>
             </radialGradient>
+            <linearGradient id="${uid}-body" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${secondary}"/>
+              <stop offset="45%" stop-color="${primary}"/>
+              <stop offset="100%" stop-color="${t.dark}"/>
+            </linearGradient>
+            <linearGradient id="${uid}-acc" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fff" stop-opacity="0.9"/>
+              <stop offset="35%" stop-color="${accent}"/>
+              <stop offset="100%" stop-color="${primary}"/>
+            </linearGradient>
+            <filter id="${uid}-shadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.55"/>
+            </filter>
           </defs>
-          <rect width="200" height="140" fill="url(#cbg-${card.id})"/>
-          ${stageBackAura}
-          <circle cx="100" cy="74" r="36" fill="${t.color}" fill-opacity="0.18"/>
-          <ellipse cx="100" cy="125" rx="54" ry="9" fill="#000" opacity="0.45"/>
-          ${creatureArt}
-          <circle cx="${leftEyeX}" cy="${eyeY}" r="4.2" fill="#fff"/>
-          <circle cx="${rightEyeX}" cy="${eyeY}" r="4.2" fill="#fff"/>
-          <circle cx="${leftEyeX + 0.6}" cy="${eyeY}" r="${stage >= 2 ? 2.6 : 2.1}" fill="${stage >= 3 ? '#ef4444' : '#090d16'}"/>
-          <circle cx="${rightEyeX - 0.6}" cy="${eyeY}" r="${stage >= 2 ? 2.6 : 2.1}" fill="${stage >= 3 ? '#ef4444' : '#090d16'}"/>
-          ${fierceEye}
-          <circle cx="${eyeX - 8}" cy="${eyeY - 2}" r="1.4" fill="#fff"/>
+          <rect width="200" height="140" fill="url(#${uid}-bg)"/>
+          <g style="filter:hue-rotate(${hueShift}deg)">
+            ${elemBackdrop}
+            ${envParticles}
+            ${aura}
+            <ellipse cx="100" cy="126" rx="58" ry="9.5" fill="#000" opacity="0.58"/>
+            <g filter="url(#${uid}-shadow)">
+              ${creature}
+            </g>
+            ${arch !== 'serpent' && arch !== 'quad' ? markSvg : ''}
+            <circle cx="${eyeLX}" cy="${eyeY}" r="4.5" fill="#fff"/>
+            <circle cx="${eyeRX}" cy="${eyeY}" r="4.5" fill="#fff"/>
+            <circle cx="${eyeLX + 0.7}" cy="${eyeY}" r="${stage >= 2 ? 2.7 : 2.1}" fill="${stage >= 3 ? '#ef4444' : ink}"/>
+            <circle cx="${eyeRX - 0.7}" cy="${eyeY}" r="${stage >= 2 ? 2.7 : 2.1}" fill="${stage >= 3 ? '#ef4444' : ink}"/>
+            <circle cx="${eyeLX - 1}" cy="${eyeY - 1.3}" r="1.25" fill="#fff"/>
+            <circle cx="${eyeRX - 1}" cy="${eyeY - 1.3}" r="1.25" fill="#fff"/>
+            ${fierceBrow}
+            <rect width="200" height="140" fill="none" stroke="url(#${uid}-acc)" stroke-width="2" opacity="0.28"/>
+          </g>
         </svg>
       `;
     }
@@ -1557,10 +1782,52 @@
         checkAchievements();
       }
       const r = RARITY_MAP[card.rarity] || RARITIES[0];
-      if (r.rank >= 3) Sound.rare();
-      else Sound.flip();
-      FX.burst(window.innerWidth / 2, window.innerHeight / 2, r.color, r.rank >= 5 ? 48 : 22);
+      if (r.rank >= 9) {
+        Sound.universalPull();
+        showRarePullOverlay(card, r);
+      } else if (r.rank >= 7) {
+        Sound.mythicPull();
+        showRarePullOverlay(card, r);
+      } else if (r.rank >= 3) {
+        Sound.legendaryPull();
+        showRarePullOverlay(card, r);
+      } else {
+        Sound.flip();
+      }
+      FX.burst(window.innerWidth / 2, window.innerHeight / 2, r.color, r.rank >= 9 ? 90 : r.rank >= 7 ? 70 : r.rank >= 3 ? 52 : 22);
       render();
+    }
+
+    function showRarePullOverlay(card, rarity) {
+      const existing = document.getElementById('rare-pull-overlay');
+      if (existing) existing.remove();
+      screenShake();
+      const overlay = document.createElement('div');
+      overlay.id = 'rare-pull-overlay';
+      overlay.className = 'rare-overlay p-6 text-center gap-6';
+      overlay.style.setProperty('--ray-col', rarity.glow || 'rgba(251,191,36,0.28)');
+      const label = rarity.rank >= 9
+        ? '✨ UNIVERSAL PULL!! ✨'
+        : rarity.rank >= 7
+          ? `🌟 ${rarity.id.toUpperCase()} PULL! 🌟`
+          : `★ ${rarity.id.toUpperCase()}! ★`;
+      overlay.innerHTML = `
+        <div class="rare-rays"></div>
+        <div class="relative z-10 font-display text-3xl md:text-5xl font-black tracking-wide animate-pulse" style="color:${rarity.color}; text-shadow:0 0 28px ${rarity.glow}">
+          ${label}
+        </div>
+        <div class="rare-card-pop">
+          ${renderCardHTML(card, { size: 'normal', unscaled: true })}
+        </div>
+        <div class="relative z-10 text-xs font-black uppercase tracking-[0.25em] text-slate-300">
+          Tap anywhere to continue
+        </div>
+      `;
+      overlay.onclick = () => overlay.remove();
+      document.body.appendChild(overlay);
+      setTimeout(() => {
+        if (overlay.parentNode) overlay.remove();
+      }, 3600);
     }
 
     function revealAllCards() {
