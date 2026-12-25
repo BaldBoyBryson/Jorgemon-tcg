@@ -2645,6 +2645,7 @@
 
     function renderTowerTab(s) {
       const floor = Math.min(90, Math.max(1, s.towerFloor || 1));
+      const clearedTower = (s.towerFloor || 1) > 90;
       const gems = Array.isArray(s.towerGems) ? s.towerGems : [];
       const hue = (floor * 23) % 360;
       const isBossFloor = floor % 10 === 0;
@@ -2654,22 +2655,25 @@
           <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 glass rounded-2xl p-5 border border-white/15">
             <div>
               <div class="text-xs font-black uppercase tracking-widest text-amber-300">90-Floor Ascension</div>
-              <h2 class="font-display text-3xl font-black text-white">🗼 Tower Floor ${floor} / 90</h2>
+              <h2 class="font-display text-3xl font-black text-white">🗼 Tower Floor ${clearedTower ? 'CLEARED (90/90)' : `${floor} / 90`}</h2>
               <p class="text-xs text-slate-300 mt-1">
-                ${floor > 90 ? 'You conquered the summit of The Tower!' : isBossFloor ? '👑 Boss Floor! Defeat the Trainer to claim a Tower Gem!' : 'Defeat the floor guardian to ascend higher.'}
+                ${clearedTower ? 'You conquered the summit of The Tower! Replay from Floor 1 anytime to earn more cash, EXP, and notebook pieces.' : isBossFloor ? '👑 Boss Floor! Defeat the Trainer to claim a Tower Gem!' : 'Defeat the floor guardian to ascend higher.'}
               </p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-2 flex-wrap">
               <button onclick="Sound.click(); state.tab='team'; render();" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-white/15">
                 Team
               </button>
-              ${floor <= 90 ? `
+              ${!clearedTower ? `
                 <button onclick="enterTowerFloor(${floor})" class="btn-gold px-6 py-3 rounded-xl text-xs">
                   ${isBossFloor ? '👑 Boss Cutscene' : `Ascend Floor ${floor} →`}
                 </button>
               ` : `
-                <button onclick="Sound.rare(); state.screen='tower_ending'; render();" class="btn-gold px-6 py-3 rounded-xl text-xs">
-                  👑 Watch Tower Ending
+                <button onclick="replayTowerFromStart()" class="btn-gold px-6 py-3 rounded-xl text-xs">
+                  🔁 Climb Tower Again (Floor 1)
+                </button>
+                <button onclick="Sound.rare(); state.screen = hasAllNotebookPieces(currentSave()) ? 'lore_ending' : 'tower_ending'; render();" class="px-5 py-3 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 border border-indigo-400/40 text-xs font-black text-indigo-100">
+                  👑 Watch Ending
                 </button>
               `}
             </div>
@@ -2846,17 +2850,32 @@ function startTowerFloorBattle(floor) {
   const s = currentSave();
   if (!s) return;
   const lead = getActiveTeam(s)[0] || getScaledCard(JORGEDEX[0], s);
-  const pool = JORGEDEX.filter(j => (j.stageIdx || 0) >= Math.min(3, Math.floor((floor - 1) / 25)));
-  const candidates = pool.length ? pool : JORGEDEX;
-  const baseFoe = candidates[(floor * 7 + (s.wins || 0)) % candidates.length] || JORGEDEX[0];
+  const foePool = JORGEDEX.filter(j => (j.stageIdx || 0) <= Math.min(3, Math.floor((floor - 1) / 25)));
+  const baseFoe = foePool[(floor * 7) % foePool.length] || JORGEDEX[(floor - 1) % JORGEDEX.length];
   const scale = 1 + (floor - 1) * 0.085;
-  const foeCard = {
+  const enemyCard = {
     ...baseFoe,
     name: `Floor ${floor} ${baseFoe.name}`,
     hp: Math.round(baseFoe.hp * scale),
-    moves: baseFoe.moves.map(m => ({ ...m, dmg: Math.max(8, Math.round(m.dmg * (1 + (floor - 1) * 0.055))) }))
+    moves: baseFoe.moves.map(m => ({
+      ...m,
+      dmg: Math.max(8, Math.round(m.dmg * (1 + (floor - 1) * 0.055)))
+    }))
   };
-  startBattle(lead, foeCard, 35 + floor * 8, false, `Tower Guardian (Floor ${floor})`, { floor, gemId: null });
+  startBattle(lead, enemyCard, 45 + floor * 10, false, `Tower Guardian (Floor ${floor})`, {
+    floor,
+    gemId: null
+  });
+}
+
+function replayTowerFromStart() {
+  const s = currentSave();
+  if (!s) return;
+  s.towerFloor = 1;
+  saveGame();
+  Sound.rare();
+  showToast('🗼 Tower reset to Floor 1! Time to climb again!', '#fbbf24');
+  enterTowerFloor(1);
 }
 
 function renderTowerCutscene(app) {
