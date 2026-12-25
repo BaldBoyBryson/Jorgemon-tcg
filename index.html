@@ -307,6 +307,70 @@
       55% { opacity: 1; transform: scale(1.18) rotateY(-8deg); filter: brightness(1.35); }
       100% { opacity: 1; transform: scale(1.12) rotateY(0deg); filter: brightness(1); }
     }
+
+    /* Lore Ending Animations */
+    .lore-shake { animation: loreShake 0.14s infinite; }
+    @keyframes loreShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-6px, 4px) rotate(-0.6deg); }
+      50% { transform: translate(6px, -4px) rotate(0.6deg); }
+      75% { transform: translate(-4px, -5px) rotate(-0.4deg); }
+      100% { transform: translate(4px, 5px) rotate(0.4deg); }
+    }
+    .lore-flash {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 90;
+      pointer-events: none;
+      animation: loreFlashAnim 1.8s ease-out forwards;
+    }
+    @keyframes loreFlashAnim {
+      0% { opacity: 0; }
+      25% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .lore-jorge-run {
+      display: inline-block;
+      animation: jorgeFlee 1.6s ease-in forwards;
+    }
+    @keyframes jorgeFlee {
+      0% { transform: translateX(0) scale(0.8); opacity: 1; }
+      100% { transform: translateX(var(--flee-x, 180px)) translateY(-24px) scale(1.1); opacity: 0; }
+    }
+
+    /* Realistic Open Lore Notebook */
+    .notebook-cover {
+      background: linear-gradient(145deg, #451a03 0%, #271005 55%, #1c0b03 100%);
+      border: 4px solid #78350f;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7), inset 0 0 40px rgba(0,0,0,0.55);
+    }
+    .notebook-page {
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #fdf6e3 0px,
+          #fdf6e3 29px,
+          #cbd5e1 30px
+        );
+      color: #1e293b;
+      box-shadow: inset 0 0 32px rgba(120, 53, 15, 0.14);
+      position: relative;
+    }
+    .notebook-page::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 34px;
+      width: 2px;
+      background: rgba(239, 68, 68, 0.35);
+      pointer-events: none;
+    }
+    .notebook-spine {
+      background: linear-gradient(to right, rgba(0,0,0,0.38), rgba(255,255,255,0.08), rgba(0,0,0,0.42));
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.55);
+    }
   </style>
 </head>
 <body>
@@ -730,9 +794,129 @@
         name, money: 100, freeBasePacks: 5, collection: {},
         cardStats: {}, upgradePoints: 0, items: {}, nextBattleBonusCash: 0,
         packsOpened: 0, wins: 0, soldCount: 0, achievements: [],
-        towerFloor: 1, towerGems: [], team: [],
+        towerFloor: 1, towerGems: [], team: [], notebookPieces: [],
         tutorialDone: false, updatedAt: new Date().toLocaleDateString()
       };
+    }
+
+    /* =========================================================================
+       6. THE 212-PIECE LORE NOTEBOOK (Species, Origins, Creation & Gods)
+    ========================================================================= */
+    const LORE_NOTEBOOK_TOTAL = 212;
+    const LORE_CATEGORIES = [
+      { id: 'species',  title: 'Species of Jorgemon', icon: '🦎', count: 120, color: '#38bdf8' },
+      { id: 'creation', title: 'How They Were Made',  icon: '⚙️', count: 32,  color: '#fbbf24' },
+      { id: 'origins',  title: 'Where They Are From', icon: '🌌', count: 32,  color: '#a78bfa' },
+      { id: 'gods',     title: 'The Gods & Tower',    icon: '👑', count: 28,  color: '#f472b6' }
+    ];
+
+    const LORE_ENTRIES = (function buildLoreEntries() {
+      const entries = [];
+      let num = 1;
+
+      // 1-120: Species of Jorgemon (one lore entry per Jorgemon in the Jorgedex)
+      JORGEDEX.forEach(j => {
+        entries.push({
+          id: num,
+          cat: 'species',
+          title: `Entry #${String(num).padStart(3, '0')}: ${j.name}`,
+          text: `${j.name} is a ${j.stage.toLowerCase()} ${j.type}-type ${j.archetype} Jorgemon. Its ${j.rarity.toLowerCase()} energy resonates near ancient shrines, making it vulnerable to ${j.weakness} attacks while unleashing ${j.moves[1]?.name || 'elemental power'}.`
+        });
+        num++;
+      });
+
+      // 121-152: How They Were Made
+      const creationTemplates = [
+        'Early scholars discovered the first Jorgemon were not born, but crystallized from stray sparks left inside the Void Forge.',
+        'Kimberly’s ancestors found glass-like tablets describing how elemental dust bound itself to living memories.',
+        'When a Stage 1 Jorgemon evolves, its shell briefly turns to liquid starlight before hardening into a stronger silhouette.',
+        'The eight elemental types—Fire, Water, Electric, Ground, Sky, Venom, Dragon, and Ice—were separated to keep the world from tearing apart.',
+        'Shiny variants carry a double echo of the original creation pulse, causing their scales and feathers to shimmer endlessly.',
+        'Universal Jorgemon are believed to be prototype vessels formed before the eight elements were divided.',
+        'Battle EXP is not just experience—it is residual resonance from the Forge awakening dormant blueprints inside each card.',
+        'Upgrade Points act as micro-seals that stabilize a Jorgemon’s Power, Health, and Speed without overwhelming its core.'
+      ];
+      for (let i = 0; i < 32; i++) {
+        entries.push({
+          id: num,
+          cat: 'creation',
+          title: `Creation Fragment #${i + 1}`,
+          text: creationTemplates[i % creationTemplates.length] + ` [Archive Page ${num}/212]`
+        });
+        num++;
+      }
+
+      // 153-184: Where They Are From
+      const originTemplates = [
+        'Beneath the Colosseum lies a sealed rift where wild Jorgemon once wandered up from the Hollow Basin.',
+        'The Tower itself was built directly over the deepest fissure to stop the lower realms from overflowing.',
+        'Sky and Ice Jorgemon migrated down from the Cloudline Spires when the ancient winds shifted.',
+        'Venom and Ground species thrived inside the subterranean caverns long before trainers discovered card binding.',
+        'Dragon-type lineages remember a bright horizon outside the Tower—a second world waiting beyond Series 1.',
+        'Every 10th floor of the Tower marks a boundary layer between the surface world and the deeper Vault.',
+        'Some explorers heard faint singing from Floor 90, claiming the ceiling hides a door rather than a sky.',
+        'Duplicates appear in booster packs because the rift keeps echoing the same species into our reality.'
+      ];
+      for (let i = 0; i < 32; i++) {
+        entries.push({
+          id: num,
+          cat: 'origins',
+          title: `Origin Record #${i + 1}`,
+          text: originTemplates[i % originTemplates.length] + ` [Archive Page ${num}/212]`
+        });
+        num++;
+      }
+
+      // 185-212: The Gods & The Tower
+      const godTemplates = [
+        'Solarius, the First Spark, lit the inner core of the Tower and forbade any mortal from climbing unchallenged.',
+        'Thalassa of the Deep Tide flooded the lower vaults to cool the Forge after the first great tremor.',
+        'Voltarch, Keeper of Thunder, forged the Speed stat so the swiftest creatures could dodge the sky’s wrath.',
+        'Terralon raised the ninety stone floors as a staircase—or a lock—depending on which elder you ask.',
+        'Zephyra whispered the inscriptions onto the eight Tower Badges so worthy climbers would learn the truth.',
+        'Nocthrax, God of Venom and Shadow, hid the 212 notebook pieces inside battle arenas so only persistent trainers could assemble them.',
+        'Dracovane watches from Floor 90, waiting for a Sovereign who has both conquered the Tower and read every page.',
+        'The final page bears a warning: “If the Sovereign opens the sky with all 212 pages intact, the Tower will crack, overload, and release what lies beneath.”'
+      ];
+      for (let i = 0; i < 28; i++) {
+        entries.push({
+          id: num,
+          cat: 'gods',
+          title: `Divine Tablet #${i + 1}`,
+          text: godTemplates[i % godTemplates.length] + ` [Archive Page ${num}/212]`
+        });
+        num++;
+      }
+
+      return entries;
+    })();
+
+    function getOwnedNotebookPieces(s = currentSave()) {
+      if (!s) return [];
+      if (!Array.isArray(s.notebookPieces)) s.notebookPieces = [];
+      return s.notebookPieces;
+    }
+
+    function hasAllNotebookPieces(s = currentSave()) {
+      return getOwnedNotebookPieces(s).length >= LORE_NOTEBOOK_TOTAL;
+    }
+
+    function tryDropNotebookPiece(s = currentSave(), bonusChance = 0) {
+      if (!s) return null;
+      const owned = getOwnedNotebookPieces(s);
+      if (owned.length >= LORE_NOTEBOOK_TOTAL) return null;
+      // 38% base chance in regular battles, higher in Tower battles
+      if (Math.random() > Math.min(0.85, 0.38 + bonusChance)) return null;
+      const missing = [];
+      for (let i = 1; i <= LORE_NOTEBOOK_TOTAL; i++) {
+        if (!owned.includes(i)) missing.push(i);
+      }
+      if (!missing.length) return null;
+      const pickedId = missing[Math.floor(Math.random() * missing.length)];
+      owned.push(pickedId);
+      owned.sort((a, b) => a - b);
+      s.notebookPieces = owned;
+      return LORE_ENTRIES[pickedId - 1] || null;
     }
 
     const TOWER_GEMS = [
@@ -867,11 +1051,13 @@
       screen: 'intro',
       tab: 'packs',
       dexFilter: 'ALL',
+      notebookFilter: 'ALL',
       openingPack: null,
       battle: null,
       towerCutscene: null,
       kimberlyMsg: '',
-      loading: null
+      loading: null,
+      loreEnding: false
     };
 
     const LOADING_TIPS = [
@@ -906,6 +1092,7 @@
       if (!Array.isArray(s.towerGems)) s.towerGems = [];
       if (!Array.isArray(s.towerBadges)) s.towerBadges = [];
       if (!Array.isArray(s.team)) s.team = [];
+      if (!Array.isArray(s.notebookPieces)) s.notebookPieces = [];
     }
 
     function getCardStatEntry(s, cardId) {
@@ -1510,6 +1697,7 @@
         if (state.screen === 'battle') return renderBattleScreen(app, false);
         if (state.screen === 'tower_cutscene') return renderTowerCutscene(app);
         if (state.screen === 'tower_ending') return renderTowerEndingCutscene(app);
+        if (state.screen === 'lore_ending') return renderLoreEndingCutscene(app);
         if (state.screen === 'credits') return renderCreditsScreen(app);
         if (state.screen === 'mode') return renderModeSelect(app);
         if (state.screen === 'hub') {
@@ -2053,6 +2241,7 @@
       if (!s) { state.screen = 'saves'; return renderSaveSelect(app); }
       ensureSaveProgression(s);
       const earnedBadges = getEarnedTowerBadges(s);
+      const nbCount = getOwnedNotebookPieces(s).length;
       const tabs = [
         { id: 'packs', label: '🛍️ Shop' },
         { id: 'team',  label: '🛡️ Team' },
@@ -2060,6 +2249,7 @@
         { id: 'battle',label: '⚔️ Battle' },
         { id: 'tower', label: `🗼 Tower (F${s.towerFloor || 1})` },
         { id: 'badges',label: `🎖️ Badges (${earnedBadges.length}/${TOWER_BADGES.length})` },
+        { id: 'notebook', label: `📓 Notebook (${nbCount}/${LORE_NOTEBOOK_TOTAL})` },
         { id: 'sell',  label: '💰 Sell Dupes' },
         { id: 'ach',   label: `🏆 Awards (${(s.achievements||[]).length}/${ACHIEVEMENTS.length})` }
       ];
@@ -2071,6 +2261,7 @@
       else if (state.tab === 'battle') bodyHTML = renderBattleTab(s);
       else if (state.tab === 'tower') bodyHTML = renderTowerTab(s);
       else if (state.tab === 'badges') bodyHTML = renderBadgesTab(s);
+      else if (state.tab === 'notebook') bodyHTML = renderNotebookTab(s);
       else if (state.tab === 'sell') bodyHTML = renderSellTab(s);
       else if (state.tab === 'ach') {
         bodyHTML = `
@@ -2499,6 +2690,106 @@
 `;
 }
 
+function renderNotebookTab(s) {
+  const owned = getOwnedNotebookPieces(s);
+  const filter = state.notebookFilter || 'ALL';
+  const filtered = LORE_ENTRIES.filter(e => owned.includes(e.id) && (filter === 'ALL' || e.cat === filter));
+
+  const perSpread = 2;
+  const totalSpreads = Math.max(1, Math.ceil(filtered.length / perSpread));
+  if (typeof state.notebookSpread !== 'number') state.notebookSpread = 0;
+  if (state.notebookSpread >= totalSpreads) state.notebookSpread = totalSpreads - 1;
+  if (state.notebookSpread < 0) state.notebookSpread = 0;
+
+  const leftEntry = filtered[state.notebookSpread * 2] || null;
+  const rightEntry = filtered[state.notebookSpread * 2 + 1] || null;
+
+  const renderPageContent = (entry, sideLabel) => {
+    if (!entry) {
+      return `
+        <div class="notebook-page rounded-2xl p-6 pl-12 min-h-[330px] flex flex-col items-center justify-center text-center gap-2 opacity-85">
+          <div class="text-4xl opacity-40">📄</div>
+          <div class="font-display text-lg font-black text-slate-600">Blank Page</div>
+          <p class="text-xs text-slate-500 max-w-[200px]">
+            ${filtered.length === 0 ? 'No pages collected yet. Win battles to add pages to your notebook!' : 'Collect more notebook pieces in battle to fill this page.'}
+          </p>
+        </div>
+      `;
+    }
+    const cat = LORE_CATEGORIES.find(c => c.id === entry.cat) || LORE_CATEGORIES[0];
+    return `
+      <div class="notebook-page rounded-2xl p-6 pl-12 min-h-[330px] flex flex-col justify-between">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider border-b border-amber-900/20 pb-1.5">
+            <span style="color:#92400e">${cat.icon} ${cat.title}</span>
+            <span class="text-slate-600">Piece #${String(entry.id).padStart(3, '0')}/${LORE_NOTEBOOK_TOTAL}</span>
+          </div>
+          <h3 class="font-display text-xl font-black text-slate-900 leading-snug">${entry.title}</h3>
+          <p class="text-sm text-slate-800 leading-[30px] font-medium">${entry.text}</p>
+        </div>
+        <div class="flex items-center justify-between pt-4 text-[10px] font-bold text-slate-500">
+          <span>${sideLabel}</span>
+          <span>Collected Page</span>
+        </div>
+      </div>
+    `;
+  };
+
+  return `
+    <div class="space-y-5">
+      <div class="glass rounded-3xl p-5 border border-amber-400/35 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-black text-white">📓 The Lore Notebook (${owned.length}/${LORE_NOTEBOOK_TOTAL} Pages)</h2>
+          <p class="text-xs text-slate-300">Every piece you recover from battles is added directly as a new page inside your field notebook. Collect all 212 before beating The Tower to unlock the <strong class="text-amber-300">True Lore Ending</strong>!</p>
+        </div>
+        <div class="w-full sm:w-56 h-3 rounded-full bg-slate-900 overflow-hidden border border-white/15">
+          <div class="h-full bg-gradient-to-r from-amber-400 via-yellow-200 to-cyan-400" style="width:${Math.round((owned.length / LORE_NOTEBOOK_TOTAL) * 100)}%"></div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 flex-wrap">
+        <button onclick="Sound.click(); state.notebookFilter='ALL'; state.notebookSpread=0; render();" class="px-3.5 py-1.5 rounded-xl text-xs font-black border ${filter === 'ALL' ? 'btn-gold border-amber-200' : 'glass text-slate-300 border-white/10'}">All Collected (${owned.length})</button>
+        ${LORE_CATEGORIES.map(c => {
+          const catOwned = LORE_ENTRIES.filter(e => e.cat === c.id && owned.includes(e.id)).length;
+          return `
+            <button onclick="Sound.click(); state.notebookFilter='${c.id}'; state.notebookSpread=0; render();"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-black border ${filter === c.id ? 'btn-gold border-amber-200' : 'glass text-slate-300 border-white/10'}">
+              ${c.icon} ${c.title} (${catOwned}/${c.count})
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- Open Leather-Bound Notebook -->
+      <div class="notebook-cover rounded-3xl p-4 md:p-6">
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_18px_1fr] gap-3 md:gap-0 items-stretch">
+          ${renderPageContent(leftEntry, `Page ${state.notebookSpread * 2 + 1}`)}
+          <div class="notebook-spine hidden md:flex flex-col items-center justify-around py-6">
+            ${[1,2,3,4,5,6].map(() => `<span class="w-4 h-1.5 rounded-full bg-slate-300/75 shadow"></span>`).join('')}
+          </div>
+          ${renderPageContent(rightEntry, `Page ${state.notebookSpread * 2 + 2}`)}
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-4 mt-4 border-t border-amber-900/50">
+          <button onclick="Sound.flip(); state.notebookSpread=Math.max(0,(state.notebookSpread||0)-1); render();"
+            ${state.notebookSpread <= 0 ? 'disabled style="opacity:0.45;"' : ''}
+            class="px-4 py-2 rounded-xl bg-amber-950 hover:bg-amber-900 border border-amber-400/40 text-amber-200 text-xs font-black">
+            ← Previous Pages
+          </button>
+          <div class="text-xs font-black text-amber-200">
+            Spread ${state.notebookSpread + 1} / ${totalSpreads} (${filtered.length} pages added)
+          </div>
+          <button onclick="Sound.flip(); state.notebookSpread=Math.min(${totalSpreads - 1},(state.notebookSpread||0)+1); render();"
+            ${state.notebookSpread >= totalSpreads - 1 ? 'disabled style="opacity:0.45;"' : ''}
+            class="px-4 py-2 rounded-xl bg-amber-950 hover:bg-amber-900 border border-amber-400/40 text-amber-200 text-xs font-black">
+            Next Pages →
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function enterTowerFloor(floor) {
   const s = currentSave();
   if (!s) return;
@@ -2864,9 +3155,81 @@ function renderTowerEndingCutscene(app) {
         if (el) el.textContent = Math.max(0, secs);
         if (secs <= 0) {
           clearInterval(window._endingTimer);
-          openEndCredits('hub');
+          openEndCredits('hub', false);
         }
       }, 1000);
+    }
+
+    function renderLoreEndingCutscene(app) {
+      if (window._loreTimers) window._loreTimers.forEach(t => clearTimeout(t));
+      window._loreTimers = [];
+
+      const scene = (html) => {
+        const box = document.getElementById('lore-stage');
+        if (box) box.innerHTML = html;
+      };
+
+      app.innerHTML = `
+        <div class="cinema-bar top-0"></div>
+        <div class="cinema-bar bottom-0"></div>
+        <div id="lore-stage" class="fixed inset-0 bg-black z-30 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+          <div class="text-xs font-black uppercase tracking-[0.4em] text-amber-300 animate-pulse">True Lore Ending • All 212 Pieces Collected</div>
+          <div class="font-display text-4xl md:text-6xl font-black text-white mt-3">The Tower Begins to Collapse...</div>
+        </div>
+      `;
+
+      // Beat 1: Tower cracks & Jorgemon flee
+      window._loreTimers.push(setTimeout(() => {
+        Sound.hit();
+        screenShake();
+        scene(`
+          <div class="lore-shake flex flex-col items-center justify-center gap-6 max-w-3xl w-full">
+            <div class="text-xs font-black uppercase tracking-[0.35em] text-rose-400">The Walls Are Cracking & Breaking</div>
+            <div class="relative w-64 h-64 rounded-3xl border-4 border-amber-300/70 bg-gradient-to-t from-slate-900 via-amber-950/60 to-white/80 flex items-center justify-center overflow-hidden shadow-2xl">
+              <div class="text-8xl">🗼</div>
+              <div class="absolute inset-0 bg-white/25 animate-pulse"></div>
+              <span class="lore-jorge-run absolute bottom-4 left-6 text-3xl" style="--flee-x:180px">🔥</span>
+              <span class="lore-jorge-run absolute bottom-6 left-10 text-3xl" style="--flee-x:-160px; animation-delay:0.2s">💧</span>
+              <span class="lore-jorge-run absolute bottom-8 right-8 text-3xl" style="--flee-x:170px; animation-delay:0.35s">🐉</span>
+            </div>
+            <p class="text-sm md:text-base text-slate-200 max-w-xl">
+              A blinding light begins to fill the Tower from within. Jorgemon rush out of every doorway as ancient stone walls fracture and shatter.
+            </p>
+          </div>
+        `);
+      }, 2800));
+
+      // Beat 2: Overload & Explosion
+      window._loreTimers.push(setTimeout(() => {
+        Sound.universalPull();
+        const flash = document.createElement('div');
+        flash.className = 'lore-flash';
+        document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 1800);
+        FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#ffffff', 95);
+        scene(`
+          <div class="flex flex-col items-center justify-center gap-5 max-w-2xl">
+            <div class="text-8xl animate-ping">💥</div>
+            <div class="font-display text-4xl md:text-6xl font-black title-shimmer">OVERLOAD!</div>
+            <p class="text-sm md:text-base text-amber-100 leading-relaxed">
+              The Tower explodes outward in a pillar of radiant light. Through the smoking hole where the Tower once stood, even more Jorgemon begin climbing out into the world...
+            </p>
+          </div>
+        `);
+      }, 6400));
+
+      // Beat 3: Cut to black -> Roll Credits with "To Be Continued.... In Series 2"
+      window._loreTimers.push(setTimeout(() => {
+        scene(`
+          <div class="flex flex-col items-center justify-center gap-4">
+            <div class="font-display text-2xl md:text-4xl font-black text-white/90 tracking-widest uppercase">...</div>
+          </div>
+        `);
+      }, 10200));
+
+      window._loreTimers.push(setTimeout(() => {
+        if (state.screen === 'lore_ending') openEndCredits('hub', true);
+      }, 11600));
     }
 
     /* =========================================================================
@@ -2879,7 +3242,8 @@ function renderTowerEndingCutscene(app) {
       lastTs: 0,
       paused: false,
       speed: 1,
-      returnTo: 'hub'
+      returnTo: 'hub',
+      isLoreEnding: false
     };
 
     function stopCreditsLoop() {
@@ -2888,8 +3252,7 @@ function renderTowerEndingCutscene(app) {
         creditsCtrl.rafId = null;
       }
     }
-
-    function openEndCredits(returnTo = 'hub') {
+    function openEndCredits(returnTo = 'hub', isLoreEnding = false) {
       Sound.rare();
       stopCreditsLoop();
       creditsCtrl.elapsed = 0;
@@ -2897,6 +3260,7 @@ function renderTowerEndingCutscene(app) {
       creditsCtrl.paused = false;
       creditsCtrl.speed = 1;
       creditsCtrl.returnTo = returnTo || 'hub';
+      creditsCtrl.isLoreEnding = Boolean(isLoreEnding);
       state.screen = 'credits';
       render();
     }
@@ -3156,6 +3520,12 @@ function renderTowerEndingCutscene(app) {
                 <div class="font-display text-4xl md:text-6xl font-black title-shimmer">Jorgemoncompany</div>
                 <div class="text-xs tracking-[0.35em] uppercase text-slate-400">© 2026 Jorgemoncompany • All Rights Reserved</div>
                 <div class="text-sm font-bold text-amber-200 pt-2">Thanks for Playing!</div>
+                ${creditsCtrl.isLoreEnding ? `
+                  <div class="pt-14 space-y-2">
+                    <div class="font-display text-3xl md:text-5xl font-black text-white tracking-wide">To Be Continued....</div>
+                    <div class="font-display text-xl md:text-3xl font-black title-shimmer">In Series 2</div>
+                  </div>
+                ` : ''}
               </div>
             </div>
           </div>
@@ -3313,6 +3683,8 @@ function renderTowerEndingCutscene(app) {
             s.tutorialDone = true;
             const activeId = b.player?.baseId || b.player?.id || null;
             const progRes = awardBattleExpAndPoints(b.team, true, Boolean(b.towerMeta), b.towerMeta?.floor || 1, s, activeId);
+            const droppedPiece = tryDropNotebookPiece(s, b.towerMeta ? 0.14 : 0);
+            const nbText = droppedPiece ? ` • 📓 Page #${droppedPiece.id}` : '';
             const ptText = progRes.pointsEarned > 0 ? ` +${progRes.pointsEarned} Upgrade Pt!` : '';
             if (b.towerMeta) {
               const fl = b.towerMeta.floor;
@@ -3323,9 +3695,9 @@ function renderTowerEndingCutscene(app) {
                 const g = TOWER_GEMS.find(x => x.id === b.towerMeta.gemId);
                 const badge = TOWER_BADGES.find(x => x.gemId === b.towerMeta.gemId);
                 if (badge && !s.towerBadges.includes(badge.id)) s.towerBadges.push(badge.id);
-                showToast(`Earned ${g.icon} ${g.name} & 🎖️ ${badge ? badge.name : 'Badge'}! (+$${totalReward})${ptText}`, g.color);
+                showToast(`Earned ${g.icon} ${g.name} & 🎖️ ${badge ? badge.name : 'Badge'}! (+$${totalReward})${ptText}${nbText}`, g.color);
               } else {
-                showToast(`Tower Floor ${fl} Cleared! (+$${totalReward})${ptText}`, '#34d399');
+                showToast(`Tower Floor ${fl} Cleared! (+$${totalReward})${ptText}${nbText}`, '#34d399');
               }
               const wasFinalFloor = fl >= 90;
               if (fl === (s.towerFloor || 1)) s.towerFloor = fl + 1;
@@ -3334,13 +3706,17 @@ function renderTowerEndingCutscene(app) {
               saveGame(); checkAchievements();
               state.battle = null;
               if (wasFinalFloor) {
-                navigateWithLoading('tower_ending', 'Ascending to the Tower Summit...');
+                if (hasAllNotebookPieces(s)) {
+                  navigateWithLoading('lore_ending', 'The Tower Is Shaking...');
+                } else {
+                  navigateWithLoading('tower_ending', 'Ascending to the Tower Summit...');
+                }
               } else {
                 navigateWithLoading('hub', 'Victory! Returning...');
               }
               return;
-            } else if (b.isTutorial) { showToast(`Tutorial Complete! +5 Free Base Packs & $${totalReward}!${ptText}`, '#fde047'); }
-            else showToast(`Victory! Earned $${totalReward}!${ptText}`, '#34d399');
+            } else if (b.isTutorial) { showToast(`Tutorial Complete! +5 Free Base Packs & $${totalReward}!${ptText}${nbText}`, '#fde047'); }
+            else showToast(`Victory! Earned $${totalReward}!${ptText}${nbText}`, '#34d399');
             Sound.win(); FX.burst(window.innerWidth / 2, window.innerHeight / 2, '#fde047', 60);
             saveGame(); checkAchievements();
             state.battle = null;
