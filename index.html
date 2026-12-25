@@ -795,6 +795,7 @@
         cardStats: {}, upgradePoints: 0, items: {}, nextBattleBonusCash: 0,
         packsOpened: 0, wins: 0, soldCount: 0, achievements: [],
         towerFloor: 1, towerGems: [], team: [], notebookPieces: [],
+        notebookPity: 0,
         tutorialDone: false, updatedAt: new Date().toLocaleDateString()
       };
     }
@@ -905,8 +906,8 @@
       if (!s) return null;
       const owned = getOwnedNotebookPieces(s);
       if (owned.length >= LORE_NOTEBOOK_TOTAL) return null;
-      s.notebookPity = (s.notebookPity || 0) + 1;
-      const dropChance = Math.min(0.85, 0.38 + bonusChance);
+      s.notebookPity = (Number(s.notebookPity) || 0) + 1;
+      const dropChance = Math.min(0.85, 0.38 + (Number(bonusChance) || 0));
       // Guarantee a missing page on the 3rd win in a row without a drop
       if (s.notebookPity < 3 && Math.random() > dropChance) return null;
       s.notebookPity = 0;
@@ -1096,6 +1097,7 @@
       if (!Array.isArray(s.towerBadges)) s.towerBadges = [];
       if (!Array.isArray(s.team)) s.team = [];
       if (!Array.isArray(s.notebookPieces)) s.notebookPieces = [];
+      if (typeof s.notebookPity !== 'number') s.notebookPity = 0;
     }
 
     function getCardStatEntry(s, cardId) {
